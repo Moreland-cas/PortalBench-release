@@ -1,0 +1,135 @@
+schema_version: 1
+
+map_id: 12689159995304990202/1784027111
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 32
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 336
+  laser_relay:
+    targetname: laserrelay12-relay
+    classname: prop_laser_relay
+    entity_index: 221
+  laser_emitter:
+    targetname: laseremit11-laser
+    classname: env_portal_laser
+    entity_index: 219
+  bounce_gel_dropper:
+    classname: func_clip_vphysics
+    entity_index: 205
+
+geometry:
+  plane_behind_relay:
+    type: plane
+    corner: [1023.97, 254.357, 385.213]
+    u_corner: [1023.97, 255.76, 512.912]
+    v_corner: [1022.12, 130.017, 384.031]
+  plane_face_laser:
+    type: plane
+    corner: [768.031, 900.398, 385.832]
+    u_corner: [768.031, 1021.58, 385.247]
+    v_corner: [768.031, 900.573, 509.506]
+  plane_under_gel:
+    type: plane
+    corner: [126.966, 384.031, 257.553]
+    u_corner: [0.03125, 384.77, 258.066]
+    v_corner: [122.469, 509.265, 256.031]
+  plane_low:
+    type: plane
+    corner: [512.089, 128.031, 127.456]
+    u_corner: [512.245, 128.031, 0.308075]
+    v_corner: [639.196, 128.031, 126.518]
+  plane_near_exit:
+    type: plane
+    corner: [256.031, 127.848, 511.744]
+    u_corner: [256.031, 128.194, 383.862]
+    v_corner: [256.031, 1.37433, 511.745]
+  volume_laser:
+    type: volume
+    corner: [1022.19, 1023.25, 384.031]
+    u_corner: [1023.97, 640.241, 385.305]
+    v_corner: [1019.57, 1018.75, 639.969]
+    w_corner: [511.969, 1022.71, 384.234]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - laser_relay
+  - laser_emitter
+  - bounce_gel_dropper
+  - plane_behind_relay
+  - plane_face_laser
+  - plane_under_gel
+  - plane_low
+  - plane_near_exit
+
+triggers:
+  - target: laser_relay
+    output: OnPowered
+  - target: plane_behind_relay
+    output: OnStartTouchPortal
+  - target: plane_face_laser
+    output: OnStartTouchPortal
+  - target: plane_under_gel
+    output: OnStartTouchPortal
+  - target: plane_low
+    output: OnStartTouchPortal
+  - target: plane_near_exit
+    output: OnStartTouchPortal
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (plane_under_gel, HasPortalOn)
+  - index: 3
+    predicate: (volume_laser, PlayerInside)
+  - index: 4
+    predicate: (laser_relay, IsPowered)
+  - index: 5
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本图利用bounce gel可穿过portal并增强弹跳的特性到达{volume_laser},再通过portal传递laser,激活{laser_relay}。
+  首先穿过{entrance_door}进入地图。我们需要从{exit_door}所在高台出发,借助gel弹跳到达{volume_laser},因此要先让bounce gel覆盖{plane_low}前方的地面。
+  先在{plane_low}和{plane_near_exit}上分别shoot blue portal和orange portal,穿过portal来到高台。随后瞄准{plane_under_gel},
+  将orange portal移到那里,让gel穿过portal,从{plane_low}流出并覆盖前方地面。接着从高台跳向地面上的gel,借助连续弹跳逐步移动到{volume_laser}。
+  到达后,在{plane_face_laser}和{plane_behind_relay}上分别shoot portal,让laser穿过portal激活{laser_relay},打开{exit_door}。
+  最后借助gel弹跳回到{exit_door}所在高台,穿过{exit_door}即可通关。
+
+plan_english: >-
+  Route Repulsion Gel through portals and use its bouncing effect to reach {volume_laser}. Then
+  redirect the laser through portals to power {laser_relay}. Enter through {entrance_door}. The
+  route starts from the platform holding {exit_door}: to bounce from there to {volume_laser}, first
+  coat the ground in front of {plane_low} with gel. Place a blue portal on {plane_low} and an orange
+  portal on {plane_near_exit}, then pass through to the exit platform. Move the orange portal to
+  {plane_under_gel}, allowing gel to pass through and flow out of {plane_low} onto the ground in
+  front of it. Jump from the platform onto the gel and move toward {volume_laser} over successive
+  bounces. Once there, place portals on {plane_face_laser} and {plane_behind_relay} to route the laser
+  through {laser_relay}, opening {exit_door}. Finally, use the gel to bounce back to the exit
+  platform and pass through {exit_door}.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+    - portal_connectivity
+    - property_transport
+    - surface_state
+  constraints:
+    - state_maintenance_or_release
+    - resource_reconfiguration
+  dependency_chains:
+    - chain:
+        - property_transport
+        - surface_state
+      evidence: 将orange portal从{plane_near_exit}移至{plane_under_gel},让bounce gel经{plane_low}流出并覆盖前方地面,形成弹跳表面；玩家从出口高台跳向该表面,借助连续弹跳到达{volume_laser},并在连接laser、激活{laser_relay}后利用gel弹跳返回{exit_door}所在高台。

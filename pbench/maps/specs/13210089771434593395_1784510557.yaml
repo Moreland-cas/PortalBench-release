@@ -1,0 +1,116 @@
+schema_version: 1
+
+map_id: 13210089771434593395/1784510557
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 43
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 378
+  floor_button:
+    targetname: button297843-button
+    classname: prop_floor_button
+    entity_index: 270
+  pedestal_button:
+    targetname: button183258-button
+    classname: prop_button
+    entity_index: 220
+  cube_dropper:
+    targetname: cubedropper222356-cube_dropper_model
+    classname: prop_dynamic
+    entity_index: 245
+  cube:
+    targetname: cubedropper222356-cube_dropper_box
+    classname: prop_weighted_cube
+    entity_index: 4
+  fizzler:
+    targetname: barrierhazard213631_brush
+    classname: trigger_portal_cleanser
+    entity_index: 12
+    active_when: '!(floor_button, IsPressed)'
+
+geometry:
+  plane_near_button:
+    type: plane
+    corner: [1.14827, 383.969, 0.646828]
+    u_corner: [126.687, 383.969, 0.0309219]
+    v_corner: [1.57632, 383.969, 126.263]
+  plane_ceiling:
+    type: plane
+    corner: [128.105, 384.153, 511.969]
+    u_corner: [127.663, 512.269, 511.969]
+    v_corner: [1.2847, 384.542, 511.969]
+  plane_beside_exit:
+    type: plane
+    corner: [1023.97, 765.743, 258.441]
+    u_corner: [1023.97, 766.294, 383.673]
+    v_corner: [1023.97, 642.227, 258.851]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - floor_button
+  - pedestal_button
+  - cube_dropper
+  - cube
+  - fizzler
+  - plane_near_button
+  - plane_ceiling
+  - plane_beside_exit
+
+triggers:
+  - target: floor_button
+    output: OnPressed
+  - target: pedestal_button
+    output: OnPressed
+  - target: cube
+    output: OnPlayerPickup
+  - target: plane_near_button
+    output: OnStartTouchPortal
+  - target: plane_ceiling
+    output: OnStartTouchPortal
+  - target: plane_beside_exit
+    output: OnStartTouchPortal
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (pedestal_button, HasBeenPressed)
+  - index: 3
+    predicate: (cube, IsOnButton, floor_button)
+  - index: 4
+    predicate: (plane_beside_exit, HasPortalOn) & (plane_near_button, HasPortalOn)
+  - index: 5
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本图相对简单。穿过{entrance_door}进入地图,再穿过{fizzler}到达{cube_dropper}所在房间。为获取{cube},在{plane_ceiling}和{plane_near_button}上shoot
+  portal,穿portal到{pedestal_button}旁按下它;捡起{cube_dropper}掉落的{cube}压住{floor_button},{fizzler}随之消失。然后在{plane_beside_exit}和{plane_near_button}上shoot
+  portal构建通路,经portal到达{exit_door}所在平台,进入{exit_door}通关。
+
+plan_english: >-
+  Enter through {entrance_door} and cross {fizzler} into the room containing {cube_dropper}. Link
+  {plane_ceiling} with {plane_near_button}, pass through to {pedestal_button}, and press it. Pick up
+  the released {cube} and place it on {floor_button}, deactivating {fizzler}. Then link
+  {plane_beside_exit} with {plane_near_button}, pass through to the exit platform, and enter
+  {exit_door}.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - portal_connectivity
+  constraints:
+  - state_maintenance_or_release
+  - resource_reconfiguration
+  - lifecycle_or_hazard
+  dependency_chains: []

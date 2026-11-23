@@ -1,0 +1,117 @@
+schema_version: 1
+
+map_id: 15677480248700085382/1768877590
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 46
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 366
+  gel_sprayer:
+    classname: func_clip_vphysics
+    entity_index: 225
+  laser_field:
+    targetname: barrierhazard5_brush
+    classname: trigger_hurt
+    entity_index: 12
+  pedestal_button:
+    targetname: button10-button
+    classname: prop_button
+    entity_index: 230
+
+geometry:
+  plane_under_gel:
+    type: plane
+    corner: [128.673, 639.546, 0.03125]
+    u_corner: [129.048, 513.841, 0.0312462]
+    v_corner: [253.454, 637.386, 0.03125]
+  plane_upper_platform:
+    type: plane
+    corner: [1022.31, 1.02634, 511.969]
+    u_corner: [1020.13, 250.303, 511.969]
+    v_corner: [769.13, 0.03125, 511.777]
+  plat_volume:
+    type: volume
+    corner: [1023.97, 2.34421, 257.897]
+    u_corner: [768.765, 0.03125, 254.549]
+    v_corner: [1021.55, 0.03125, 469.877]
+    w_corner: [1023.97, 257.718, 256.756]
+  plane_under_platform:
+    type: plane
+    corner: [1023.67, 256.656, 0.03125]
+    u_corner: [1022.43, 1.79355, 0.03125]
+    v_corner: [769.389, 256.9, 0.03125]
+    active_when: (progress, IsDone, 3)
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - gel_sprayer
+  - laser_field
+  - pedestal_button
+  - plane_under_gel
+  - plane_upper_platform
+  - plane_under_platform
+
+triggers:
+  - target: pedestal_button
+    output: OnPressed
+  - target: plane_under_gel
+    output: OnStartTouchPortal
+  - target: plane_upper_platform
+    output: OnStartTouchPortal
+  - target: plane_under_platform
+    output: OnStartTouchPortal
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (plat_volume, PlayerInside)
+  - index: 3
+    predicate: (pedestal_button, IsPressed) & (plane_under_gel, HasPortalOn) & (plane_upper_platform, HasPortalOn)
+  - index: 4
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本图利用portal转移conversion
+  gel并改变场景连通性。首先穿过{entrance_door}进入地图,发现通向{exit_door}的道路被{laser_field}阻挡,因此需要另寻路径。先在{plane_upper_platform}和{plane_under_gel}上分别shoot
+  portal,进入{plane_under_gel}上的portal,到达{plat_volume}。随后按下{pedestal_button},发现{gel_sprayer}会滴落3秒的conversion
+  gel。此时{plane_under_gel}和{plane_upper_platform}上的portal仍在,因此按下{pedestal_button}后,gel会覆盖{plane_upper_platform}下方的地面{plane_under_platform}。接着站在{plat_volume},透过grid
+  barrier在{plane_under_platform}上shoot一个blue portal,再回到{plane_under_gel},确保其上有orange
+  portal并进入。此时便到达{exit_door}所在的一侧,进入{exit_door}即可通关。
+
+plan_english: >-
+  Transport Conversion Gel through portals to create an alternative route past {laser_field}. Enter
+  through {entrance_door}. Link {plane_upper_platform} with {plane_under_gel} and enter the portal on
+  {plane_under_gel} to reach {plat_volume}. Press {pedestal_button}; {gel_sprayer} releases Conversion
+  Gel for 3 seconds. Keep the portals on {plane_under_gel} and {plane_upper_platform}, allowing gel to
+  coat {plane_under_platform}, the floor below the upper surface. From {plat_volume}, shoot a blue
+  portal through the grating onto {plane_under_platform}. Return to {plane_under_gel}, ensure it has
+  an orange portal, and enter it to reach the exit side. Pass through {exit_door}.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - portal_connectivity
+  - property_transport
+  - surface_state
+  constraints:
+  - resource_reconfiguration
+  - lifecycle_or_hazard
+  dependency_chains:
+  - chain:
+    - property_transport
+    - surface_state
+    - portal_connectivity
+    evidence: 先以普通 portal 登到 {plat_volume}；保持预先配置的 {plane_under_gel}/{plane_upper_platform} 通路让3秒供给的 Conversion
+      Gel 涂覆 {plane_under_platform}；新转换面用于 portal 通行绕过 {laser_field} 到出口。

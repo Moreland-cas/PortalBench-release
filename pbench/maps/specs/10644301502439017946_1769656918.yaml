@@ -1,0 +1,154 @@
+schema_version: 1
+
+map_id: 10644301502439017946/1769656918
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 51
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 366
+  laserrelay2:
+    targetname: laserrelay15-relay
+    classname: prop_laser_relay
+    entity_index: 239
+  laserrelay3:
+    targetname: laserrelay6-relay
+    classname: prop_laser_relay
+    entity_index: 223
+  laserrelay4:
+    targetname: laserrelay9-relay
+    classname: prop_laser_relay
+    entity_index: 228
+  laserrelay1:
+    targetname: laserrelay10-relay
+    classname: prop_laser_relay
+    entity_index: 231
+  laser_emitter:
+    targetname: laseremit5-laser
+    classname: env_portal_laser
+    entity_index: 250
+  cube:
+    targetname: cube7-cube
+    classname: prop_weighted_cube
+    entity_index: 58
+
+geometry:
+  plane_near_entrance:
+    type: plane
+    corner: [639.969, 512.299, 127.18]
+    u_corner: [639.969, 513.965, 0.874439]
+    v_corner: [639.969, 384.888, 125.433]
+  plane_near_platform:
+    type: plane
+    corner: [639.969, 766.128, 125.28]
+    u_corner: [639.969, 769.146, 2.37947]
+    v_corner: [639.969, 642.165, 125.758]
+  plane_near_exit:
+    type: plane
+    corner: [0.03125, 896.89, 382.03]
+    u_corner: [0.0312576, 897.369, 258.345]
+    v_corner: [0.03125, 1021.57, 382.57]
+  plane_on_ground:
+    type: plane
+    corner: [895.969, 383.027, 256.174]
+    u_corner: [768.231, 383.754, 256.031]
+    v_corner: [895.613, 256.031, 256.39]
+  cube_volume:
+    type: volume
+    corner: [892.829, 639.969, 259.784]
+    u_corner: [645.845, 636.547, 256.031]
+    v_corner: [895.969, 257.854, 261.212]
+    w_corner: [892.154, 638.526, 511.969]
+  exit_volume:
+    type: volume
+    corner: [639.969, 1151.37, 257.058]
+    u_corner: [639.969, 869.473, 255.492]
+    v_corner: [639.969, 1151.12, 385.246]
+    w_corner: [0.03125, 1151.33, 258.061]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - laserrelay2
+  - laserrelay3
+  - laserrelay4
+  - laserrelay1
+  - laser_emitter
+  - cube
+  - plane_near_entrance
+  - plane_near_platform
+  - plane_near_exit
+  - plane_on_ground
+
+triggers:
+  - target: cube
+    output: OnPlayerPickup
+  - target: plane_near_entrance
+    output: OnStartTouchPortal
+  - target: plane_near_platform
+    output: OnStartTouchPortal
+  - target: plane_near_exit
+    output: OnStartTouchPortal
+  - target: plane_on_ground
+    output: OnStartTouchPortal
+  - target: laserrelay2
+    output: OnPowered
+  - target: laserrelay3
+    output: OnPowered
+  - target: laserrelay4
+    output: OnPowered
+  - target: laserrelay1
+    output: OnPowered
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (exit_volume, PlayerInside)
+  - index: 3
+    predicate: (cube, IsHeld)
+  - index: 4
+    predicate: ((laserrelay1, IsPowered) & (laserrelay2, IsPowered)) | ((laserrelay3, IsPowered) & (laserrelay4, IsPowered))
+  - index: 5
+    predicate: (exit_volume, PlayerInside) & (((laserrelay1, IsPowered) & (laserrelay2, IsPowered)) | ((laserrelay3, IsPowered) & (laserrelay4, IsPowered)))
+  - index: 6
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本关利用portal改变场景拓扑,以及laser能穿过portal、reflection
+  cube能反射laser的性质。打开{exit_door}需要同时激活{laserrelay2}、{laserrelay3}、{laserrelay4}和{laserrelay1},但场景只有一个激光源,且原始laser不经过任何relay,因此需借助portal和{cube}。首先获取{cube_volume}内的{cube}。我们穿过{entrance_door}进入地图。在{plane_near_entrance}和{plane_near_exit}上shoot
+  portal,穿过portal到达{exit_volume}。再朝{plane_on_ground} shoot
+  portal,确保{plane_on_ground}和{plane_near_exit}上同时有portal,随后穿过portal进入{cube_volume},捡起{cube}。接下来利用{cube}和portal激活四个relay。将{cube}带到{laserrelay2}旁的laser处,调整位置后放下,使反射的laser穿过{laserrelay1}和{laserrelay2},并尽量垂直照射到{plane_near_entrance}上。随后在{plane_near_entrance}和{plane_near_exit}上构造portal,穿过portal到达{exit_volume}。再确保{plane_near_entrance}和{plane_near_platform}上同时有portal,并且反射的laser从{plane_near_entrance}的portal进入、从{plane_near_platform}的portal射出,激活{laserrelay3}和{laserrelay4}。此时{exit_door}打开,进入即可通关。
+
+plan_english: >-
+  Use portals for travel and laser routing, and use the reflection cube to redirect the laser. Opening
+  {exit_door} requires powering {laserrelay2}, {laserrelay3}, {laserrelay4}, and {laserrelay1}
+  simultaneously. There is only one laser source, and its original path crosses none of the relays.
+  First retrieve {cube} from {cube_volume}: enter through {entrance_door}, link {plane_near_entrance}
+  with {plane_near_exit}, and pass through to {exit_volume}. Then link {plane_on_ground} with
+  {plane_near_exit}, pass through to {cube_volume}, and pick up {cube}. Carry it to the laser beside
+  {laserrelay2}. Adjust and set it down so its reflected laser crosses {laserrelay1} and {laserrelay2}
+  and strikes {plane_near_entrance} as nearly perpendicularly as possible. Link {plane_near_entrance}
+  with {plane_near_exit} and pass through to {exit_volume}. Then retain the portal on
+  {plane_near_entrance} and link it to {plane_near_platform}. The reflected laser should enter
+  {plane_near_entrance} and emerge from {plane_near_platform}, powering {laserrelay3} and
+  {laserrelay4}. Once the door opens, pass through {exit_door}.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - portal_connectivity
+  - property_transport
+  constraints:
+  - state_maintenance_or_release
+  - resource_reconfiguration
+  dependency_chains: []

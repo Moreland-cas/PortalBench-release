@@ -1,0 +1,113 @@
+schema_version: 1
+
+map_id: 9720881915611168485/1768960708
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 27
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 331
+  button:
+    targetname: button18-button
+    classname: prop_floor_button
+    entity_index: 230
+  gel_dropper:
+    classname: func_clip_vphysics
+    entity_index: 204
+  flipPanel:
+    targetname: flipPanel5-flipping_panel
+    classname: func_door_rotating
+    entity_index: 12
+
+geometry:
+  plane_near_entrance:
+    type: plane
+    corner: [127.295, 0.03125, 254.852]
+    u_corner: [125.958, 0.03125, 128.978]
+    v_corner: [0.418922, 0.03125, 253.361]
+  plane_below_gel:
+    type: plane
+    corner: [765.969, 131.353, -0.424835]
+    u_corner: [765.94, 251.948, -0.96875]
+    v_corner: [643.121, 130.031, -0.672012]
+    active_when: (button, IsPressed)
+  plane_near_dropper:
+    type: plane
+    corner: [512.031, 130.909, 507.354]
+    u_corner: [512.031, 129.384, 385.347]
+    v_corner: [512.031, 254.766, 508.779]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - button
+  - gel_dropper
+  - flipPanel
+  - plane_near_entrance
+  - plane_below_gel
+  - plane_near_dropper
+
+triggers:
+  - target: button
+    output: OnPressed
+  - target: plane_near_entrance
+    output: OnStartTouchPortal
+  - target: plane_below_gel
+    output: OnStartTouchPortal
+  - target: plane_near_dropper
+    output: OnStartTouchPortal
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (plane_below_gel, HasPortalOn) & (plane_near_entrance, HasPortalOn) & (button, IsPressed)
+  - index: 3
+    predicate: (plane_near_dropper, HasPortalOn) & (plane_near_entrance, HasPortalOn) & (progress, IsDone, 2)
+  - index: 4
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本图利用portal转移speed
+  gel,结合其加速效果和进出portal动量不变的属性通关。思路是先获得速度,再从{plane_near_dropper}快速飞出,到达{exit_door}一侧。由于我们能进入的plane是{plane_near_entrance},因此需要用speed
+  gel覆盖其前方地面。 具体步骤:穿过{entrance_door}进入地图,在{plane_near_entrance}上shoot blue
+  portal。踩住{button},使{flipPanel}反转并露出{plane_below_gel},再在{plane_below_gel}上shoot orange
+  portal。此时speed gel落入orange portal,从{plane_near_entrance}上的blue
+  portal飞出,覆盖前方地面。稍等至gel充分覆盖后,将orange portal重新shoot到{plane_near_dropper}上。最后踩着speed
+  gel加速,冲进{plane_near_entrance}上的portal,从{plane_near_dropper}上的portal飞出,落到{exit_door}所在的平台,穿过{exit_door}即可通关。
+
+plan_english: >-
+  Transport Propulsion Gel to create a runway, then retain your speed through portals to reach the
+  exit. The accessible entry surface is {plane_near_entrance}, so coat the floor in front of it and
+  launch out of {plane_near_dropper}. Enter through {entrance_door} and place a blue portal on
+  {plane_near_entrance}. Stand on {button} to activate {flipPanel}, exposing {plane_below_gel}. Place
+  an orange portal there. Propulsion Gel enters the orange portal and emerges from the blue portal,
+  coating the runway. Once enough gel has accumulated, move the orange portal to {plane_near_dropper}.
+  Accelerate along the gel into {plane_near_entrance}, fly out of {plane_near_dropper}, and land on
+  the exit platform. Pass through {exit_door}.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - momentum_transport
+  - property_transport
+  - surface_state
+  constraints:
+  - state_maintenance_or_release
+  - resource_reconfiguration
+  dependency_chains:
+  - chain:
+    - property_transport
+    - surface_state
+    - momentum_transport
+    evidence: 踩住 {button} 露出 {plane_below_gel},将 gel 经 portal 输送到 {plane_near_entrance} 前的跑道；涂覆的 Propulsion
+      Gel 提供加速,重配另一端至 {plane_near_dropper} 后沿跑道进入 portal,利用速度和出口方向飞到出口平台。

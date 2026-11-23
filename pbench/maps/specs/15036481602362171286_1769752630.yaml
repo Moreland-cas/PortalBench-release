@@ -1,0 +1,122 @@
+schema_version: 1
+
+map_id: 15036481602362171286/1769752630
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 31
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 365
+  button:
+    targetname: button16-button
+    classname: prop_floor_button
+    entity_index: 233
+  laser_emitter:
+    targetname: laseremit5-laser
+    classname: env_portal_laser
+  laser_relay:
+    targetname: laserrelay6-relay
+    classname: prop_laser_relay
+    entity_index: 207
+  glass_panel:
+    targetname: angledClearPanel7-paneltop_brush
+    classname: func_brush
+    entity_index: 212
+
+geometry:
+  plane_near_exit:
+    type: plane
+    corner: [1023.97, 510.992, 129.543]
+    u_corner: [1023.97, 384.3, 129.582]
+    v_corner: [1023.97, 511.407, 254.278]
+  plane_opposite_laser:
+    type: plane
+    corner: [0.587563, 128.031, 124.276]
+    u_corner: [2.69938, 128.031, 2.88612]
+    v_corner: [0.0312576, 252.641, 127.09]
+  plane_opposite_relay:
+    type: plane
+    corner: [642.331, 767.969, 254.507]
+    u_corner: [640.313, 767.969, 130.336]
+    v_corner: [766.601, 767.969, 254.77]
+  plane_near_entrance:
+    type: plane
+    corner: [511.969, 766.128, 0.538609]
+    u_corner: [511.969, 767.1, 127.731]
+    v_corner: [511.969, 640.231, 1.14872]
+  volume_platform:
+    type: volume
+    corner: [1019.71, 128.031, 128.226]
+    u_corner: [1022.3, 128.031, 254.397]
+    v_corner: [769.273, 128.031, 129.896]
+    w_corner: [1022.14, 767.969, 128.145]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - button
+  - laser_emitter
+  - laser_relay
+  - glass_panel
+  - plane_near_exit
+  - plane_opposite_laser
+  - plane_opposite_relay
+  - plane_near_entrance
+
+triggers:
+  - target: button
+    output: OnPressed
+  - target: plane_near_exit
+    output: OnStartTouchPortal
+  - target: plane_opposite_laser
+    output: OnStartTouchPortal
+  - target: plane_opposite_relay
+    output: OnStartTouchPortal
+  - target: plane_near_entrance
+    output: OnStartTouchPortal
+  - target: laser_relay
+    output: OnPowered
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (volume_platform, PlayerInside)
+  - index: 3
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本图利用portal改变连通性及laser可穿过portal的性质。穿过{entrance_door}进入地图后,首先需要到达{volume_platform}:向{plane_near_entrance}射击orange
+  portal,再踩住{button},待{glass_panel}落下后向{plane_near_exit}射击blue
+  portal,随后进入{plane_near_entrance}上的orange
+  portal即可到达{volume_platform}。接着需要激活{laser_relay}以打开{exit_door}:进入{plane_opposite_relay}对面的小缺口,在不走下平台的情况下看到{plane_opposite_laser},并向其射击blue
+  portal;再经缺口返回{plane_opposite_relay}旁,向其射击orange
+  portal,使laser穿过portal激活{laser_relay}。最后进入打开的{exit_door}即可通关。
+
+plan_english: >-
+  Use portals for travel and laser routing. Enter through {entrance_door}. First reach
+  {volume_platform}: place an orange portal on {plane_near_entrance}, stand on {button}, and wait for
+  {glass_panel} to lower. Place a blue portal on {plane_near_exit}, then enter the orange portal to
+  reach the platform. Next power {laser_relay} to open {exit_door}. Go into the small gap opposite
+  {plane_opposite_relay} to see {plane_opposite_laser} without leaving the platform, and place a blue
+  portal there. Return through the gap beside {plane_opposite_relay} and place an orange portal on it.
+  Once the redirected laser powers {laser_relay}, pass through {exit_door}.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - portal_connectivity
+  - property_transport
+  constraints:
+  - state_maintenance_or_release
+  - resource_reconfiguration
+  dependency_chains: []

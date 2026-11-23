@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PortalBench · Supervise Baseline</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <p class="eyebrow">PORTALBENCH</p>
+        <h1>Agent Conversation Lab</h1>
+      </div>
+      <div class="badges">
+        <span id="methodBadge" class="badge">--</span>
+        <span id="phaseBadge" class="badge">连接中</span>
+      </div>
+    </header>
+
+    <section class="card chat-card">
+      <div class="card-head"><div><h2>Environment ↔ Agent</h2></div><span id="chatCount" class="muted">0 条消息</span></div>
+      <div id="chatLog" class="chat-log" aria-live="polite"></div>
+    </section>
+
+    <section id="actionControls" class="controls" aria-label="Action controls">
+      <button id="inferAction">Ask agent for help</button>
+      <button id="manualMode" class="secondary">Choose action manually</button>
+      <div id="objectTargets" class="object-target-panel" aria-label="Grounded action object IDs"></div>
+      <div id="manualSlots" hidden class="manual-slots" aria-label="Action list"></div>
+      <button id="clearSlot" hidden class="secondary">Clear selected slot</button>
+      <button id="cancelManual" hidden class="secondary">Cancel</button>
+      <div id="manualCatalog" hidden class="manual-catalog" aria-label="Manual action"></div>
+      <div id="manualArgs" hidden class="manual-fields"></div>
+      <button id="captureFrame" hidden class="secondary">View current frame</button>
+      <button id="selectOnImage" hidden class="secondary">Select on image</button>
+      <button id="manualExecute" hidden>Execute action list</button>
+      <button id="executeAction">Execute action</button>
+      <button id="stopRun" class="danger">终止运行</button>
+      <span id="busyText" class="muted"></span>
+      <p id="time" class="muted"></p>
+      <details id="seenPanel" class="seen-panel fold" hidden>
+        <summary>Seen(本 run 累计) <span id="seenCount" class="muted"></span></summary>
+        <div id="seenChips" class="seen-chips"></div>
+      </details>
+      <p id="error" class="error" hidden></p>
+      <details class="fold timing-help"><summary>计时说明</summary><p class="muted">从 observation 显示到确认执行的人工等待与模型调用统一计入 Agent 时间;它是否扣除预算由 count_agent_time 决定。任务指标始终使用 VScript 游戏时间。</p></details>
+    </section>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>

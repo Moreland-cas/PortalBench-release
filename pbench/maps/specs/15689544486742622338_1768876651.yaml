@@ -1,0 +1,114 @@
+schema_version: 1
+
+map_id: 15689544486742622338/1768876651
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 25
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 331
+  gel_sprayer:
+    classname: func_clip_vphysics
+    entity_index: 201
+  laser_emitter:
+    targetname: laseremit5-laser
+    classname: env_portal_laser
+    entity_index: 199
+  laser_relay:
+    targetname: laserrelay8-relay
+    classname: prop_laser_relay
+    entity_index: 205
+
+geometry:
+  on_laser_plane:
+    type: plane
+    corner: [1018.07, 640.031, 243.892]
+    u_corner: [1016.59, 640.031, 132.704]
+    v_corner: [902.752, 640.031, 246.873]
+  opposite_laser_plane:
+    type: plane
+    corner: [900.345, 895.969, 121.731]
+    u_corner: [901.066, 895.969, 9.45573]
+    v_corner: [1013.24, 895.969, 117.962]
+    active_when: once ((below_gel_plane, HasPortalOn) & (on_laser_plane, HasPortalOn))
+  below_gel_plane:
+    type: plane
+    corner: [518.188, 260.936, 0.0312538]
+    u_corner: [669.514, 264.04, 0.03125]
+    v_corner: [521.971, 389.066, 0.03125]
+  behind_laser_relay_plane:
+    type: plane
+    corner: [0.03125, 255.816, 127.777]
+    u_corner: [0.0312653, 254.196, 1.74642]
+    v_corner: [0.0312347, 2.297, 127.685]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - gel_sprayer
+  - laser_emitter
+  - laser_relay
+  - on_laser_plane
+  - opposite_laser_plane
+  - below_gel_plane
+  - behind_laser_relay_plane
+
+triggers:
+  - target: on_laser_plane
+    output: OnStartTouchPortal
+  - target: opposite_laser_plane
+    output: OnStartTouchPortal
+  - target: below_gel_plane
+    output: OnStartTouchPortal
+  - target: behind_laser_relay_plane
+    output: OnStartTouchPortal
+  - target: laser_relay
+    output: OnPowered
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (below_gel_plane, HasPortalOn) & (on_laser_plane, HasPortalOn)
+  - index: 3
+    predicate: (laser_relay, IsPowered)
+  - index: 4
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本图主要利用portal扩大conversion gel的覆盖面积。首先穿过{entrance_door}进入地图。注意到{laser_emitter}对面墙面上没有shootable
+  plane,故先在{below_gel_plane}与{on_laser_plane}上放portal,等待conversion
+  gel覆盖到{opposite_laser_plane};之后改在{opposite_laser_plane}与{behind_laser_relay_plane}上放portal,
+  laser便会穿过portal激活{laser_relay},随即打开{exit_door},进入即通关。
+
+plan_english: >-
+  Use portals to extend the coverage of Conversion Gel. Enter through {entrance_door}. The wall
+  opposite {laser_emitter} initially has no portal-compatible surface. Link {below_gel_plane} with
+  {on_laser_plane} and wait for gel to coat {opposite_laser_plane}. Then link {opposite_laser_plane}
+  with {behind_laser_relay_plane}. The redirected laser powers {laser_relay}, opening {exit_door}.
+  Pass through it.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - property_transport
+  - surface_state
+  constraints:
+  - state_maintenance_or_release
+  - resource_reconfiguration
+  dependency_chains:
+  - chain:
+    - property_transport
+    - surface_state
+    - property_transport
+    evidence: 将 Conversion Gel 从 {below_gel_plane} 经 {on_laser_plane} 路由至 {opposite_laser_plane},获得可放置性；随后在该新表面与
+      {behind_laser_relay_plane} 放 portal,路由 laser 到 {laser_relay} 以保持出口开启。

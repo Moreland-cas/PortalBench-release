@@ -1,0 +1,127 @@
+schema_version: 1
+
+map_id: 12768129672526765675/1784795278
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 31
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 334
+  fizzler:
+    targetname: barrierhazard5_brush
+    classname: trigger_portal_cleanser
+    entity_index: 12
+  speed_gel_dropper:
+    classname: func_clip_vphysics
+    entity_index: 208
+  floor_button:
+    targetname: button15-button
+    classname: prop_floor_button
+    entity_index: 219
+
+geometry:
+  plane_under_gel:
+    type: plane
+    corner: [0.03125, 640.82, 0.113644]
+    u_corner: [0.30014, 766.963, 0.03125]
+    v_corner: [127.466, 640.6, 0.0312538]
+  plane_near_exit:
+    type: plane
+    corner: [640.031, 255.216, 257.198]
+    u_corner: [640.031, 127.691, 256.584]
+    v_corner: [640.031, 254.88, 131.361]
+  plane_ceiling:
+    type: plane
+    corner: [511.446, 640.043, 511.969]
+    u_corner: [767.617, 639.417, 511.969]
+    v_corner: [511.466, 767.239, 511.969]
+  volume_behind_fizzler:
+    type: volume
+    corner: [375.079, 767.969, 1.72324]
+    u_corner: [363.579, 767.969, 502.567]
+    v_corner: [370.532, 516.487, 0.03125]
+    w_corner: [0.0556793, 767.969, 1.33197]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - fizzler
+  - speed_gel_dropper
+  - floor_button
+  - plane_under_gel
+  - plane_near_exit
+  - plane_ceiling
+
+triggers:
+  - target: floor_button
+    output: OnPressed
+  - target: plane_under_gel
+    output: OnStartTouchPortal
+  - target: plane_near_exit
+    output: OnStartTouchPortal
+  - target: plane_ceiling
+    output: OnStartTouchPortal
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (floor_button, IsPressed) & (plane_under_gel, HasPortalOn) & (plane_ceiling, HasPortalOn)
+  - index: 3
+    predicate: (volume_behind_fizzler, PlayerInside) & (plane_near_exit, HasPortalOn)
+  - index: 4
+    predicate: (exit_door, HasPlayerPassed)
+
+
+plan: >-
+  本图利用加速胶可穿过 portal 的特性铺设跑道,再借助斜坡飞越 {fizzler},在不清除已有 portal 的情况下到达另一侧。
+  首先穿过 {entrance_door} 进入地图。要抵达 {exit_door} 所在平台,需要连通 {plane_near_exit} 和 {plane_under_gel},
+  并从 {plane_under_gel} 上的 portal 进入。难点在于两处之间隔着 {fizzler}：直接穿过它会清除已放置的 portal。
+  因此,需要先铺好加速胶,在 {plane_near_exit} 上留下 portal 后,借斜坡飞越 {fizzler},到达 {volume_behind_fizzler}。
+  先穿过 {fizzler},踩住 {floor_button},使 {speed_gel_dropper} 滴落加速胶。保持踩住按钮,在 {plane_under_gel} 上放置蓝色 portal,并在 {plane_ceiling} 上调整橙色 portal 的位置,让胶水穿过 portal 落下,充分覆盖助跑路线和斜坡表面。
+  铺设完成后,穿过 {fizzler} 回到斜坡前的助跑区域,再在 {plane_near_exit} 上放置蓝色 portal。
+  沿加速胶跑道加速冲上斜坡,腾空越过 {fizzler},避免触碰它,以保留 {plane_near_exit} 上的蓝色 portal。
+  到达 {volume_behind_fizzler} 后,在 {plane_under_gel} 上放置橙色 portal,进入它即可抵达出口平台,最后穿过 {exit_door} 通关。
+
+plan_english: >-
+  Transport Propulsion Gel through portals to create a runway, then use the ramp to launch over {fizzler}
+  and reach the other side without clearing your portals. Enter through {entrance_door}.
+  To reach the platform containing {exit_door}, link {plane_near_exit} with {plane_under_gel} and enter
+  the portal on {plane_under_gel}. The challenge is that {fizzler} separates the two surfaces:
+  walking through it clears any portals already placed. First coat the route with Propulsion Gel,
+  then leave a portal on {plane_near_exit} and use the ramp to fly over {fizzler} into {volume_behind_fizzler}.
+  Cross {fizzler} and stand on {floor_button} to make {speed_gel_dropper} release Propulsion Gel.
+  Keep holding the button down, place a blue portal on {plane_under_gel}, and adjust the orange portal's
+  position on {plane_ceiling} so gel falls through and thoroughly coats the runway and ramp.
+  Once they are coated, cross {fizzler} back to the run-up area in front of the ramp, then place a blue
+  portal on {plane_near_exit}. Accelerate along the gel runway and up the ramp to launch over {fizzler}.
+  Avoid touching the field so the blue portal on {plane_near_exit} remains in place.
+  After reaching {volume_behind_fizzler}, place an orange portal on {plane_under_gel} and enter it
+  to reach the exit platform. Pass through {exit_door} to finish.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - portal_connectivity
+  - property_transport
+  - surface_state
+  constraints:
+  - state_maintenance_or_release
+  - resource_reconfiguration
+  - lifecycle_or_hazard
+  dependency_chains:
+  - chain:
+    - property_transport
+    - surface_state
+    - portal_connectivity
+    evidence: 踩住 {floor_button} 将加速胶从 {plane_under_gel} 经 {plane_ceiling} 路由铺满跑道与斜坡；加速后借斜坡越过 {fizzler},避免清除
+      {plane_near_exit} 上的 portal,再补齐 {plane_under_gel} 端并通往出口。加速表面保持后续通路所需的既有 portal。

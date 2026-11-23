@@ -1,0 +1,109 @@
+schema_version: 1
+
+map_id: 11302667609932521644/1784118034
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 28
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 344
+  gel_dropper:
+    classname: func_clip_vphysics
+    entity_index: 200
+  beam_emitter:
+    targetname: tbeam45649-tbeam
+    classname: prop_tractor_beam
+    entity_index: 207
+
+geometry:
+  plane_face_pillar:
+    type: plane
+    corner: [0.0312347, 383.108, 126.946]
+    u_corner: [0.03125, 513.441, 127.625]
+    v_corner: [0.03125, 383.355, 1.08087]
+  plane_face_entrance:
+    type: plane
+    corner: [127.08, 1023.97, 0.995239]
+    u_corner: [129.25, 1023.97, 126.666]
+    v_corner: [256.763, 1023.55, 0.03125]
+  plane_accept_beam:
+    type: plane
+    corner: [126.392, 256.031, 383.87]
+    u_corner: [127.723, 256.031, 258.906]
+    v_corner: [0.76886, 256.031, 383.467]
+  plane_face_exit:
+    type: plane
+    corner: [896.127, 896.613, 0.03125]
+    u_corner: [895.807, 1023.97, 0.348034]
+    v_corner: [1023.84, 896.155, 0.03125]
+  volume_inside_grid:
+    type: volume
+    corner: [1023.05, 264.786, 0.03125]
+    u_corner: [652.178, 269.483, 0.03125]
+    v_corner: [1023.29, 256.031, 361.491]
+    w_corner: [1022.96, 633.908, 0.03125]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - gel_dropper
+  - beam_emitter
+  - plane_face_pillar
+  - plane_face_entrance
+  - plane_accept_beam
+  - plane_face_exit
+
+triggers:
+  - target: plane_face_pillar
+    output: OnStartTouchPortal
+  - target: plane_face_entrance
+    output: OnStartTouchPortal
+  - target: plane_accept_beam
+    output: OnStartTouchPortal
+  - target: plane_face_exit
+    output: OnStartTouchPortal
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (plane_accept_beam, HasPortalOn) & (plane_face_pillar, HasPortalOn)
+  - index: 3
+    predicate: (volume_inside_grid, PlayerInside)
+  - index: 4
+    predicate: (plane_face_exit, HasPortalOn) & (plane_accept_beam, HasPortalOn)
+  - index: 5
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: 本图思路:利用tractor beam把conversion gel运到地图各处,之后即可通过portal构建通路到达该处。首先穿过{entrance_door}进入地图,发现{exit_door}与自己被barrier隔开,其中一侧是grid且grid里有柱子;由于conversion gel可以穿过grid,第一步需用beam引导gel覆盖到grid内的墙面。在{plane_accept_beam}上放blue portal、在{plane_face_entrance}上放orange portal,{beam_emitter}发出的beam便会进入blue portal、从orange portal射出,将{gel_dropper}滴落的conversion gel源源不断地推向{plane_face_pillar}方向;待gel被推过{plane_face_pillar}后(多等一会儿也无妨),在其上放orange portal,便有一部分gel被带向grid内部的柱子,再等待其被gel覆盖。之后在柱子表面与{plane_face_pillar}上放portal,穿过即进入{exit_door}一侧。最后在{plane_accept_beam}与{plane_face_exit}上放portal,进入从{plane_face_exit}射出的beam,被向上传输至{exit_door}的高度,进入{exit_door}即可通关。
+plan_english: Use the Excursion Funnel to transport Conversion Gel around the chamber, then place portals on the coated surfaces to reach those areas. Enter through {entrance_door}. Barriers separate you from {exit_door}; one side is grating enclosing a pillar. Since Conversion Gel can pass through grating, first use the funnel to coat a surface inside the enclosure. Place a blue portal on {plane_accept_beam} and an orange portal on {plane_face_entrance}. The funnel from {beam_emitter} enters the blue portal and emerges from the orange portal, continuously carrying Conversion Gel from {gel_dropper} toward {plane_face_pillar}. Wait until gel has traveled beyond {plane_face_pillar}; waiting a little longer is fine. Then place the orange portal on {plane_face_pillar} to redirect some gel toward the pillar inside the grating. Wait for the pillar to be coated. Place portals on the pillar's surface and {plane_face_pillar}, then pass through to the side containing {exit_door}. Finally, link {plane_accept_beam} with {plane_face_exit}, enter the funnel emerging from {plane_face_exit}, and let it lift you to the height of {exit_door}. Pass through the door to finish.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+    - portal_connectivity
+    - property_transport
+    - surface_state
+    - launch_or_force
+  constraints:
+    - resource_reconfiguration
+  dependency_chains:
+    - chain:
+        - property_transport
+        - launch_or_force
+        - surface_state
+        - portal_connectivity
+      evidence: 先把 {beam_emitter} 的 funnel 从 {plane_accept_beam} 路由至 {plane_face_entrance},再改至 {plane_face_pillar}；牵引搬运 Conversion Gel 穿过 grating 涂覆内部柱子的表面,新获得的可放置性用于与 {plane_face_pillar} 构建 portal 通路,进入出口侧。
+    - chain:
+        - property_transport
+        - launch_or_force
+      evidence: 进入出口侧后将 funnel 从 {plane_accept_beam} 路由至 {plane_face_exit}；新位置的向上牵引把玩家提升至出口平台。

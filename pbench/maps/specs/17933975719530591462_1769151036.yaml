@@ -1,0 +1,132 @@
+schema_version: 1
+
+map_id: 17933975719530591462/1769151036
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 42
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 361
+  laser_catcher_field:
+    targetname: lasercatch6-laser_catcher
+    classname: prop_laser_catcher
+    entity_index: 220
+  laser_emitter:
+    targetname: laseremit5-laser
+    classname: env_portal_laser
+    entity_index: 216
+  laser_field:
+    targetname: barrierhazard16_brush
+    classname: trigger_hurt
+    entity_index: 13
+    active_when: '!(laser_catcher_field, IsPowered)'
+  laser_catcher_exit:
+    targetname: lasercatch453836-laser_catcher
+    classname: prop_laser_catcher
+    entity_index: 257
+
+geometry:
+  plane_opposite_emitter:
+    type: plane
+    corner: [0.0312805, 900.962, 122.264]
+    u_corner: [0.0312347, 899.488, 5.42717]
+    v_corner: [0.437805, 1023.97, 125.455]
+  plane_opposite_catcher:
+    type: plane
+    corner: [0.03125, 513.159, 379.657]
+    u_corner: [0.03125, 513.93, 257.153]
+    v_corner: [0.03125, 636.766, 379.614]
+  plane_opposite_exit:
+    type: plane
+    corner: [770.108, 1023.97, 127.364]
+    u_corner: [767.214, 1023.97, 3.4845]
+    v_corner: [895.757, 1023.97, 122.498]
+  platform_plane:
+    type: plane
+    corner: [768.056, 256.031, 255.367]
+    u_corner: [767.84, 256.235, 128.031]
+    v_corner: [641.665, 256.031, 255.11]
+  inside_volume:
+    type: volume
+    corner: [514.326, 1023.97, 0.7822]
+    u_corner: [514.608, 258.893, 0.03125]
+    v_corner: [1023.97, 1023.57, 0.691624]
+    w_corner: [511.222, 1023.97, 379.888]
+  exit_platform:
+    type: volume
+    corner: [1023.97, 256.79, 128.074]
+    u_corner: [1023.41, 383.013, 128.031]
+    v_corner: [1022.62, 256.031, 256.741]
+    w_corner: [640.315, 256.365, 128.031]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - laser_catcher_field
+  - laser_emitter
+  - laser_field
+  - laser_catcher_exit
+  - plane_opposite_emitter
+  - plane_opposite_catcher
+  - plane_opposite_exit
+  - platform_plane
+
+triggers:
+  - target: plane_opposite_emitter
+    output: OnStartTouchPortal
+  - target: plane_opposite_catcher
+    output: OnStartTouchPortal
+  - target: plane_opposite_exit
+    output: OnStartTouchPortal
+  - target: platform_plane
+    output: OnStartTouchPortal
+  - target: laser_catcher_field
+    output: OnPowered
+  - target: laser_catcher_exit
+    output: OnPowered
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (inside_volume, PlayerInside)
+  - index: 3
+    predicate: (exit_platform, PlayerInside)
+  - index: 4
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本图利用laser穿过portal的性质,激活不同位置的机关。首先穿过{entrance_door}进入地图。我们需要先到达{laser_field}另一侧:在{plane_opposite_emitter}和{plane_opposite_catcher}上shoot
+  portal,使{laser_emitter}发出的laser穿过portal,激活{laser_catcher_field}并关闭{laser_field},再穿过{laser_field}到达{exit_door}所在隔间。接着需要到达{exit_platform}:在{plane_opposite_exit}和{platform_plane}上分别shoot
+  portal,然后穿过portal。之后需要激活{laser_catcher_exit}以打开{exit_door}:保持站在{exit_door}所在平台,走到靠近{exit_door}的一侧,瞄准{plane_opposite_emitter}
+  shoot blue portal,再在{platform_plane}上shoot orange
+  portal,使laser穿过portal,激活{laser_catcher_exit}并打开{exit_door}。最后进入{exit_door}即可通关。
+
+plan_english: >-
+  Redirect the laser through portals to activate mechanisms in sequence. Enter through
+  {entrance_door}. Link {plane_opposite_emitter} with {plane_opposite_catcher}, routing the laser from
+  {laser_emitter} into {laser_catcher_field}. This deactivates {laser_field}; cross into the exit
+  compartment. Link {plane_opposite_exit} with {platform_plane} and pass through to {exit_platform}.
+  Stay on the platform and move toward {exit_door} to obtain a shot at {plane_opposite_emitter}. Place
+  a blue portal there and an orange portal on {platform_plane}, redirecting the laser into
+  {laser_catcher_exit}. Pass through the opened {exit_door}.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - portal_connectivity
+  - property_transport
+  constraints:
+  - state_maintenance_or_release
+  - resource_reconfiguration
+  - lifecycle_or_hazard
+  dependency_chains: []

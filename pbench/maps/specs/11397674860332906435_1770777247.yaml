@@ -1,0 +1,131 @@
+schema_version: 1
+
+map_id: 11397674860332906435/1770777247
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 31
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 314
+  bridge_emitter:
+    targetname: bridge14-bridge
+    classname: prop_wall_projector
+    entity_index: 219
+
+geometry:
+  plane_upper_exit:
+    type: plane
+    corner: [3.73059, 1023.97, 377.34]
+    u_corner: [7.29992, 1023.97, 262.814]
+    v_corner: [124.344, 1023.97, 379.072]
+  left_plane:
+    type: plane
+    corner: [637.419, 1151.97, 252.937]
+    u_corner: [513.42, 1151.97, 253.527]
+    v_corner: [638.084, 1151.97, 129.193]
+  right_plane:
+    type: plane
+    corner: [767.969, 1025.42, 252.729]
+    u_corner: [767.969, 1146.65, 251.684]
+    v_corner: [767.969, 1028.37, 131.085]
+  plane_upper_bridge:
+    type: plane
+    corner: [767.969, 510.529, 635.854]
+    u_corner: [767.969, 511.604, 513.994]
+    v_corner: [767.969, 385.447, 638.209]
+  bridge_volume:
+    type: volume
+    corner: [520.028, 1151.97, 131.916]
+    u_corner: [512.031, 1150.85, 292.833]
+    v_corner: [512.031, 1015.96, 144.503]
+    w_corner: [767.969, 1148.54, 130.077]
+  upper_volume:
+    type: volume
+    corner: [0.0312424, 256.102, 511.496]
+    u_corner: [0.03125, 257.696, 639.835]
+    v_corner: [126.93, 256.031, 511.18]
+    w_corner: [0.03125, 512.786, 511.25]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - bridge_emitter
+  - plane_upper_exit
+  - left_plane
+  - right_plane
+  - plane_upper_bridge
+
+triggers:
+  - target: plane_upper_exit
+    output: OnStartTouchPortal
+  - target: left_plane
+    output: OnStartTouchPortal
+  - target: right_plane
+    output: OnStartTouchPortal
+  - target: plane_upper_bridge
+    output: OnStartTouchPortal
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (bridge_volume, PlayerInside)
+  - index: 3
+    predicate: (upper_volume, PlayerInside)
+  - index: 4
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本图通过portal改变场景连通性,并将light bridge引向更大区域。穿过{entrance_door}进入地图后,通往{exit_door}的道路被deadly
+  goo阻断;出口旁虽有{plane_upper_exit},但暂无其他plane可与之构造通路。
+  前往另一侧房间,利用{bridge_emitter}:在{left_plane}和{right_plane}上分别shoot portal,使light
+  bridge进入{right_plane}、从{left_plane}射出并跨越deadly
+  goo到你面前。沿桥到达{bridge_volume}后,随后在{right_plane}和{plane_upper_bridge}上建立portal通路,让light
+  bridge从{plane_upper_bridge}射出,延伸至{exit_door}所在房间。之后沿light
+  bridge走,穿过portal,然后走到尽头的{upper_volume},此时正好对齐{plane_upper_exit}。
+  将{plane_upper_bridge}上的同色portal移至{plane_upper_exit},新的light
+  bridge便会从{plane_upper_exit}射出,接住下落的我们。最后沿桥抵达{exit_door}所在平台,进入{exit_door}即可通关。行走时注意不要掉下light
+  bridge。
+
+plan_english: >-
+  Use portals to extend the Hard Light Bridge across Deadly Goo. Enter through {entrance_door}.
+  Although {plane_upper_exit} is beside {exit_door}, no accessible second surface yet provides a route
+  there. Go to the other room and use {bridge_emitter}: link {left_plane} with {right_plane} so the
+  bridge enters {right_plane} and emerges from {left_plane}, spanning the goo toward you. Follow it to
+  {bridge_volume}. Next link {right_plane} with {plane_upper_bridge}, extending the bridge from
+  {plane_upper_bridge} into the exit room. Follow the bridge through the portal and continue to
+  {upper_volume} at its end, where you align with {plane_upper_exit}. Move the portal on
+  {plane_upper_bridge} to {plane_upper_exit}, keeping its color. The new bridge catches you as the old
+  one disappears. Follow it to the exit platform and pass through {exit_door}. Take care not to fall
+  off the bridge.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - portal_connectivity
+  - property_transport
+  - launch_or_force
+  constraints:
+  - resource_reconfiguration
+  - lifecycle_or_hazard
+  dependency_chains:
+  - chain:
+    - property_transport
+    - launch_or_force
+    - portal_connectivity
+    evidence: 先经 {right_plane} 与 {left_plane} 路由 bridge 跨越 goo 到 {bridge_volume},再改连 {right_plane} 与 {plane_upper_bridge}。plan
+      明确玩家沿桥穿过 portal 到出口房间；路由产生跨房间的桥面,桥的持续承载使玩家能抵达并通过空中的 portal,避免落入 goo。后续改至 {plane_upper_exit} 接住玩家另记一条路由与承载片段。
+  - chain:
+    - property_transport
+    - launch_or_force
+    evidence: 站到 {upper_volume} 后把 {plane_upper_bridge} 的 portal 改到 {plane_upper_exit}；原桥消失后新路由出的 bridge
+      接住下落的玩家并支撑其走到出口。

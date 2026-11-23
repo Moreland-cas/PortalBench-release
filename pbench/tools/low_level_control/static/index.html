@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PortalBench | Low-level control</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header><span class="brand">PortalBench</span><span class="divider">/</span><h1>Low-level control</h1><span id="status" role="status">Idle</span></header>
+  <main>
+    <div class="toolbar">
+      <label>Segments <input id="count" type="number" min="3" max="12" value="6"></label>
+      <label class="checkbox"><input id="fire" type="checkbox"> Portal shots</label>
+      <button id="generate" type="button">Generate</button>
+      <button id="execute" class="primary" type="button" disabled>Execute</button>
+      <button id="stop" class="danger" type="button" disabled>Stop</button>
+    </div>
+    <div id="error" role="alert" hidden></div>
+    <div class="workspace">
+      <section class="editor">
+        <div class="section-heading"><h2>Input sequence</h2><output id="summary">0 segments / 0.00 s</output></div>
+        <textarea id="sequence" aria-label="Input sequence JSON" spellcheck="false" placeholder="{ &quot;name&quot;: &quot;execute_input_sequence&quot;, &quot;arguments&quot;: { &quot;segments&quot;: [] } }"></textarea>
+      </section>
+      <section class="output">
+        <div class="section-heading"><h2>Game frame</h2><span id="connection">127.0.0.1:2000</span></div>
+        <div class="frame"><span id="empty-frame">No capture</span><img id="frame" alt="Portal 2 after execution" hidden></div>
+        <div class="section-heading result-heading"><h2>Execution result</h2><span id="run-id"></span></div>
+        <dl><div><dt>Completed segments</dt><dd id="completed">-</dd></div><div><dt>Requested</dt><dd id="requested">-</dd></div><div><dt>Elapsed</dt><dd id="elapsed">-</dd></div></dl>
+        <pre id="result">No execution yet.</pre>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,92 @@
+schema_version: 1
+
+map_id: 17846563450724147455/1769154597
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 35
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 341
+  gel_dropper:
+    classname: func_clip_vphysics
+    entity_index: 237
+  floor_button:
+    targetname: button38908-button
+    classname: prop_floor_button
+    entity_index: 235
+
+geometry:
+  plane_high:
+    type: plane
+    corner: [512.031, 385.777, 638.783]
+    u_corner: [512.031, 387.195, 516.969]
+    v_corner: [512.031, 509.763, 636.164]
+  plane_under_gel:
+    type: plane
+    corner: [0.267101, 256.09, 128.031]
+    u_corner: [0.515934, 384.805, 128.031]
+    v_corner: [254.643, 257.467, 128.031]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - gel_dropper
+  - floor_button
+  - plane_high
+  - plane_under_gel
+
+triggers:
+  - target: floor_button
+    output: OnPressed
+  - target: plane_high
+    output: OnStartTouchPortal
+  - target: plane_under_gel
+    output: OnStartTouchPortal
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (floor_button, IsPressed)
+  - index: 3
+    predicate: (plane_under_gel, HasPortalOn) & (plane_high, HasPortalOn) & (progress, IsDone, 2)
+  - index: 4
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本图利用bounce gel的弹跳效果,以及穿过portal时保持动量的特性。穿过{entrance_door}进入地图,来到{gel_dropper}所在的小隔间。
+  先踩住{floor_button},让{gel_dropper}滴落bounce gel,覆盖{plane_under_gel}。随后来到{plane_high}下方,朝其shoot blue portal,
+  再回到{plane_under_gel},借助bounce gel弹起。如果高度不够,可以先在原地多弹两下。在落地前朝脚下的{plane_under_gel} shoot orange portal,
+  便可带着下落速度进入portal,从{plane_high}飞出,落到{exit_door}所在一侧。最后穿过{exit_door}即可通关。
+
+plan_english: >-
+  Use Repulsion Gel to bounce upward, then carry the resulting speed through a portal. Enter through
+  {entrance_door} and go to the compartment containing {gel_dropper}. Stand on {floor_button} until
+  {gel_dropper} has coated {plane_under_gel} with Repulsion Gel. Move beneath {plane_high} and shoot a
+  blue portal onto it. Return to {plane_under_gel} and bounce on the gel. If you need more height,
+  bounce a couple more times in place first. Before landing, shoot an orange portal onto
+  {plane_under_gel} beneath your feet. Fall into it with speed and fly out of {plane_high}, landing
+  on the side with {exit_door}. Pass through {exit_door} to finish.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+    - momentum_transport
+    - surface_state
+  constraints:
+    - state_maintenance_or_release
+    - in_motion_operation
+  dependency_chains:
+    - chain:
+        - surface_state
+        - momentum_transport
+      evidence: 踩住{floor_button}使{gel_dropper}释放Repulsion Gel,覆盖{plane_under_gel}并赋予其弹跳属性；玩家借助该表面弹起,在落地前朝脚下射orange portal,利用下落速度进入portal,再从{plane_high}飞出,落到{exit_door}所在一侧。

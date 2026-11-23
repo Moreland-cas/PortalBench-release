@@ -1,0 +1,65 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pbench"
+version = "1.0"
+description = "Benchmark and executable game-control framework for first-person embodied physical reasoning in Portal 2."
+readme = "README.md"
+license = {file = "LICENSE"}
+classifiers = [
+    "License :: Other/Proprietary License",
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3.11",
+]
+# Pinned to 3.11.x: the verified interpreter, and the last line that keeps
+# stdlib telnetlib available to the netconsole transport without a shim.
+requires-python = ">=3.11,<3.12"
+dependencies = [
+    # Core runtime.
+    "numpy>=2,<3",
+    "PyYAML>=6,<7",
+    "jsonschema>=4.23,<5",
+    "opencv-python",
+    "mss",
+    "psutil",
+    "matplotlib",
+    # Testing (installed by default on every machine).
+    "pytest>=8,<10",
+    # VLM baseline agent (installed by default).
+    "openai>=1.40,<3",
+    "httpx[socks]>=0.27,<1",
+    "python-dotenv>=1,<2",
+    "Pillow>=10,<13",
+    # Platform input/window automation, resolved by pip per target OS.
+    "pywin32; sys_platform == 'win32'",
+    "python-xlib; sys_platform == 'linux'",
+    "python-libxdo; sys_platform == 'linux'",
+]
+
+[tool.setuptools.packages.find]
+include = ["pbench*"]
+
+[tool.setuptools.package-data]
+"pbench" = [
+    "configs/*.yaml",
+    "configs/examples/*.yaml",
+    "configs/runtime/*.yaml",
+    "configs/models/*/*.yaml",
+    "configs/tracks/*.yaml",
+    "configs/harnesses/*.yaml",
+    "configs/map_sets/*.yaml",
+    "configs/map_sets/*.md",
+]
+"pbench.tools.supervise_baseline" = ["static/*.html", "static/*.js", "static/*.css"]
+"pbench.tools.trajectory_explorer" = ["static/*.html", "static/*.js", "static/*.css"]
+"pbench.eval" = ["static/*.html", "static/*.js", "static/*.css"]
+"pbench.env.speedhack.linux" = ["CMakeLists.txt", "build.sh", "src/*.cpp"]
+"pbench.maps" = ["specs/*.yaml"]
+"pbench.env.benchmark" = ["session_template.yaml"]
+
+"pbench.tools.human_control" = ["static/*.html", "static/*.js", "static/*.css"]
+"pbench.tools.low_level_control" = ["static/*.html", "static/*.js", "static/*.css", "README.md"]
+"pbench.tools.live_tests" = ["static/*.html", "static/*.js", "static/*.css"]
+"pbench.env" = ["portshim/*.c", "portshim/*.sh"]

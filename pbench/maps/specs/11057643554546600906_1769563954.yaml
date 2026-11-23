@@ -1,0 +1,139 @@
+schema_version: 1
+
+map_id: 11057643554546600906/1769563954
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 41
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 391
+  cube_dropper:
+    targetname: cubedropper8-cube_dropper_model
+    classname: prop_dynamic
+    entity_index: 227
+  ground_button:
+    targetname: button6-button
+    classname: prop_floor_button
+    entity_index: 220
+  button_on_platform:
+    targetname: button60704-button
+    classname: prop_floor_button
+    entity_index: 264
+  ped_button:
+    targetname: button9-button
+    classname: prop_button
+    entity_index: 239
+  cube:
+    targetname: cubedropper8-cube_dropper_box
+    classname: prop_weighted_cube
+    entity_index: 687
+
+geometry:
+  plane_near_entrance:
+    type: plane
+    corner: [383.196, 384.534, 0.03125]
+    u_corner: [510.532, 383.447, 0.03125]
+    v_corner: [382.067, 511.827, 0.03125]
+    active_when: '!(button_on_platform, IsPressed)'
+  plane_below_dropper:
+    type: plane
+    corner: [385.568, 1023.65, 0.03125]
+    u_corner: [384.448, 897.526, 0.0312653]
+    v_corner: [511.703, 1021.59, 0.03125]
+  plane_angled:
+    type: plane
+    corner: [511.872, 385.097, 0.107483]
+    u_corner: [403.324, 385.881, 62.7775]
+    v_corner: [511.99, 511.343, 0.0433731]
+    active_when: (button_on_platform, IsPressed)
+  plane_near_exit:
+    type: plane
+    corner: [898.159, 1.29697, 128.031]
+    u_corner: [896.646, 0.0312462, 256.483]
+    v_corner: [896.031, 128.687, 128.687]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - cube_dropper
+  - ground_button
+  - button_on_platform
+  - ped_button
+  - cube
+  - plane_near_entrance
+  - plane_below_dropper
+  - plane_angled
+  - plane_near_exit
+
+triggers:
+  - target: ground_button
+    output: OnPressed
+  - target: button_on_platform
+    output: OnPressed
+  - target: ped_button
+    output: OnPressed
+  - target: cube
+    output: OnPlayerPickup
+  - target: plane_near_entrance
+    output: OnStartTouchPortal
+  - target: plane_below_dropper
+    output: OnStartTouchPortal
+  - target: plane_angled
+    output: OnStartTouchPortal
+  - target: plane_near_exit
+    output: OnStartTouchPortal
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (plane_below_dropper, HasPortalOn) & (plane_angled, HasPortalOn)
+  - index: 3
+    predicate: (cube, IsOnButton, ground_button)
+  - index: 4
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本图主要利用portal改变场景连通性、cube和agent可穿过portal,以及穿越前后动量不变的性质。首先穿过{entrance_door}进入地图。观察到{exit_door}由{ground_button}控制,因此需用{cube}压住{ground_button}。但{ground_button}被glass
+  barrier围住,cube只能从barrier一面高处的开口进入。按下{button_on_platform}时,{plane_angled}恰好对准该开口,因此可让{cube}从{plane_angled}飞出,落入围挡内。先在{plane_below_dropper}上shoot
+  blue portal,再踩住{button_on_platform},在立起的{plane_angled}上shoot orange
+  portal。保持站在{button_on_platform}上,转身按下{ped_button}。此时,{cube_dropper}落下的{cube}会加速进入{plane_below_dropper}上的portal,从{plane_angled}上的portal飞出,落到glass
+  barrier内的{ground_button}上并压住它(若未压住,则重复上述操作,因为cube碰撞后的掉落有一定随机性),使{exit_door}打开。随后来到{plane_near_exit}附近,在其上shoot
+  blue portal,再在{plane_near_entrance}上shoot orange portal,穿过orange portal并进入{exit_door}即可通关。
+
+plan_english: >-
+  Use portals to transport the cube while preserving its entry speed. Enter through {entrance_door}.
+  The {ground_button} controlling {exit_door} is enclosed by glass barriers, and {cube} can enter only
+  through an opening high on one side. Holding down {button_on_platform} aligns {plane_angled} with
+  that opening. Place a blue portal on {plane_below_dropper}, stand on {button_on_platform}, and place
+  an orange portal on the raised {plane_angled}. Stay on {button_on_platform}, turn, and press
+  {ped_button}. The {cube} released by {cube_dropper} falls into {plane_below_dropper} and flies out
+  of {plane_angled}, landing on {ground_button} inside the enclosure. Repeat if necessary: the landing
+  after collisions can vary. Once {exit_door} opens, go near {plane_near_exit} and place a blue portal
+  there, then place an orange portal on {plane_near_entrance}. Enter the orange portal and pass
+  through {exit_door}.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - portal_connectivity
+  - momentum_transport
+  - launch_or_force
+  constraints:
+  - state_maintenance_or_release
+  - resource_reconfiguration
+  dependency_chains:
+  - chain:
+    - launch_or_force
+    - momentum_transport
+    evidence: 保持 {button_on_platform} 使 {plane_angled} 对准高处开口,再按 {ped_button} 释放 {cube}；cube 下落加速进入 {plane_below_dropper},从斜面
+      portal 飞出并落到 {ground_button}。受控下落提供穿 portal 投射需要的速度。

@@ -1,0 +1,136 @@
+schema_version: 1
+
+map_id: 14890720080431475420/1769563449
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 30
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 377
+  turret1:
+    targetname: turret17-turret
+    classname: npc_portal_turret_floor
+    entity_index: 91
+  turret2:
+    targetname: turret19-turret
+    classname: npc_portal_turret_floor
+    entity_index: 284
+  turret3:
+    targetname: turret21-turret
+    classname: npc_portal_turret_floor
+    entity_index: 662
+  turret4:
+    targetname: turret18-turret
+    classname: npc_portal_turret_floor
+    entity_index: 234
+  turret5:
+    targetname: turret22-turret
+    classname: npc_portal_turret_floor
+    entity_index: 665
+  turret6:
+    targetname: turret20-turret
+    classname: npc_portal_turret_floor
+    entity_index: 369
+  ped_button:
+    targetname: button16-button
+    classname: prop_button
+    entity_index: 250
+  cube_dropper:
+    targetname: cubedropper15-cube_dropper_model
+    classname: prop_dynamic
+    entity_index: 238
+  cube:
+    targetname: cubedropper15-cube_dropper_box
+    classname: prop_weighted_cube
+    entity_index: 34
+  laser_emitter:
+    targetname: laseremit9-laser
+    classname: env_portal_laser
+    entity_index: 224
+
+geometry:
+  plane_near_laser:
+    type: plane
+    corner: [256.062, 0.03125, 124.438]
+    u_corner: [255.563, 5.01712, 0.0312538]
+    v_corner: [130.534, 0.0312805, 123.882]
+  plane_near_exit:
+    type: plane
+    corner: [0.0312424, 1024.88, 125.891]
+    u_corner: [0.03125, 1024.68, 2.2203]
+    v_corner: [0.03125, 1150.64, 126.391]
+  volume_laser:
+    type: volume
+    corner: [383.969, 1.22627, 0.787807]
+    u_corner: [383.969, 382.375, 2.44139]
+    v_corner: [383.969, 0.206421, 128.831]
+    w_corner: [1.77362, 1.10312, 0.0312538]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - turret1
+  - turret2
+  - turret3
+  - turret4
+  - turret5
+  - turret6
+  - ped_button
+  - cube_dropper
+  - cube
+  - laser_emitter
+  - plane_near_laser
+  - plane_near_exit
+
+triggers:
+  - target: ped_button
+    output: OnPressed
+  - target: cube
+    output: OnPlayerPickup
+  - target: plane_near_laser
+    output: OnStartTouchPortal
+  - target: plane_near_exit
+    output: OnStartTouchPortal
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (ped_button, HasBeenPressed)
+  - index: 3
+    predicate: (plane_near_laser, HasPortalOn) & (plane_near_exit, HasPortalOn) & (volume_laser, EntityInside, cube)
+  - index: 4
+    predicate: (turret1, IsDestroyed) & (turret2, IsDestroyed) & (turret3, IsDestroyed) & (turret4, IsDestroyed) & (turret5, IsDestroyed) & (turret6, IsDestroyed)
+  - index: 5
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本图利用portal改变场景连通性、laser穿过portal及reflection
+  cube反射laser的性质。首先穿过{entrance_door}进入地图,目标是用{cube}反射{laser_emitter}发出的laser,杀死守在{exit_door}前的六个turrets。来到{cube_dropper}所在隔间,按下{ped_button},捡起掉落的{cube},放到{volume_laser}处。随后分别在{plane_near_exit}和{plane_near_laser}上shoot
+  portal,打通进入barrier的通路。拿起先前放下的{cube}反射laser,使其穿过{plane_near_laser}上的portal,杀死里面的turrets。最后扔下{cube},穿过portal,进入{exit_door}过关。
+
+plan_english: >-
+  Use the reflection cube and portals to direct a laser at the six turrets guarding the exit. Enter
+  through {entrance_door}. Go to {cube_dropper}, press {ped_button}, collect {cube}, and set it down
+  at {volume_laser}. Link {plane_near_exit} with {plane_near_laser}, opening a route into the
+  enclosure. Pick up {cube} again and reflect the laser from {laser_emitter} into the portal on
+  {plane_near_laser}, destroying the turrets inside. Finally put down the cube, pass through the
+  portals, and enter {exit_door}.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - portal_connectivity
+  - property_transport
+  constraints:
+  - lifecycle_or_hazard
+  dependency_chains: []

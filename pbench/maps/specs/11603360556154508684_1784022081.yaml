@@ -1,0 +1,147 @@
+schema_version: 1
+
+map_id: 11603360556154508684/1784022081
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 33
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 353
+  pedestal_to_reverse:
+    targetname: button167633-button
+    classname: prop_button
+    entity_index: 248
+  laser_field:
+    targetname: barrierhazard58768_brush
+    classname: trigger_hurt
+    entity_index: 12
+  beam_emitter:
+    targetname: tbeam113700-tbeam
+    classname: prop_tractor_beam
+    entity_index: 238
+
+geometry:
+  plane_accept_beam:
+    type: plane
+    corner: [3.03128, 767.382, 510.171]
+    u_corner: [0.03125, 769.284, 383.359]
+    v_corner: [0.03125, 896.406, 510.241]
+  plane_near_pedestal:
+    type: plane
+    corner: [382.86, 256.031, 128.63]
+    u_corner: [255.979, 256.031, 128.952]
+    v_corner: [384.379, 256.031, 0.309856]
+  plane_connect:
+    type: plane
+    corner: [1.10281, 382.473, 511.969]
+    u_corner: [0.0312195, 511.351, 510.977]
+    v_corner: [0.03125, 384.439, 385.093]
+  volume_buffer:
+    type: volume
+    corner: [2.21896, 1020.92, 511.969]
+    u_corner: [3.03125, 766.637, 509.506]
+    v_corner: [0.0312347, 1023.0, 384.193]
+    w_corner: [256.289, 1023.33, 511.969]
+  plane_upward:
+    type: plane
+    corner: [1151.97, 384.222, 128.539]
+    u_corner: [1151.7, 256.031, 128.401]
+    v_corner: [1024.66, 384.893, 128.031]
+  volume_across_laser:
+    type: volume
+    corner: [767.969, 259.47, 503.043]
+    u_corner: [639.056, 256.291, 511.969]
+    v_corner: [767.696, 636.93, 511.969]
+    w_corner: [766.011, 265.19, 128.031]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - pedestal_to_reverse
+  - laser_field
+  - beam_emitter
+  - plane_accept_beam
+  - plane_near_pedestal
+  - plane_connect
+  - plane_upward
+
+triggers:
+  - target: pedestal_to_reverse
+    output: OnPressed
+  - target: plane_accept_beam
+    output: OnStartTouchPortal
+  - target: plane_near_pedestal
+    output: OnStartTouchPortal
+  - target: plane_connect
+    output: OnStartTouchPortal
+  - target: plane_upward
+    output: OnStartTouchPortal
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (volume_buffer, PlayerInside)
+  - index: 3
+    predicate: (volume_across_laser, PlayerInside)
+  - index: 4
+    predicate: (plane_upward, HasPortalOn) & (plane_accept_beam, HasPortalOn)
+  - index: 5
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本图思路:同样是利用tractor
+  beam实现位移,例如让{beam_emitter}发出的beam从{plane_accept_beam}进入、从{plane_connect}射出,此时若player在beam内,便可越过{laser_field}到达{volume_across_laser}。问题在于如何进入空中的beam:注意到{pedestal_to_reverse}可以短暂改变beam方向,且其旁边地面有{plane_near_pedestal}墙面可资利用。先站到{pedestal_to_reverse}旁,朝{plane_accept_beam}放blue
+  portal,按下{pedestal_to_reverse}后快速在{plane_near_pedestal}上放orange
+  portal,beam便会穿过portal将我们吸入{volume_buffer};待beam再度由橙变蓝,我们会被推向blue
+  portal,在被推进之前朝{plane_connect}放orange
+  portal,便会被beam推向{volume_across_laser}。越过laser后走出beam,沿dotted
+  line走向深处的房间,在{plane_accept_beam}上放blue portal、在{plane_upward}上放orange portal,进入orange
+  portal射出的向上beam,稍等片刻即达{exit_door}所在平台的高度,挣脱beam进入{exit_door}即可通关。
+
+plan_english: >-
+  Use the Excursion Funnel for transport. Redirecting the funnel from {beam_emitter} into
+  {plane_accept_beam} and out of {plane_connect} can carry you across {laser_field} to
+  {volume_across_laser}; the challenge is entering the airborne funnel. Stand beside
+  {pedestal_to_reverse}, whose temporary reversal lets you use the nearby {plane_near_pedestal}. Place
+  a blue portal on {plane_accept_beam}, press {pedestal_to_reverse}, and quickly place an orange
+  portal on {plane_near_pedestal}. The reversed funnel draws you into {volume_buffer}. When it turns
+  from orange back to blue, it pushes you toward the blue portal. Before entering that portal, move
+  the orange portal to {plane_connect}; the funnel will carry you toward {volume_across_laser}. After
+  crossing the laser field, leave the funnel and follow the indicator line deeper into the chamber.
+  Place blue and orange portals on {plane_accept_beam} and {plane_upward}, respectively. Enter the
+  upward funnel emerging from the orange portal, wait until level with the exit platform, then leave
+  it and pass through {exit_door}.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - portal_connectivity
+  - property_transport
+  - launch_or_force
+  constraints:
+  - time_window
+  - resource_reconfiguration
+  - in_motion_operation
+  - lifecycle_or_hazard
+  dependency_chains:
+  - chain:
+    - property_transport
+    - launch_or_force
+    - portal_connectivity
+    evidence: 按 {pedestal_to_reverse} 暂时反转 funnel,经 {plane_accept_beam} 与 {plane_near_pedestal} 的 portal
+      将玩家吸入 {volume_buffer}。方向恢复时,玩家在被推进 blue portal 前把 orange portal 改至 {plane_connect}；持续牵引与支撑使玩家通过
+      portal,并沿出口侧 funnel 越过 {laser_field} 到 {volume_across_laser}。场路由建立牵引位置,牵引使能玩家的 portal 通行。
+  - chain:
+    - property_transport
+    - launch_or_force
+    evidence: 越过 laser_field 后把 funnel 从 {plane_accept_beam} 路由至 {plane_upward},新出现的向上牵引提升玩家到出口平台高度。

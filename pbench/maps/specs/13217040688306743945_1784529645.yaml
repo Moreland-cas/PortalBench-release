@@ -1,0 +1,124 @@
+schema_version: 1
+
+map_id: 13217040688306743945/1784529645
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 33
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 355
+  cube:
+    targetname: cube8-cube
+    classname: prop_weighted_cube
+    entity_index: 16
+  bounce_gel_dropper:
+    classname: func_clip_vphysics
+    entity_index: 216
+  clean_gel_dropper:
+    classname: func_clip_vphysics
+    entity_index: 220
+  floor_button:
+    targetname: button5-button
+    classname: prop_floor_button
+    entity_index: 205
+
+geometry:
+  plane_face_exit:
+    type: plane
+    corner: [1024.84, 767.969, 255.533]
+    u_corner: [1152.49, 767.969, 255.359]
+    v_corner: [1025.66, 704.523, 365.885]
+  plane_under_gel:
+    type: plane
+    corner: [257.957, 383.969, 1.13361]
+    u_corner: [256.031, 257.874, 0.0334625]
+    v_corner: [382.338, 383.969, 0.0264893]
+  plane_face_grid:
+    type: plane
+    corner: [637.897, 256.031, 382.955]
+    u_corner: [637.578, 256.031, 256.995]
+    v_corner: [513.555, 256.031, 382.547]
+  volume_grid:
+    type: volume
+    corner: [512.139, 894.818, 0.03125]
+    u_corner: [638.668, 895.969, 2.34319]
+    v_corner: [512.214, 767.935, 0.0312538]
+    w_corner: [512.8, 895.969, 380.982]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - cube
+  - bounce_gel_dropper
+  - clean_gel_dropper
+  - floor_button
+  - plane_face_exit
+  - plane_under_gel
+  - plane_face_grid
+
+triggers:
+  - target: cube
+    output: OnPlayerPickup
+  - target: floor_button
+    output: OnPressed
+  - target: plane_face_exit
+    output: OnStartTouchPortal
+  - target: plane_under_gel
+    output: OnStartTouchPortal
+  - target: plane_face_grid
+    output: OnStartTouchPortal
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (!(volume_grid, EntityInside, cube)) & (progress, IsDone, 1)
+  - index: 3
+    predicate: (cube, IsOnButton, floor_button)
+  - index: 4
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本图利用bounce
+  gel能穿过portal并使人和cube弹跳的性质。首先穿过{entrance_door}进入地图。观察到{exit_door}由{floor_button}控制,因此需要用{cube}压住{floor_button},但{cube}被grid
+  barrier围住,无法取出。考虑到沾上bounce gel的cube会来回弹跳,我们在{plane_under_gel}和{plane_face_grid}上shoot
+  portal,让bounce gel穿过portal覆盖{cube}。随后{cube}来回bounce,从grid上方弹出,恰好被{clean_gel_dropper}流下的cleaning
+  gel洗净并落地。捡起{cube}压住{floor_button},打开{exit_door}。之后确保{plane_under_gel}和{plane_face_exit}上同时有portal,让bounce
+  gel穿过portal落在{exit_door}的高台前。最后借助bounce gel跳上高台,进入{exit_door}通关。
+
+plan_english: >-
+  Use Repulsion Gel to extract the cube from its grating enclosure. Enter through {entrance_door}.
+  Opening {exit_door} requires holding down {floor_button} with {cube}, but the cube is trapped. Link
+  {plane_under_gel} with {plane_face_grid} to coat {cube} with Repulsion Gel. It bounces out over the
+  grating and falls through Cleansing Gel from {clean_gel_dropper}, which washes it clean. Pick it up
+  and place it on {floor_button}. Next ensure linked portals are on {plane_under_gel} and
+  {plane_face_exit}, sending Repulsion Gel onto the floor before the exit platform. Bounce up and pass
+  through {exit_door}.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - property_transport
+  - surface_state
+  constraints:
+  - state_maintenance_or_release
+  - resource_reconfiguration
+  dependency_chains:
+  - chain:
+    - property_transport
+    - surface_state
+    evidence: 将 Repulsion Gel 从 {plane_under_gel} 路由至 {plane_face_grid},涂覆 {cube} 使其弹出 grating；cube 随后被
+      {clean_gel_dropper} 的 Cleansing Gel 洗净,才被放到按钮上保持出口开启。
+  - chain:
+    - property_transport
+    - surface_state
+    evidence: 把 gel 出口改至 {plane_face_exit},在出口平台前形成 Repulsion Gel 表面,玩家借弹跳上台。

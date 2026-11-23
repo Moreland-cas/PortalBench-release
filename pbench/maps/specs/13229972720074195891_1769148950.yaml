@@ -1,0 +1,131 @@
+schema_version: 1
+
+map_id: 13229972720074195891/1769148950
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 23
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 343
+  turret1:
+    targetname: turret297178-turret
+    classname: npc_portal_turret_floor
+    entity_index: 631
+  turret2:
+    targetname: turret310592-turret
+    classname: npc_portal_turret_floor
+    entity_index: 634
+  turret3:
+    targetname: turret314847-turret
+    classname: npc_portal_turret_floor
+    entity_index: 637
+  bridge_emitter:
+    targetname: bridge334696-bridge
+    classname: prop_wall_projector
+    entity_index: 229
+  turret4:
+    targetname: turret7-turret
+    classname: npc_portal_turret_floor
+    entity_index: 188
+  turret5:
+    targetname: turret11-turret
+    classname: npc_portal_turret_floor
+    entity_index: 622
+  turret6:
+    targetname: turret12-turret
+    classname: npc_portal_turret_floor
+    entity_index: 625
+  turret7:
+    targetname: turret5-turret
+    classname: npc_portal_turret_floor
+    entity_index: 27
+  turret8:
+    targetname: turret8-turret
+    classname: npc_portal_turret_floor
+    entity_index: 294
+
+geometry:
+  plane_opposite_bridge:
+    type: plane
+    corner: [0.03125, 129.844, 128.808]
+    u_corner: [1.09622, 127.965, 0.03125]
+    v_corner: [0.03125, 252.121, 126.852]
+  plane_inside:
+    type: plane
+    corner: [1151.97, 637.529, 125.319]
+    u_corner: [1151.97, 636.275, 2.10492]
+    v_corner: [1151.97, 512.849, 126.156]
+  plane_above:
+    type: plane
+    corner: [511.683, 639.879, 511.969]
+    u_corner: [384.277, 640.009, 511.969]
+    v_corner: [511.558, 767.764, 511.969]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - turret1
+  - turret2
+  - turret3
+  - bridge_emitter
+  - turret4
+  - turret5
+  - turret6
+  - turret7
+  - turret8
+  - plane_opposite_bridge
+  - plane_inside
+  - plane_above
+
+triggers:
+  - target: plane_opposite_bridge
+    output: OnStartTouchPortal
+  - target: plane_inside
+    output: OnStartTouchPortal
+  - target: plane_above
+    output: OnStartTouchPortal
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (plane_inside, HasPortalOn) & (plane_opposite_bridge, HasPortalOn)
+  - index: 3
+    predicate: (plane_inside, HasPortalOn) & (plane_above, HasPortalOn)
+  - index: 4
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本图利用light
+  bridge可以穿过portal并阻挡turrets攻击的性质通关。首先穿过{entrance_door}进入地图,观察到右侧{bridge_emitter}发出的light
+  bridge挡住了后方turrets的攻击。因此,在{plane_opposite_bridge}上shoot blue portal,再向房间内侧移动,以glass
+  barrier为掩护,在{plane_inside}上shoot orange portal。light bridge会从orange
+  portal延伸出来,阻挡turrets的攻击,使我们能安全走到{plane_inside}旁。接着原地转身在{plane_above}上shoot blue
+  portal,穿过{plane_inside}上的orange portal到达{exit_door}所在平台,再穿过{exit_door}即可过关。
+
+plan_english: >-
+  Use a Hard Light Bridge redirected through portals as protection from turret fire. Enter through
+  {entrance_door}. The bridge from {bridge_emitter} on the right already blocks the turrets behind it.
+  Place a blue portal on {plane_opposite_bridge}, then move inward, using the glass barrier as cover,
+  and place an orange portal on {plane_inside}. The bridge emerges from the orange portal and shields
+  your approach to {plane_inside}. Turn in place, move the blue portal to {plane_above}, and enter the
+  orange portal on {plane_inside} to reach the exit platform. Pass through {exit_door}.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - portal_connectivity
+  - property_transport
+  constraints:
+  - resource_reconfiguration
+  - lifecycle_or_hazard
+  dependency_chains: []

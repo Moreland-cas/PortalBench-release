@@ -1,0 +1,59 @@
+PortalBench Non-Commercial Academic Research License 1.0
+
+Copyright (c) 2026 the PortalBench contributors.
+All rights reserved except as expressly granted below.
+
+1. Scope
+
+This license covers only original PortalBench code, documentation, and benchmark
+contributions for which the PortalBench contributors hold the necessary rights
+(the "Materials"). It does not cover third-party code, Portal 2, Steam, Valve
+software, trademarks, or third-party content referenced or incorporated by a map.
+Those items remain subject to their respective rights holders' terms. No rights
+in excluded items are granted by this license.
+
+2. Permitted academic research
+
+Subject to this license, you may inspect, run, copy, and modify the Materials
+solely for non-commercial academic research, including scholarly benchmarking,
+research reproduction, and non-commercial academic teaching. You may publish
+research findings and distribute the Materials or your modifications solely for
+those purposes, without charging a fee, provided you retain this license and
+applicable attribution notices, identify substantial modifications, and
+distribute the original and modified Materials under this license.
+
+3. Prohibited commercial and profit-generating use
+
+You may not use the Materials, directly or indirectly, for commercial purposes
+or to generate profit or commercial advantage. Prohibited uses include sale,
+paid licensing, paid hosting or evaluation services, consulting deliverables,
+commercial product development, and training, evaluating, or improving models
+or systems for commercial deployment. Research funding alone does not authorize
+such use. Activities serving a commercial purpose require separate written
+permission from the relevant rights holders, even if no fee is charged to the
+person running the Materials. Do not use the Materials for advertising or imply
+endorsement by the contributors or Valve.
+
+4. Portal 2 and other third-party requirements
+
+Each user must purchase and maintain an appropriately licensed copy of Portal 2
+and comply with Valve's and other applicable third-party terms. The Materials
+do not include a game license, game binaries, or game installation archives.
+Non-commercial academic use under this license does not waive, replace, or
+expand any third-party terms. Third-party components retain their own terms;
+do not apply this license's restrictions to those components independently of
+the Materials.
+
+5. Termination
+
+Permissions granted here terminate automatically if you violate these conditions.
+Upon termination, cease use and distribution of the Materials. No trademark
+rights or patent license are granted. Rights not expressly granted are reserved.
+
+6. Disclaimer
+
+THE MATERIALS ARE PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND
+NONINFRINGEMENT. TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, THE
+CONTRIBUTORS SHALL NOT BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER LIABILITY
+ARISING FROM THE MATERIALS OR THEIR USE.

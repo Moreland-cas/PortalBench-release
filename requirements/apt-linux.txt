@@ -1,0 +1,6 @@
+libxdo3
+xvfb
+x11-utils
+xdotool
+procps
+libgl1

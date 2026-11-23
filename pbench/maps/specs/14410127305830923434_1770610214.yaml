@@ -1,0 +1,98 @@
+schema_version: 1
+
+map_id: 14410127305830923434/1770610214
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 34
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 342
+  gel_dropper:
+    classname: func_clip_vphysics
+    entity_index: 207
+
+geometry:
+  plane_below_dropper:
+    type: plane
+    corner: [252.288, 0.0312347, 130.937]
+    u_corner: [255.044, 121.616, 128.031]
+    v_corner: [129.643, 0.03125, 128.607]
+  plane_near_dropper:
+    type: plane
+    corner: [63.7398, 384.658, 238.341]
+    u_corner: [0.289932, 384.201, 128.446]
+    v_corner: [63.5198, 509.361, 237.953]
+  plane_near_entrance:
+    type: plane
+    corner: [894.859, 258.197, 508.258]
+    u_corner: [894.416, 317.906, 404.843]
+    v_corner: [769.357, 256.031, 512.689]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - gel_dropper
+  - plane_below_dropper
+  - plane_near_dropper
+  - plane_near_entrance
+
+triggers:
+  - target: plane_below_dropper
+    output: OnStartTouchPortal
+  - target: plane_near_dropper
+    output: OnStartTouchPortal
+  - target: plane_near_entrance
+    output: OnStartTouchPortal
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (plane_below_dropper, HasPortalOn) & (plane_near_dropper, HasPortalOn)
+  - index: 3
+    predicate: (plane_near_entrance, HasPortalOn) & (plane_near_dropper, HasPortalOn) & (progress, IsDone, 2)
+  - index: 4
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本图利用portal传播speed gel,并结合speed gel加速和穿过portal时动量保持的性质,飞越deadly goo。
+  穿过{entrance_door}进入地图,唯一可进入的plane是{plane_near_dropper},因此需要加速冲入该处,再从{plane_near_entrance}飞向对岸。先在{plane_below_dropper}上shoot
+  blue portal,在{plane_near_dropper}上shoot orange portal,等待speed gel穿过portal覆盖入口前的道路。
+  随后在{plane_near_entrance}上shoot blue portal,然后从speed gel起点加速冲入{plane_near_dropper}上的orange
+  portal,经{plane_near_entrance}上的blue portal飞出,落到{exit_door}附近,进入{exit_door}即可通关。
+
+plan_english: >-
+  Transport Propulsion Gel through portals, accelerate along it, and retain that speed through a
+  portal to cross Deadly Goo. Enter through {entrance_door}. The accessible entry surface is
+  {plane_near_dropper}; you must accelerate into it and fly out of {plane_near_entrance} toward the
+  opposite bank. Place a blue portal on {plane_below_dropper} and an orange portal on
+  {plane_near_dropper}. Wait until gel coats the approach in front of the orange portal. Move the blue
+  portal to {plane_near_entrance}. Start at the beginning of the gel runway, accelerate into the
+  orange portal on {plane_near_dropper}, and fly out of the blue portal near the exit. Pass through
+  {exit_door}.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - momentum_transport
+  - property_transport
+  - surface_state
+  constraints:
+  - resource_reconfiguration
+  - lifecycle_or_hazard
+  dependency_chains:
+  - chain:
+    - property_transport
+    - surface_state
+    - momentum_transport
+    evidence: Propulsion Gel 从 {plane_below_dropper} 经 {plane_near_dropper} 路由覆盖跑道；改出口至 {plane_near_entrance}
+      后,利用加速面冲入 portal 并飞越 goo。

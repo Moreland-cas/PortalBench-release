@@ -1,0 +1,132 @@
+schema_version: 1
+
+map_id: 9964463968091814351/1773178442
+
+source_map_id: pbench_maps/9964463968091814351/1773178442
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 61
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 414
+  button:
+    targetname: button7-button
+    classname: prop_floor_button
+    entity_index: 238
+  gel_sprayer:
+    classname: func_clip_vphysics
+    entity_index: 234
+  faith_plate:
+    targetname: catapult15-trigger
+    classname: trigger_catapult
+    entity_index: 21
+
+geometry:
+  plane_on_goo:
+    type: plane
+    corner: [254.423, 256.031, 127.704]
+    u_corner: [131.167, 251.014, 128.031]
+    v_corner: [255.06, 131.021, 128.031]
+    active_when: (progress, IsDone, 2)
+  upper_plane:
+    type: plane
+    corner: [766.348, 640.031, 510.294]
+    u_corner: [766.269, 640.031, 386.915]
+    v_corner: [644.361, 640.031, 508.305]
+  exit_plane:
+    type: plane
+    corner: [513.441, 1407.97, 638.783]
+    u_corner: [893.188, 1407.97, 636.53]
+    v_corner: [512.305, 1407.97, 129.23]
+    active_when: (progress, IsDone, 3)
+  outer_plane:
+    type: plane
+    corner: [1023.4, 257.441, 128.031]
+    u_corner: [512.986, 256.944, 128.031]
+    v_corner: [1023.97, 510.597, 128.146]
+    active_when: (progress, IsDone, 4)
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - button
+  - gel_sprayer
+  - faith_plate
+  - plane_on_goo
+  - upper_plane
+  - exit_plane
+  - outer_plane
+
+triggers:
+  - target: button
+    output: OnPressed
+  - target: faith_plate
+    output: OnCatapulted
+  - target: plane_on_goo
+    output: OnStartTouchPortal
+  - target: upper_plane
+    output: OnStartTouchPortal
+  - target: exit_plane
+    output: OnStartTouchPortal
+  - target: outer_plane
+    output: OnStartTouchPortal
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (button, IsPressed)
+  - index: 3
+    predicate: (plane_on_goo, HasPortalOn) & (button, IsPressed) & (upper_plane, HasPortalOn)
+  - index: 4
+    predicate: (plane_on_goo, HasPortalOn) & (button, IsPressed) & (exit_plane, HasPortalOn)
+  - index: 5
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本图用portal转移conversion
+  gel并改变场景连通性。穿{entrance_door}进图,绕过barrier踩上{button},{gel_sprayer}便滴落conversion
+  gel到下方{faith_plate}上,gel被弹飞覆盖到{plane_on_goo}。 我们先在{plane_on_goo}和{upper_plane}上shoot
+  portal构建通路,再踩住{button},等gel弹入{plane_on_goo}、从{upper_plane}飞出覆盖{exit_plane},这就有了通向{exit_door}区域的墙面。还需一个能进入的墙面与{exit_plane}配对:仿照前法,在{exit_plane}和{plane_on_goo}上分别shoot
+  portal后踩一下{button},gel便从{exit_plane}飞出覆盖{outer_plane}。最后在{outer_plane}和{exit_plane}上分别shoot
+  portal,穿过去即达{exit_door},进门通关。
+
+plan_english: >-
+  Transport Conversion Gel through portals to create a route to the exit. Enter through
+  {entrance_door}, go around the barrier, and step on {button}. The {gel_sprayer} drops gel onto
+  {faith_plate}, launching it onto {plane_on_goo}. Link {plane_on_goo} with {upper_plane} and stand on
+  {button} again. Gel launched into {plane_on_goo} emerges from {upper_plane}, coating {exit_plane}.
+  Next create an accessible surface to pair with it: link {exit_plane} with {plane_on_goo} and step on
+  {button} again, sending gel out of {exit_plane} to coat {outer_plane}. Finally link {outer_plane}
+  with {exit_plane}, pass through to the exit area, and enter {exit_door}.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - portal_connectivity
+  - property_transport
+  - surface_state
+  - launch_or_force
+  constraints:
+  - state_maintenance_or_release
+  - resource_reconfiguration
+  dependency_chains:
+  - chain:
+    - launch_or_force
+    - surface_state
+    - property_transport
+    - surface_state
+    - property_transport
+    - surface_state
+    - portal_connectivity
+    evidence: '{faith_plate} 发射 Conversion Gel 涂覆 {plane_on_goo},赋予可放置性；经该表面与 {upper_plane} 路由后续 gel 涂覆
+      {exit_plane},再利用新表面路由 gel 涂覆可接近的 {outer_plane}；最后在两转换面上建 portal,供玩家通行到出口。'

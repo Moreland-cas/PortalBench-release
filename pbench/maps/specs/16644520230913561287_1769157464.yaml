@@ -1,0 +1,93 @@
+schema_version: 1
+
+map_id: 16644520230913561287/1769157464
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 28
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 324
+
+geometry:
+  plane_on_platform:
+    type: plane
+    corner: [258.831, 767.969, 637.185]
+    u_corner: [255.958, 767.969, 512.394]
+    v_corner: [381.635, 767.969, 637.362]
+  plane_near_goo:
+    type: plane
+    corner: [258.054, 635.361, 128.031]
+    u_corner: [257.119, 512.441, 128.031]
+    v_corner: [379.552, 634.95, 128.031]
+  plane_on_panel:
+    type: plane
+    corner: [167.54, 384.816, 216.497]
+    u_corner: [255.051, 385.343, 128.995]
+    v_corner: [166.499, 511.081, 217.541]
+  platform:
+    type: volume
+    corner: [0.0857391, 767.237, 512.031]
+    u_corner: [0.03125, 766.54, 638.119]
+    v_corner: [0.0312347, 640.976, 512.071]
+    w_corner: [382.83, 767.399, 512.031]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - plane_on_platform
+  - plane_near_goo
+  - plane_on_panel
+
+triggers:
+  - target: plane_on_platform
+    output: OnStartTouchPortal
+  - target: plane_near_goo
+    output: OnStartTouchPortal
+  - target: plane_on_panel
+    output: OnStartTouchPortal
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (platform, PlayerInside)
+  - index: 3
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  这个图利用portal进出时动量不变的性质:从{platform}落下获得下坠速度,再从{plane_on_panel}加速飞出,到达{exit_door}附近。具体来说,先穿过{entrance_door}进入地图,在{plane_on_panel}和{plane_on_platform}上分别shoot
+  blue和orange portal,穿过blue portal到达{platform}。接着朝{plane_near_goo}跳下,落地前在{plane_near_goo}上shoot
+  orange portal。穿过portal后,从{plane_on_panel}加速飞出,到达{exit_door}所在一侧,最后穿过{exit_door}通关。
+
+plan_english: >-
+  Gain falling speed from {platform} and retain it through a portal to fly out of {plane_on_panel}
+  toward the exit. Enter through {entrance_door}. Place blue and orange portals on {plane_on_panel}
+  and {plane_on_platform}, respectively. Enter the blue portal to reach {platform}. Jump toward
+  {plane_near_goo} and move the orange portal there before landing. Fall through it and fly out of
+  {plane_on_panel} to the exit side. Pass through {exit_door}.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - portal_connectivity
+  - momentum_transport
+  - launch_or_force
+  constraints:
+  - resource_reconfiguration
+  - in_motion_operation
+  dependency_chains:
+  - chain:
+    - portal_connectivity
+    - launch_or_force
+    - momentum_transport
+    evidence: 先连 {plane_on_panel} 与 {plane_on_platform},通过普通 portal 登上 {platform},取得高于 {plane_near_goo}
+      的下落起点。再从平台跳落并改射入口,利用下落速度从 {plane_on_panel} 飞向出口侧；前一次通行建立了后续飞行实际使用的高度。

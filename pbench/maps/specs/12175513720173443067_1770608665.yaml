@@ -1,0 +1,117 @@
+schema_version: 1
+
+map_id: 12175513720173443067/1770608665
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 41
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 361
+  ped_button:
+    targetname: button18-button
+    classname: prop_button
+    entity_index: 236
+  laser_field:
+    targetname: barrierhazard11_brush
+    classname: trigger_hurt
+    entity_index: 20
+    active_when: '!((ped_button, IsPressed) recent 5)'
+  piston_platform:
+    targetname: pistonlift3408379-lift_platform
+    classname: func_movelinear
+    entity_index: 250
+
+geometry:
+  plane_near_entrance:
+    type: plane
+    corner: [0.0312424, 383.495, 382.049]
+    u_corner: [0.0312424, 385.455, 256.04]
+    v_corner: [0.03125, 509.525, 382.089]
+  plane_opposite_ped:
+    type: plane
+    corner: [511.969, 257.048, 383.527]
+    u_corner: [511.254, 256.031, 257.072]
+    v_corner: [387.006, 256.031, 381.838]
+  plane_near_laser:
+    type: plane
+    corner: [511.969, 894.087, 382.677]
+    u_corner: [511.969, 899.059, 256.813]
+    v_corner: [511.969, 769.65, 382.184]
+  ped_button_volume:
+    type: volume
+    corner: [510.939, 256.031, 258.098]
+    u_corner: [511.969, 509.712, 256.029]
+    v_corner: [384.214, 256.031, 257.465]
+    w_corner: [510.675, 256.031, 511.106]
+  volume_under_laser_field:
+    type: volume
+    corner: [511.969, 1149.9, 128.15]
+    u_corner: [511.969, 1151.39, 251.791]
+    v_corner: [258.014, 1151.64, 127.688]
+    w_corner: [511.969, 766.297, 129.618]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - ped_button
+  - laser_field
+  - piston_platform
+  - plane_near_entrance
+  - plane_opposite_ped
+  - plane_near_laser
+
+triggers:
+  - target: ped_button
+    output: OnPressed
+  - target: plane_near_entrance
+    output: OnStartTouchPortal
+  - target: plane_opposite_ped
+    output: OnStartTouchPortal
+  - target: plane_near_laser
+    output: OnStartTouchPortal
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (ped_button_volume, PlayerInside)
+  - index: 3
+    predicate: (volume_under_laser_field, PlayerInside)
+  - index: 4
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本关利用portal改变场景连通性,并考验操作的实时性。首先穿过{entrance_door}进入地图。只有{plane_near_laser}能帮助我们到达{exit_door}一侧,但其下方被{laser_field}覆盖。由于按下{ped_button}可使{laser_field}消失5秒,我们需要利用这段时间通过。先在{plane_near_entrance}和{plane_opposite_ped}上分别shoot
+  blue和orange portal,通过portal到达{ped_button_volume},再朝{plane_near_laser}shoot blue
+  portal。随后按下{ped_button},使{laser_field}暂时消失,快速转身进入orange
+  portal,穿过{laser_field}到达{volume_under_laser_field}。最后踩上{piston_platform},等待其升高,再走进{exit_door}即可通关。
+
+plan_english: >-
+  Use portals and a short timed opening to bypass the laser field. Enter through {entrance_door}. The
+  route to the exit side uses {plane_near_laser}, but {laser_field} lies beneath it. Pressing
+  {ped_button} deactivates the field for 5 seconds. Place blue and orange portals on
+  {plane_near_entrance} and {plane_opposite_ped}, respectively, and pass through to
+  {ped_button_volume}. Move the blue portal to {plane_near_laser}. Press {ped_button}, quickly turn,
+  and enter the orange portal. Cross the deactivated {laser_field} and reach
+  {volume_under_laser_field}. Step onto {piston_platform}, wait for it to rise, and pass through
+  {exit_door}.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - portal_connectivity
+  - launch_or_force
+  constraints:
+  - time_window
+  - resource_reconfiguration
+  - lifecycle_or_hazard
+  dependency_chains: []

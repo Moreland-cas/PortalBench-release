@@ -1,0 +1,105 @@
+schema_version: 1
+
+map_id: 16932875899561219750/1784970649
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 36
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+  floor_button:
+    targetname: button159761-button
+    classname: prop_floor_button
+    entity_index: 228
+  conv_gel_dropper:
+    classname: func_clip_vphysics
+    entity_index: 224
+  flipping_panel:
+    targetname: flipPanel103976-flipping_panel
+    classname: func_door_rotating
+    entity_index: 21
+
+geometry:
+  plane_under_gel:
+    type: plane
+    corner: [919.517, 118.56, 0.03125]
+    u_corner: [769.528, 132.55, 0.03125]
+    v_corner: [919.04, 265.58, 0.03125]
+  upper_plane:
+    type: plane
+    corner: [640.119, 637.241, 509.969]
+    u_corner: [639.969, 513.307, 510.478]
+    v_corner: [640.969, 637.598, 387.85]
+    active_when: (floor_button, IsPressed)
+  plane_inside_grid:
+    type: plane
+    corner: [256.031, 515.158, 376.76]
+    u_corner: [256.031, 638.303, 381.139]
+    v_corner: [256.031, 515.044, 135.455]
+    active_when: once ((floor_button, IsPressed) & (upper_plane, HasPortalOn) & (plane_under_gel, HasPortalOn))
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - floor_button
+  - conv_gel_dropper
+  - flipping_panel
+  - plane_under_gel
+  - upper_plane
+  - plane_inside_grid
+
+triggers:
+  - target: floor_button
+    output: OnPressed
+  - target: plane_under_gel
+    output: OnStartTouchPortal
+  - target: upper_plane
+    output: OnStartTouchPortal
+  - target: plane_inside_grid
+    output: OnStartTouchPortal
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (floor_button, IsPressed) & (upper_plane, HasPortalOn) & (plane_under_gel, HasPortalOn)
+  - index: 3
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本图思路:让{conv_gel_dropper}落下的conversion
+  gel经portal覆盖到{exit_door}所在的高台内,再通过portal进入该高台,走进{exit_door}完成通关。首先穿过{entrance_door}进入地图,踩上{floor_button}使头顶的{flipping_panel}激活露出{upper_plane};保持踩住{floor_button}不放,同时在{plane_under_gel}与{upper_plane}上放portal,conversion
+  gel便会经地面上的portal从高空portal飞出,覆盖到{plane_inside_grid};之后改在{plane_under_gel}与{plane_inside_grid}上放portal,即可通过portal进入{exit_door}所在的高台,进入{exit_door}即通关。
+
+plan_english: >-
+  Use portals to send Conversion Gel from {conv_gel_dropper} inside the exit platform enclosure, then
+  travel through a portal on the coated surface. Enter through {entrance_door}. Stand on
+  {floor_button} to activate the overhead {flipping_panel}, exposing {upper_plane}. Keep holding down
+  the button while linking {plane_under_gel} with {upper_plane}. Gel enters the floor portal and
+  emerges from the high portal, coating {plane_inside_grid}. Next link {plane_under_gel} with
+  {plane_inside_grid}, pass through to the elevated exit area, and enter {exit_door}.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - portal_connectivity
+  - property_transport
+  - surface_state
+  constraints:
+  - state_maintenance_or_release
+  - resource_reconfiguration
+  dependency_chains:
+  - chain:
+    - property_transport
+    - surface_state
+    - portal_connectivity
+    evidence: 踩住 {floor_button} 保持 {upper_plane} 露出,将 Conversion Gel 经 {plane_under_gel} 与 {upper_plane}
+      路由涂覆 {plane_inside_grid}；该表面获得可放置性后用于 portal 普通通行到出口平台。

@@ -1,0 +1,92 @@
+schema_version: 1
+
+map_id: 9622396330306510545/1783928556
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 37
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 339
+  button:
+    targetname: button20794-button
+    classname: prop_floor_button
+    entity_index: 214
+  cube_dropper:
+    targetname: cubedropper25606-cube_dropper_model
+    classname: prop_dynamic
+    entity_index: 221
+  ped_button:
+    targetname: button38896-button
+    classname: prop_button
+    entity_index: 233
+  cube:
+    targetname: cubedropper25606-cube_dropper_box
+    classname: prop_weighted_cube
+
+geometry:
+  plane_opposite_ped_button:
+    type: plane
+    corner: [384.738, 767.969, 127.53]
+    u_corner: [385.083, 767.969, 2.81695]
+    v_corner: [510.035, 767.969, 125.405]
+  plane_near_exit:
+    type: plane
+    corner: [0.807251, 1023.97, 256.129]
+    u_corner: [0.992355, 1023.97, 130.447]
+    v_corner: [126.027, 1023.97, 253.251]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - button
+  - cube_dropper
+  - ped_button
+  - cube
+  - plane_opposite_ped_button
+  - plane_near_exit
+
+triggers:
+  - target: button
+    output: OnPressed
+  - target: ped_button
+    output: OnPressed
+  - target: cube
+    output: OnPlayerPickup
+  - target: plane_opposite_ped_button
+    output: OnStartTouchPortal
+  - target: plane_near_exit
+    output: OnStartTouchPortal
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (cube, IsOnButton, button)
+  - index: 3
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  这关很简单。首先穿过{entrance_door}进入地图。然后按下{ped_button},捡起掉落的{cube}放到{button}上,此时{exit_door}打开。然后在{plane_opposite_ped_button}和{plane_near_exit}上shoot
+  portal构造通路,穿过portal进入{exit_door}即可通关。
+
+plan_english: >-
+  Enter through {entrance_door}. Press {ped_button}, collect the released {cube}, and place it on
+  {button} to open {exit_door}. Link {plane_opposite_ped_button} with {plane_near_exit}, pass through
+  the portals, and enter {exit_door}.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - portal_connectivity
+  constraints:
+  - state_maintenance_or_release
+  dependency_chains: []

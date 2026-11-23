@@ -1,0 +1,132 @@
+schema_version: 1
+
+map_id: 18223158227000754945/1774259268
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 32
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 354
+  laser_emitter:
+    targetname: laseremit5-laser
+    classname: env_portal_laser
+    entity_index: 207
+  faith_plate_first:
+    targetname: catapult8-trigger
+    classname: trigger_catapult
+    entity_index: 13
+  faith_plate_second:
+    targetname: catapult167053-trigger
+    classname: trigger_catapult
+    entity_index: 16
+  laser_catcher:
+    targetname: lasercatch6-laser_catcher
+    classname: prop_laser_catcher
+    entity_index: 211
+
+geometry:
+  plane_accept_laser:
+    type: plane
+    corner: [639.066, 639.969, 127.201]
+    u_corner: [639.969, 512.86, 127.536]
+    v_corner: [637.846, 639.969, 0.545689]
+  plane_low:
+    type: plane
+    corner: [384.22, 256.031, 0.0571022]
+    u_corner: [384.031, 383.913, 0.394653]
+    v_corner: [384.031, 257.147, 126.806]
+  plane_platform:
+    type: plane
+    corner: [128.404, 256.342, 128.031]
+    u_corner: [128.517, 256.031, 256.645]
+    v_corner: [255.688, 256.031, 129.08]
+  plane_face_catcher:
+    type: plane
+    corner: [638.754, 1151.55, 768.031]
+    u_corner: [639.775, 1151.97, 895.881]
+    v_corner: [512.588, 1151.97, 769.013]
+  volume_platform:
+    type: volume
+    corner: [3.22491, 263.935, 128.031]
+    u_corner: [0.0312653, 451.543, 129.441]
+    v_corner: [0.249664, 256.031, 257.051]
+    w_corner: [340.155, 260.708, 128.031]
+  volume_exit:
+    type: volume
+    corner: [511.291, 769.792, 768.031]
+    u_corner: [511.969, 770.299, 894.47]
+    v_corner: [512.212, 1078.47, 768.031]
+    w_corner: [5.81262, 768.251, 768.031]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - laser_emitter
+  - faith_plate_first
+  - faith_plate_second
+  - laser_catcher
+  - plane_accept_laser
+  - plane_low
+  - plane_platform
+  - plane_face_catcher
+
+triggers:
+  - target: faith_plate_first
+    output: OnCatapulted
+  - target: faith_plate_second
+    output: OnCatapulted
+  - target: plane_accept_laser
+    output: OnStartTouchPortal
+  - target: plane_low
+    output: OnStartTouchPortal
+  - target: plane_platform
+    output: OnStartTouchPortal
+  - target: plane_face_catcher
+    output: OnStartTouchPortal
+  - target: laser_catcher
+    output: OnPowered
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (volume_platform, PlayerInside)
+  - index: 3
+    predicate: (volume_exit, PlayerInside)
+  - index: 4
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本图较为简单,要点是portal改变连通性、faith
+  plate弹跳,以及用portal传导laser。穿过{entrance_door}进入地图后,先在{plane_low}和{plane_platform}上shoot
+  portal,穿过portal进入{volume_platform};踩上{faith_plate_first},会被先弹到{faith_plate_second},再弹入{exit_door}所在高台的{volume_exit}内。随后移到高台边缘(小心别掉下去),在{plane_accept_laser}上shoot
+  blue portal,在{plane_face_catcher}上shoot orange
+  portal,让laser穿过portal激活{laser_catcher},打开{exit_door},进入{exit_door}即可通关。
+
+plan_english: >-
+  Use portals, two Aerial Faith Plates, and a redirected laser. Enter through {entrance_door}. Link
+  {plane_low} with {plane_platform} and pass through to {volume_platform}. Step onto
+  {faith_plate_first}; it launches you onto {faith_plate_second}, which sends you to {volume_exit} on
+  the exit platform. Carefully approach the platform edge without falling. Place a blue portal on
+  {plane_accept_laser} and an orange portal on {plane_face_catcher}, routing the laser into
+  {laser_catcher}. Pass through the opened {exit_door}.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - portal_connectivity
+  - property_transport
+  - launch_or_force
+  constraints:
+  - state_maintenance_or_release
+  - resource_reconfiguration
+  dependency_chains: []

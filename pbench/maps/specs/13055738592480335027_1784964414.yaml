@@ -1,0 +1,207 @@
+schema_version: 1
+
+map_id: 13055738592480335027/1784964414
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 45
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+  pedestal_button:
+    targetname: button1565268-button
+    classname: prop_button
+    entity_index: 243
+  floor_button:
+    targetname: button479716-button
+    classname: prop_floor_button
+    entity_index: 221
+  gel_dropper:
+    classname: func_clip_vphysics
+    entity_index: 217
+  bridge_emitter:
+    targetname: bridge688351-bridge
+    classname: prop_wall_projector
+    entity_index: 238
+
+geometry:
+  plane_above_bridge:
+    type: plane
+    corner: [383.969, 249.336, 130.679]
+    u_corner: [383.969, 251.184, 255.156]
+    v_corner: [383.969, 129.799, 132.219]
+  plane_near_exit:
+    type: plane
+    corner: [1280.47, 250.402, 511.969]
+    u_corner: [1153.44, 249.248, 511.969]
+    v_corner: [1281.37, 124.536, 511.969]
+  plane_connect:
+    type: plane
+    corner: [0.03125, 640.116, 384.327]
+    u_corner: [0.03125, 766.378, 383.488]
+    v_corner: [0.031189, 639.427, 255.414]
+  plane_disturb:
+    type: plane
+    corner: [639.474, 383.355, 511.969]
+    u_corner: [509.887, 384.075, 511.969]
+    v_corner: [638.409, 256.371, 511.969]
+  plane_under_gel:
+    type: plane
+    corner: [767.836, 289.365, 0.03125]
+    u_corner: [608.853, 289.318, 0.03125]
+    v_corner: [765.914, 65.9834, 0.03125]
+    active_when: once (floor_button, IsPressed)
+  plane_face_bridge:
+    type: plane
+    corner: [0.122925, 136.18, 0.03125]
+    u_corner: [0.317337, 271.646, 0.03125]
+    v_corner: [0.0312347, 143.513, 129.198]
+    active_when: (progress, IsDone, 2)
+  volume_midair:
+    type: volume
+    corner: [16.5198, 767.969, 256.037]
+    u_corner: [0.03125, 638.428, 256.833]
+    v_corner: [127.664, 767.969, 255.647]
+    w_corner: [16.9981, 767.969, 379.582]
+  plane_ahead_exit:
+    type: plane
+    corner: [1308.56, 277.059, 256.031]
+    u_corner: [1144.24, 278.479, 256.031]
+    v_corner: [1321.18, 89.4993, 256.031]
+    active_when: once ((floor_button, IsPressed) & (plane_under_gel, HasPortalOn) & (plane_near_exit, HasPortalOn))
+  volume_inside_grid:
+    type: volume
+    corner: [6.97013, 63.4903, 0.03125]
+    u_corner: [17.1143, 316.834, 0.03125]
+    v_corner: [233.174, 67.5876, 0.03125]
+    w_corner: [0.03125, 78.8192, 257.647]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - pedestal_button
+  - floor_button
+  - gel_dropper
+  - bridge_emitter
+  - plane_above_bridge
+  - plane_near_exit
+  - plane_connect
+  - plane_under_gel
+  - plane_face_bridge
+  - plane_ahead_exit
+
+triggers:
+  - target: pedestal_button
+    output: OnPressed
+  - target: floor_button
+    output: OnPressed
+  - target: plane_above_bridge
+    output: OnStartTouchPortal
+  - target: plane_near_exit
+    output: OnStartTouchPortal
+  - target: plane_connect
+    output: OnStartTouchPortal
+  - target: plane_under_gel
+    output: OnStartTouchPortal
+  - target: plane_face_bridge
+    output: OnStartTouchPortal
+  - target: plane_ahead_exit
+    output: OnStartTouchPortal
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (floor_button, IsPressed) & (plane_under_gel, HasPortalOn)
+  - index: 3
+    predicate: (volume_inside_grid, PlayerInside)
+  - index: 4
+    predicate: (plane_face_bridge, HasPortalOn) & (plane_connect, HasPortalOn) & (volume_midair, PlayerInside)
+  - index: 5
+    predicate: (pedestal_button, HasBeenPressed)
+  - index: 6
+    predicate: (plane_ahead_exit, HasPortalOn) & (pedestal_button, HasBeenPressed)
+  - index: 7
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本图思路:利用portal将conversion
+  gel覆盖到想去的区域。首先穿过{entrance_door}进入地图,观察到需按下{pedestal_button}才能打开{exit_door},但{pedestal_button}在高处够不着,其对面的{plane_connect}是shootable
+  plane,可尝试将light
+  bridge引出该墙以到达{pedestal_button}附近;而{bridge_emitter}被grid阻拦且对面墙不可shoot,故需通过{plane_above_bridge}和{gel_dropper}用gel覆盖{plane_face_bridge}。具体来说:先走上{floor_button},一滴conversion
+  gel会滴落覆盖{plane_under_gel};在{plane_under_gel}与{plane_above_bridge}上放portal后再次踩下{floor_button},另一滴gel便经portal覆盖到{plane_face_bridge};再在{plane_under_gel}上放blue
+  portal、在{plane_face_bridge}上放orange portal,穿过blue
+  portal进入{volume_inside_grid}。进入grid后朝{plane_connect}放blue portal,light
+  bridge便会穿过portal一直延伸到{pedestal_button}处;穿过orange portal沿light
+  bridge走到{pedestal_button}附近(注意不要从桥上掉落)并按下,{exit_door}即被打开。因无法直接走到{exit_door}所在平台,可在{plane_near_exit}与{plane_under_gel}上放portal后再踩一下{floor_button},稍等片刻{plane_ahead_exit}便会覆盖conversion
+  gel,只要在{plane_ahead_exit}与{plane_under_gel}上构造通路即可抵达{exit_door}。但从light
+  bridge下来踩{floor_button}时已无法在{plane_ahead_exit}上放portal,故需重走一遍到达{pedestal_button}的步骤,只是把按下{pedestal_button}换成在{plane_ahead_exit}上放blue
+  portal,之后在{plane_under_gel}上放orange
+  portal,穿过portal后即可进入{exit_door}通关。也可以在最开始覆盖{plane_face_bridge}后,先将{plane_above_bridge}上的同色portal转移到{plane_near_exit},保持{plane_under_gel}上的portal,再踩一下{floor_button},等待conversion
+  gel覆盖{plane_ahead_exit}。随后继续按上述步骤借light
+  bridge到达{pedestal_button}并按下,在高处向{plane_ahead_exit}射击blue portal,再返回{plane_under_gel}处射击orange
+  portal,穿过即可到达出口,省去后续再借light bridge走一趟的麻烦。
+
+plan_english: >-
+  Use portals to transport Conversion Gel onto surfaces needed for travel. Enter through
+  {entrance_door}. Opening {exit_door} requires pressing the elevated {pedestal_button}. The
+  portal-compatible {plane_connect} faces it, so redirect a Hard Light Bridge there. However,
+  {bridge_emitter} is enclosed by grating and its opposite wall is not portal-compatible; first use
+  {plane_above_bridge} and gel from {gel_dropper} to coat {plane_face_bridge}. Step on {floor_button}
+  to coat {plane_under_gel}. Link {plane_under_gel} with {plane_above_bridge} and step on
+  {floor_button} again to coat {plane_face_bridge}. Place a blue portal on {plane_under_gel} and an
+  orange portal on {plane_face_bridge}, then enter the blue portal to reach {volume_inside_grid}.
+  Inside the enclosure, move the blue portal to {plane_connect}. Pass through the orange portal and
+  follow the redirected bridge to {pedestal_button}; press it, taking care not to fall. To reach the
+  exit platform, link {plane_near_exit} with {plane_under_gel}, step on {floor_button}, and wait for
+  gel to coat {plane_ahead_exit}. You can then travel via {plane_ahead_exit} and {plane_under_gel}.
+  However, after leaving the bridge to press {floor_button}, you cannot shoot {plane_ahead_exit} from
+  below. Repeat the bridge route to the pedestal, this time placing a blue portal on
+  {plane_ahead_exit} from above instead of pressing the pedestal. Return to {plane_under_gel}, place
+  an orange portal, and pass through to {exit_door}. Alternatively, after initially coating
+  {plane_face_bridge}, move the portal on {plane_above_bridge} to {plane_near_exit}, keeping its color
+  and the other portal on {plane_under_gel}. Step on {floor_button} and wait for gel to coat
+  {plane_ahead_exit} early. Continue the bridge route, press {pedestal_button}, and place a blue
+  portal on {plane_ahead_exit} from above. Return to {plane_under_gel}, place an orange portal, and
+  pass through to the exit, avoiding a second bridge trip.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - portal_connectivity
+  - property_transport
+  - surface_state
+  - launch_or_force
+  constraints:
+  - resource_reconfiguration
+  dependency_chains:
+  - chain:
+    - surface_state
+    - property_transport
+    - surface_state
+    - property_transport
+    - launch_or_force
+    - portal_connectivity
+    evidence: 直接 Conversion Gel 涂覆 {plane_under_gel} 后获得可放置性,再经 {plane_above_bridge} 路由 gel 涂覆 {plane_face_bridge}。利用新表面的可放置性,把
+      bridge 经 {plane_face_bridge} 与 {plane_connect} 路由至高处按钮；玩家从 grid 内穿过 {plane_face_bridge} 的 portal,沿新桥到
+      {pedestal_button}。路由出的承载面为穿过该高处 portal 后的玩家提供落脚与持续支撑。另一次用新转换表面进入 grid 的通行仍单独记录,共享涂覆前提。
+  - chain:
+    - surface_state
+    - property_transport
+    - surface_state
+    - portal_connectivity
+    evidence: '{plane_under_gel} 的转换表面用于经 {plane_above_bridge} 输送 gel,使 {plane_face_bridge} 可放 portal；玩家利用该新表面与
+      {plane_under_gel} 的通路进入 {volume_inside_grid}。此处与后续桥路由共享转换表面前提。'
+  - chain:
+    - property_transport
+    - surface_state
+    - portal_connectivity
+    evidence: 把 gel 经 {plane_under_gel} 与 {plane_near_exit} 路由至 {plane_ahead_exit}；转换后的表面允许从高处放 portal,再与
+      {plane_under_gel} 连通供玩家到出口。

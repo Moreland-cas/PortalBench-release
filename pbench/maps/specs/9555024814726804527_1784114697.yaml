@@ -1,0 +1,111 @@
+schema_version: 1
+
+map_id: 9555024814726804527/1784114697
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 25
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 311
+  beam_emitter:
+    targetname: tbeam63015-tbeam
+    classname: prop_tractor_beam
+    entity_index: 204
+
+geometry:
+  plane_near_entrance:
+    type: plane
+    corner: [127.24, 0.03125, 256.841]
+    u_corner: [0.0579529, 0.03125, 255.217]
+    v_corner: [127.999, 0.03125, 129.189]
+  plane_accept_beam:
+    type: plane
+    corner: [126.572, 256.031, 386.707]
+    u_corner: [126.091, 256.205, 511.969]
+    v_corner: [0.03125, 256.447, 386.041]
+  plane_intermediate:
+    type: plane
+    corner: [0.0312805, 896.202, 127.599]
+    u_corner: [1.0896, 1023.97, 127.869]
+    v_corner: [0.03125, 896.023, 253.267]
+  volume_diagonal:
+    type: volume
+    corner: [511.025, 768.031, 129.19]
+    u_corner: [509.959, 768.031, 255.696]
+    v_corner: [386.423, 768.031, 130.649]
+    w_corner: [511.702, 1023.97, 130.448]
+  plane_up_exit:
+    type: plane
+    corner: [767.683, 639.565, 128.031]
+    u_corner: [767.805, 512.031, 128.662]
+    v_corner: [639.293, 639.081, 128.031]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - beam_emitter
+  - plane_near_entrance
+  - plane_accept_beam
+  - plane_intermediate
+  - plane_up_exit
+
+triggers:
+  - target: plane_near_entrance
+    output: OnStartTouchPortal
+  - target: plane_accept_beam
+    output: OnStartTouchPortal
+  - target: plane_intermediate
+    output: OnStartTouchPortal
+  - target: plane_up_exit
+    output: OnStartTouchPortal
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (plane_near_entrance, HasPortalOn) & (plane_accept_beam, HasPortalOn)
+  - index: 3
+    predicate: (volume_diagonal, PlayerInside)
+  - index: 4
+    predicate: (plane_up_exit, HasPortalOn) & (plane_accept_beam, HasPortalOn)
+  - index: 5
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本图思路:通过在不同墙面上打portal,让tractor beam带着你飞向各处。首先穿过{entrance_door}进入地图,在{plane_accept_beam}上打blue
+  portal、在{plane_near_entrance}上打orange
+  portal,随后进入从{plane_near_entrance}射出的beam,待其将你牵引到{plane_intermediate}旁;再朝{plane_intermediate}打orange
+  portal,待beam将你进一步牵引到{volume_diagonal};然后朝{plane_up_exit}打orange
+  portal,进入从该portal射出的向上beam,待升到高过{exit_door}所在平面时挣脱beam,进入{exit_door}即可通关。
+
+plan_english: >-
+  Redirect the Excursion Funnel through portals to travel across the chamber. Enter through
+  {entrance_door}. Place a blue portal on {plane_accept_beam} and an orange portal on
+  {plane_near_entrance}. Enter the funnel emerging from {plane_near_entrance} and ride until beside
+  {plane_intermediate}. Move the orange portal to {plane_intermediate}, letting the new funnel carry
+  you to {volume_diagonal}. Move the orange portal to {plane_up_exit} and enter its upward funnel.
+  Once above the exit platform, leave the funnel and pass through {exit_door}.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - property_transport
+  - launch_or_force
+  constraints:
+  - resource_reconfiguration
+  - in_motion_operation
+  dependency_chains:
+  - chain:
+    - property_transport
+    - launch_or_force
+    evidence: 从 {plane_accept_beam} 向 {plane_near_entrance} 路由 funnel,玩家乘其移动到 {plane_intermediate} 旁再在运输中改出口；新牵引带玩家至
+      {volume_diagonal},最终改至 {plane_up_exit} 把玩家升到出口台。

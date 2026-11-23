@@ -1,0 +1,126 @@
+schema_version: 1
+
+map_id: 15665592458380225409/1770113250
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 55
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 382
+  laser_emitter:
+    targetname: laseremit5-laser
+    classname: env_portal_laser
+  glass_panel1:
+    targetname: angledClearPanel514286-paneltop_brush
+    classname: func_brush
+    entity_index: 270
+  glass_panel2:
+    targetname: angledClearPanel512644-paneltop_brush
+    classname: func_brush
+    entity_index: 262
+  glass_panel3:
+    targetname: angledClearPanel7-paneltop_brush
+    classname: func_brush
+    entity_index: 236
+  laser_catcher_exit:
+    targetname: lasercatch557180-laser_catcher
+    classname: prop_laser_catcher
+    entity_index: 278
+  laser_catcher_panel:
+    targetname: lasercatch6-laser_catcher
+    classname: prop_laser_catcher
+    entity_index: 233
+
+geometry:
+  plane_opposite_catcher:
+    type: plane
+    corner: [895.969, 381.903, 253.441]
+    u_corner: [895.969, 383.883, 131.339]
+    v_corner: [895.362, 256.031, 256.131]
+  plane_opposite_emitter:
+    type: plane
+    corner: [383.969, 1023.87, 129.069]
+    u_corner: [383.969, 1023.36, 2.06612]
+    v_corner: [383.969, 896.495, 127.388]
+  plane_at_corner:
+    type: plane
+    corner: [768.031, 769.783, 255.44]
+    u_corner: [768.031, 768.844, 132.564]
+    v_corner: [768.394, 895.969, 258.036]
+  volume_at_exit:
+    type: volume
+    corner: [0.359917, 257.391, 128.031]
+    u_corner: [127.579, 256.404, 128.031]
+    v_corner: [0.255249, 256.031, 384.951]
+    w_corner: [4.41926, 763.757, 128.031]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - laser_emitter
+  - glass_panel1
+  - glass_panel2
+  - glass_panel3
+  - laser_catcher_exit
+  - laser_catcher_panel
+  - plane_opposite_catcher
+  - plane_opposite_emitter
+  - plane_at_corner
+
+triggers:
+  - target: plane_opposite_catcher
+    output: OnStartTouchPortal
+  - target: plane_opposite_emitter
+    output: OnStartTouchPortal
+  - target: plane_at_corner
+    output: OnStartTouchPortal
+  - target: laser_catcher_exit
+    output: OnPowered
+  - target: laser_catcher_panel
+    output: OnPowered
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (laser_catcher_panel, IsPowered)
+  - index: 3
+    predicate: (volume_at_exit, PlayerInside)
+  - index: 4
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本图主要利用portal改变场景连通性,以及laser可穿过portal的性质。穿过{entrance_door}进入地图后,观察到到达{exit_door}所在平台需先激活{glass_panel1}、{glass_panel2}和{glass_panel3}。这三个glass
+  panel均由{laser_catcher_panel}控制,因此需先激活它。在{plane_at_corner}上放置blue
+  portal,再绕一圈跳下台子,在{plane_opposite_emitter}上放置orange portal。进入orange
+  portal,确认laser穿过portal激活{laser_catcher_panel}后,通过三个glass
+  panel到达{volume_at_exit}。随后在{plane_opposite_catcher}上放置blue
+  portal,使laser穿过portal激活{laser_catcher_exit}。待{exit_door}打开,进入即可通关。
+
+plan_english: >-
+  Redirect the laser through portals to activate the panels and then open the exit. Enter through
+  {entrance_door}. Reaching the exit platform requires activating {glass_panel1}, {glass_panel2}, and
+  {glass_panel3}, all controlled by {laser_catcher_panel}. Place a blue portal on {plane_at_corner},
+  go around and jump down from the platform, then place an orange portal on {plane_opposite_emitter}.
+  Enter the orange portal. Once the laser powers {laser_catcher_panel}, cross the three glass panels
+  to {volume_at_exit}. Move the blue portal to {plane_opposite_catcher}, redirecting the laser into
+  {laser_catcher_exit}. Wait for {exit_door} to open and pass through.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - portal_connectivity
+  - property_transport
+  constraints:
+  - state_maintenance_or_release
+  - resource_reconfiguration
+  dependency_chains: []

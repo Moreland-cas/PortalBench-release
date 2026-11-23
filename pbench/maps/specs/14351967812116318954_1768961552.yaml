@@ -1,0 +1,134 @@
+schema_version: 1
+
+map_id: 14351967812116318954/1768961552
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 31
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 360
+  pedestal_button:
+    targetname: button7-button
+    classname: prop_button
+    entity_index: 209
+  glass_panel:
+    targetname: angledClearPanel8-paneltop_brush
+    classname: func_brush
+    entity_index: 213
+  gel_sprayer:
+    classname: func_clip_vphysics
+    entity_index: 204
+
+geometry:
+  on_platform_plane:
+    type: plane
+    corner: [8.58281, 895.969, 369.044]
+    u_corner: [256.857, 895.969, 376.901]
+    v_corner: [3.859, 895.969, 132.754]
+    active_when: (progress, IsDone, 2)
+  inside_plane:
+    type: plane
+    corner: [771.251, 895.969, 497.543]
+    u_corner: [770.332, 895.969, 391.623]
+    v_corner: [895.251, 895.969, 505.366]
+  upper_plane:
+    type: plane
+    corner: [253.952, 257.043, 511.969]
+    u_corner: [125.935, 256.554, 511.969]
+    v_corner: [255.563, 256.031, 383.927]
+  below_gel_plane:
+    type: plane
+    corner: [504.553, 547.577, 0.0312538]
+    u_corner: [505.511, 294.783, 0.03125]
+    v_corner: [306.67, 546.249, 0.03125]
+  exit_door_plane:
+    type: plane
+    corner: [941.743, 256.031, 135.325]
+    u_corner: [722.447, 256.031, 128.239]
+    v_corner: [946.922, 256.031, 335.569]
+    active_when: (progress, IsDone, 4)
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - pedestal_button
+  - glass_panel
+  - gel_sprayer
+  - on_platform_plane
+  - inside_plane
+  - upper_plane
+  - below_gel_plane
+  - exit_door_plane
+
+triggers:
+  - target: pedestal_button
+    output: OnPressed
+  - target: on_platform_plane
+    output: OnStartTouchPortal
+  - target: inside_plane
+    output: OnStartTouchPortal
+  - target: upper_plane
+    output: OnStartTouchPortal
+  - target: below_gel_plane
+    output: OnStartTouchPortal
+  - target: exit_door_plane
+    output: OnStartTouchPortal
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (upper_plane, HasPortalOn) & (below_gel_plane, HasPortalOn)
+  - index: 3
+    predicate: (pedestal_button, HasBeenPressed)
+  - index: 4
+    predicate: (inside_plane, HasPortalOn) & (below_gel_plane, HasPortalOn)
+  - index: 5
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本关利用portal将conversion
+  gel转移到目标位置,再用portal改变连通性到达这些位置。首先穿过{entrance_door}进入地图。我们需要先按下{pedestal_button},使{glass_panel}落下:在{below_gel_plane}和{upper_plane}上shoot
+  portal,让gel落入{below_gel_plane},从{upper_plane}飞出并覆盖{on_platform_plane}。随后在{below_gel_plane}和{on_platform_plane}上分别shoot
+  portal,穿过portal按下{pedestal_button},打开{glass_panel}。再用相似技巧,在{below_gel_plane}和{inside_plane}上shoot
+  portal,使conversion gel穿过portal覆盖{exit_door_plane}。最后在{below_gel_plane}和{exit_door_plane}上分别shoot
+  portal,穿过portal并进入{exit_door}即可通关。
+
+plan_english: >-
+  Transport Conversion Gel through portals to create new travel routes. Enter through {entrance_door}.
+  First reach {pedestal_button} to lower {glass_panel}: link {below_gel_plane} with {upper_plane},
+  sending gel through to coat {on_platform_plane}. Link {below_gel_plane} with {on_platform_plane},
+  pass through, and press {pedestal_button} to open the panel. Next link {below_gel_plane} with
+  {inside_plane} to send Conversion Gel onto {exit_door_plane}. Finally link {below_gel_plane} with
+  {exit_door_plane}, pass through, and enter {exit_door}.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - portal_connectivity
+  - property_transport
+  - surface_state
+  constraints:
+  - resource_reconfiguration
+  dependency_chains:
+  - chain:
+    - property_transport
+    - surface_state
+    - portal_connectivity
+    evidence: 将 Conversion Gel 从 {below_gel_plane} 经 {upper_plane} 路由至 {on_platform_plane}；涂覆后的可放置性用于
+      portal 通路到 pedestal 平台。
+  - chain:
+    - property_transport
+    - surface_state
+    - portal_connectivity
+    evidence: 永久打开 glass_panel 后,将 Conversion Gel 从 {below_gel_plane} 经 {inside_plane} 路由至 {exit_door_plane}；在新转换面放
+      portal,供玩家通行到出口。

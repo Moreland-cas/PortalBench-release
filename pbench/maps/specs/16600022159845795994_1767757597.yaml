@@ -1,0 +1,105 @@
+schema_version: 1
+
+map_id: 16600022159845795994/1767757597
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 21
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 314
+  beam_emitter:
+    targetname: tbeam9-tbeam
+    classname: prop_tractor_beam
+    entity_index: 202
+
+geometry:
+  plane_face_exit:
+    type: plane
+    corner: [130.201, 895.368, 639.969]
+    u_corner: [131.526, 895.969, 513.288]
+    v_corner: [253.96, 895.969, 636.773]
+  plane_momentum:
+    type: plane
+    corner: [771.247, 640.631, 0.03125]
+    u_corner: [640.115, 638.583, 0.03125]
+    v_corner: [764.42, 513.497, 0.03125]
+  plane_below_beam:
+    type: plane
+    corner: [900.134, 253.198, 0.03125]
+    u_corner: [1023.9, 253.96, 0.03125]
+    v_corner: [899.879, 129.652, 0.0312538]
+  volume_momentum:
+    type: volume
+    corner: [765.764, 639.154, 383.969]
+    u_corner: [766.909, 513.064, 383.969]
+    v_corner: [642.503, 638.216, 383.969]
+    w_corner: [769.871, 639.756, 260.03125]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - beam_emitter
+  - plane_face_exit
+  - plane_momentum
+  - plane_below_beam
+
+triggers:
+  - target: plane_face_exit
+    output: OnStartTouchPortal
+  - target: plane_momentum
+    output: OnStartTouchPortal
+  - target: plane_below_beam
+    output: OnStartTouchPortal
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (volume_momentum, PlayerInside)
+  - index: 3
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本图主要利用tractor
+  beam可穿过portal、进出portal动量不变的性质。首先穿过{entrance_door}进入地图。{exit_door}位于高台,且{plane_face_exit}面向高台,因此目标是从{plane_face_exit}快速飞出到达高台。{beam_emitter}发出的tractor
+  beam可将人送至高处,再通过坠落获得速度。朝{plane_below_beam}和{plane_momentum}分别shoot blue和orange portal,进入orange
+  portal射出的beam,等待其将自己送至{volume_momentum}内。然后朝{plane_face_exit} shoot blue
+  portal,使自己加速落入{plane_momentum}上的orange
+  portal,再从{plane_face_exit}上的portal飞出,落到{exit_door}所在平台。最后进入{exit_door}即可过关。
+
+plan_english: >-
+  Use an Excursion Funnel to gain height, then preserve your falling speed through portals to reach
+  the exit platform. Enter through {entrance_door}. The elevated {exit_door} is opposite
+  {plane_face_exit}, so aim to fly out of that surface at speed. Place a blue portal on
+  {plane_below_beam} and an orange portal on {plane_momentum}, redirecting the funnel from
+  {beam_emitter}. Enter the funnel emerging from the orange portal and wait until you reach
+  {volume_momentum}. Move the blue portal to {plane_face_exit}, removing the supporting funnel. Fall
+  into the orange portal on {plane_momentum}, fly out of {plane_face_exit}, and land on the exit
+  platform. Pass through {exit_door}.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - momentum_transport
+  - property_transport
+  - launch_or_force
+  constraints:
+  - state_maintenance_or_release
+  - resource_reconfiguration
+  - in_motion_operation
+  dependency_chains:
+  - chain:
+    - property_transport
+    - launch_or_force
+    - momentum_transport
+    evidence: 将 {beam_emitter} 的 funnel 经 {plane_below_beam} 与 {plane_momentum} 路由,牵引玩家到 {volume_momentum}
+      的高度；悬浮时把 blue portal 改到 {plane_face_exit} 解除支撑,下落速度再经 portal 重定向,飞到出口台。

@@ -1,0 +1,154 @@
+schema_version: 1
+
+map_id: 9440787990755957825/1783747089
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 32
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 335
+  floor_button:
+    targetname: button351448-button
+    classname: prop_floor_button
+    entity_index: 229
+  gel_dropper:
+    classname: func_clip_vphysics
+    entity_index: 204
+  pedestal_button:
+    targetname: button135255-button
+    classname: prop_button
+    entity_index: 216
+  bridge_emitter:
+    targetname: bridge159068-bridge
+    classname: prop_wall_projector
+    entity_index: 219
+
+geometry:
+  plane_under_gel:
+    type: plane
+    corner: [0.03125, 640.136, 0.815437]
+    u_corner: [0.03125, 767.589, 1.49588]
+    v_corner: [127.791, 640.408, 0.03125]
+  plane_near_dropper:
+    type: plane
+    corner: [255.118, 766.732, 511.969]
+    u_corner: [383.551, 766.972, 511.969]
+    v_corner: [254.38, 892.969, 507.858]
+  volume_to_gel:
+    type: volume
+    corner: [2.58517, 895.969, 138.535]
+    u_corner: [0.03125, 892.722, 256.721]
+    v_corner: [4.19702, 777.945, 136.031]
+    w_corner: [382.794, 894.942, 128.031]
+  plane_near_exit:
+    type: plane
+    corner: [895.44, 768.031, 637.655]
+    u_corner: [894.135, 894.734, 639.969]
+    v_corner: [765.029, 768.031, 637.736]
+  plane_inter:
+    type: plane
+    corner: [769.431, 380.913, 511.969]
+    u_corner: [638.62, 382.786, 511.969]
+    v_corner: [764.836, 256.214, 511.969]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - floor_button
+  - gel_dropper
+  - pedestal_button
+  - bridge_emitter
+  - plane_under_gel
+  - plane_near_dropper
+  - plane_near_exit
+  - plane_inter
+
+triggers:
+  - target: floor_button
+    output: OnPressed
+  - target: pedestal_button
+    output: OnPressed
+  - target: plane_under_gel
+    output: OnStartTouchPortal
+  - target: plane_near_dropper
+    output: OnStartTouchPortal
+  - target: plane_near_exit
+    output: OnStartTouchPortal
+  - target: plane_inter
+    output: OnStartTouchPortal
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (volume_to_gel, PlayerInside)
+  - index: 3
+    predicate: (floor_button, IsPressed) & (plane_under_gel, HasPortalOn) & (plane_inter, HasPortalOn)
+  - index: 4
+    predicate: (pedestal_button, HasBeenPressed)
+  - index: 5
+    predicate: (floor_button, IsPressed) & (plane_under_gel, HasPortalOn) & (plane_near_exit, HasPortalOn)
+  - index: 6
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本图难度较高:需用 portal 将 bounce gel 传送到各处,再借弹跳登上高处。 第一个目标是按下 {pedestal_button}。穿过 {entrance_door}
+  进入地图后,先在 {plane_under_gel} 和 {plane_near_dropper} 上 shoot portal 到达 {volume_to_gel};再把 portal
+  改放在 {plane_under_gel} 和 {plane_inter} 上,并踩住 {floor_button},{plane_inter} 下方的地面即覆盖 bounce gel。借该
+  gel 弹上 {pedestal_button} 高台(可能需多弹两次才够高),按下 {pedestal_button},{bridge_emitter} 便射出 light bridge。
+  进入第二个难点前,可先让 {plane_under_gel} 也覆盖 gel:踩住 {floor_button},同时保证 {plane_under_gel} 上无 portal(在
+  {plane_near_dropper} 和 {plane_inter} 上分别用掉 portal 即可)。此后从地面到达 {volume_to_gel} 就能直接借
+  {plane_under_gel} 上的 gel 弹上去,无需再耗 portal。 第二个难点是登上 light bridge 尽头 {exit_door} 所在的高台,其上方的
+  {plane_near_exit} 可用来传 gel。先沿 light bridge 走到 {plane_near_exit} 下方,在其上 shoot blue portal;再回到
+  {plane_under_gel} 处借 gel 上到 {volume_to_gel},在 {plane_under_gel} 上 shoot orange portal 并踩住
+  {floor_button},{plane_near_exit} 下方的 light bridge 便覆盖 bounce gel。最后借地面残留的 gel 弹上
+  {pedestal_button} 高台,沿 light bridge 走到尽头,借其上的 gel 弹上 {exit_door} 高台,进入即过关。
+
+plan_english: >-
+  Transport Repulsion Gel through portals to reach elevated areas. Enter through {entrance_door}.
+  First reach {pedestal_button}: link {plane_under_gel} with {plane_near_dropper} and pass through to
+  {volume_to_gel}. Link {plane_under_gel} with {plane_inter} and hold down {floor_button}, coating the
+  floor below {plane_inter}. Bounce onto the pedestal platform; several bounces may be needed. Press
+  {pedestal_button} to activate {bridge_emitter}. Before the next stage, coat {plane_under_gel} too:
+  stand on {floor_button} while keeping that surface free of portals, placing the two portals on
+  {plane_near_dropper} and {plane_inter} instead. You can now bounce from the floor to {volume_to_gel}
+  without using portals. Next reach the high exit platform at the far end of the Hard Light Bridge.
+  Follow the bridge beneath {plane_near_exit} and place a blue portal there. Return to
+  {plane_under_gel}, bounce up to {volume_to_gel}, place an orange portal on {plane_under_gel}, and
+  stand on {floor_button}. The gel coats the bridge below {plane_near_exit}. Bounce from the remaining
+  ground gel onto the pedestal platform, follow the bridge to its end, and bounce from the gel on it
+  to the exit platform. Pass through {exit_door}.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - portal_connectivity
+  - property_transport
+  - surface_state
+  - launch_or_force
+  constraints:
+  - state_maintenance_or_release
+  - resource_reconfiguration
+  dependency_chains:
+  - chain:
+    - property_transport
+    - surface_state
+    evidence: 先普通 portal 登 {volume_to_gel},再将 gel 从 {plane_under_gel} 经 {plane_inter} 路由形成弹跳面,用于登 pedestal
+      平台。
+  - chain:
+    - property_transport
+    - surface_state
+    evidence: 之后将 Repulsion Gel 从 {plane_under_gel} 经 {plane_near_exit} 路由,涂覆出口下方的 Hard Light Bridge；玩家在该涂覆桥面弹跳上出口台,同时需要桥的承载。
+  - chain:
+    - launch_or_force
+    - surface_state
+    evidence: 永久激活的 Hard Light Bridge 提供位于高处的承载表面,经 {plane_near_exit} 路由来的 Repulsion Gel 涂在桥上；玩家在桥的支撑位置使用弹跳属性登出口台。该使用共同依赖桥承载和胶涂覆,未把二者强排先后。

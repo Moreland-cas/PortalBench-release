@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "filename": "PortalBench-maps.zip",
+  "map_count": 128,
+  "size_bytes": 188434332,
+  "sha256": "43337b79e6c2563b31b6ec3bf2bb323c0003ddfa42e2ef90962604dac7c22e82",
+  "manifest": "manifest.json",
+  "format": "zip",
+  "extract_into": "assets/maps/",
+  "distribution": "GitHub Release attachment; not Git or Git LFS"
+}

@@ -1,0 +1,117 @@
+schema_version: 1
+
+map_id: 15143891941391608255/1768184188
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 27
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 311
+  ped_button:
+    targetname: button6-button
+    classname: prop_button
+    entity_index: 202
+  bridge_emitter:
+    targetname: bridge5-bridge
+    classname: prop_wall_projector
+    entity_index: 200
+
+geometry:
+  upper_left_plane:
+    type: plane
+    corner: [1023.97, 255.127, 383.138]
+    u_corner: [1023.97, 254.213, 258.306]
+    v_corner: [1023.97, 0.140472, 383.223]
+  upper_right_plane:
+    type: plane
+    corner: [765.966, 0.0312347, 381.309]
+    u_corner: [765.834, 0.0312347, 257.496]
+    v_corner: [513.011, 0.03125, 382.361]
+  plane_near_button:
+    type: plane
+    corner: [0.864338, 639.969, 383.18]
+    u_corner: [1.11153, 639.761, 256.031]
+    v_corner: [255.969, 639.576, 381.337]
+  lower_plane:
+    type: plane
+    corner: [1023.97, 254.149, 128.694]
+    u_corner: [1023.97, 255.125, 1.92595]
+    v_corner: [1023.97, 0.987114, 127.674]
+  volume_bridge:
+    type: volume
+    corner: [1023.96, 0.03125, 256.855]
+    u_corner: [1021.28, 0.306885, 383.969]
+    v_corner: [1023.97, 127.223, 257.1]
+    w_corner: [459.198, 0.03125, 254.484]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - ped_button
+  - bridge_emitter
+  - upper_left_plane
+  - upper_right_plane
+  - plane_near_button
+  - lower_plane
+
+triggers:
+  - target: ped_button
+    output: OnPressed
+  - target: upper_left_plane
+    output: OnStartTouchPortal
+  - target: upper_right_plane
+    output: OnStartTouchPortal
+  - target: plane_near_button
+    output: OnStartTouchPortal
+  - target: lower_plane
+    output: OnStartTouchPortal
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (ped_button, HasBeenPressed)
+  - index: 3
+    predicate: (volume_bridge, PlayerInside) & (progress, IsDone, 2)
+  - index: 4
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本图主要依赖portal扩充light bridge的延伸范围。穿过{entrance_door}进入地图后,先在{plane_near_button}和{lower_plane}上shoot
+  portal联通,到达{ped_button}所在平台按下它,激活{bridge_emitter}。接着在{lower_plane}和{upper_left_plane}的右侧分别shoot
+  portal,穿过portal进入light bridge上的{volume_bridge}。最后在{upper_left_plane}与light
+  bridge相接处以及{upper_right_plane}上shoot portal,light
+  bridge便会进入portal,从{upper_right_plane}射出并延伸到{exit_door}所在平台。沿bridge走过去,进入{exit_door}即可通关(小心别掉下去)。
+
+plan_english: >-
+  Extend the Hard Light Bridge using portals. Enter through {entrance_door}. Link {plane_near_button}
+  with {lower_plane}, pass through to the pedestal platform, and press {ped_button} to activate
+  {bridge_emitter}. Link {lower_plane} with the right side of {upper_left_plane}, then pass through to
+  {volume_bridge} on the bridge. Finally place portals where the bridge meets {upper_left_plane} and
+  on {upper_right_plane}. The bridge passes through and extends from {upper_right_plane} toward the
+  exit platform. Follow it and pass through {exit_door}, taking care not to fall.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - portal_connectivity
+  - property_transport
+  - launch_or_force
+  constraints:
+  - resource_reconfiguration
+  dependency_chains:
+  - chain:
+    - property_transport
+    - launch_or_force
+    - portal_connectivity
+    evidence: 普通 portal 先将玩家送到 {volume_bridge}。随后在 bridge 与 {upper_left_plane} 相接处及 {upper_right_plane}
+      放 portal,让桥穿过 portal 延伸至出口平台；玩家沿同一桥面走向出口,桥在 portal 两侧连续承载玩家,使其完成这段跨 portal 的高处通行并避免跌落。

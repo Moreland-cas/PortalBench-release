@@ -1,0 +1,199 @@
+# PortalBench environment-semantics profile (the "frozen" config layer).
+#
+# This file defines the benchmark itself: controller gains and tolerances,
+# per-round input budgets, game cvars, perception sampling, image encoding,
+# and engine-query retries. Changing any value here changes what every map
+# and every agent experiences -- bump profile_version when you do, and treat
+# results from different versions as incomparable. Experiment arms must never
+# edit this file: their knobs live in the suite template / experiment YAML,
+# and machine-specific settings in the runtime YAML.
+#
+# Key sets are validated at import (unknown or missing keys raise), and every
+# run manifest records this file's version + sha256 via profile_identity().
+#
+# profile_version: 1 = the values as they were hardcoded in pbench through
+# 2026-09-26; introducing this file changes no behavior.
+# profile_version: 2 = 2026-10-10 game_cvars adds fps_max 60 (engine default
+# was 300). Same ticks, walls, and robustness; caps per-instance GPU draw.
+# Runs across versions are not comparable (frame cadence differs).
+
+# Version 3: progress watchdogs, fixed angle targets, grounded surface aiming,
+# 10s timeouts, 2-degree tolerance, and zero generic post-action delay.
+# Version 4: explicit 100-ms fire/use/jump input holds across platforms.
+# Version 5: sampled view correction with per-axis dead zones and near damping.
+# Version 6: adaptive pose sampling with 30-Hz budgeted mouse control.
+# Version 7: raise the coarse view correction budget to 32 degrees.
+# Version 8: cube-relative placement feedback and pickup stand-off distances.
+# Version 9: level-view cube projection alignment and immediate release.
+# Version 10: wait 100 ms after cube alignment before dropping.
+# Version 11: five cube-center corrections, nearest facing axis, then drop.
+# Version 12: 100-ms movement taps and distance-based placement stages.
+# Version 13: execute a yaw about-face as one alignment without a midpoint stop.
+# Version 14: 60-degree coarse corrections and 320 mouse units per tick.
+# Version 15: fast relative turns with proportional tolerance and no near damping.
+# Version 16: distance-related world-point aiming, with moving-player tolerance.
+# Version 17: release-drift compensation, settled final image navigation,
+# moving composite handoffs, and two-point ordinary-door traversal.
+# Version 18: explicit per-stage settling, semantic distance parameter names,
+# 48-unit door waypoints, and fixed-time center-aimed pre-entrance crossing.
+profile_version: 18
+
+input:
+  fire_hold_s: 0.1
+  use_hold_s: 0.1
+  jump_hold_s: 0.1
+
+# Mirrors ControlConfig (pbench/control/common/types.py) field-for-field;
+# the import-time check rejects any key mismatch between the two.
+control:
+  tick_hz: 30.0
+  view_query_interval_s: 0.1
+  # Both axis errors must be below this for one pose read per control tick.
+  view_query_near_error_deg: 5.0
+  view_near_error_deg: 10.0
+  view_near_gain: 0.6
+  # Common turn budget for aiming, walking, and simultaneous pose alignment.
+  # Distributed over view_query_interval_s at tick_hz; near errors are damped.
+  view_max_step_deg: 60.0
+  # Relative turn only; precise aiming retains its own tolerances and damping.
+  turn_tolerance_ratio: 0.05
+  turn_min_tolerance_deg: 2.0
+  aim_reference_distance_units: 885.0
+  aim_reference_tolerance_deg: 0.6
+  aim_min_tolerance_deg: 0.2
+  aim_max_tolerance_deg: 2.0
+  aim_moving_tolerance_deg: 1.0
+  aim_moving_speed_threshold_units_per_s: 40.0
+  view_no_progress_timeout_s: 1.0
+  view_min_progress_deg: 1.0
+  view_timeout_s: 10.0
+  yaw_tolerance_deg: 2.0
+  pitch_tolerance_deg: 2.0
+  max_mouse_units_per_tick: 320
+  # sensitivity (3) x m_yaw (0.022); written out because YAML has no
+  # expressions and the product must stay tied to the cvars below.
+  mouse_degrees_per_unit: 0.066
+  yaw_mouse_sign: -1.0
+  pitch_mouse_sign: 1.0
+  # Portal 2 uses a 90-degree Source FOV based on a 4:3 frame; at 16:9 the
+  # actual horizontal FOV is this value.
+  image_horizontal_fov_deg: 106.26020470831196
+  image_aspect_ratio: 1.7777777777777777   # 16/9
+  # Walker pose polling: coarse while far from the walk target, fine once
+  # inside the near-distance band.
+  move_query_interval_far_s: 0.3
+  move_query_interval_near_s: 0.1
+  move_query_near_distance_units: 100.0
+  move_no_progress_timeout_s: 1.0
+  move_min_progress_far_units: 40.0
+  move_min_progress_near_units: 4.0
+  move_approach_timeout_s: 10.0
+  move_tap_radius: 64.0
+  move_tap_duration: 0.1
+  move_tap_interval: 0.1
+  # Normal-ground release drift: measured 29 units at 175 unit/s.
+  move_release_drift_time_s: 0.166
+  move_settle_speed_units_per_s: 3.0
+  move_settle_time_s: 0.15
+  walk_xy_only: true
+  # Shared stopping radius for pedestal pressing and cube/turret pickup.
+  interaction_approach_distance_units: 112.0
+  # Maximum player/button distance used by cube placement.
+  placement_player_approach_distance_units: 96.0
+  portal_approach_standoff_units: 64.0
+  # Enter-hold estimation: crossing/entry W holds are the live XY distance
+  # to the stage-two point divided by the top walking speed, plus one
+  # per-action constant (start-up acceleration, crossing overshoot) tuned
+  # by hand per device.
+  walk_speed_units_per_s: 175.0
+  portal_enter_hold_constant_s: 0.25
+  # Pre-entrance uses fixed seconds after aiming at the selected door center.
+  pre_entrance_crossing_hold_s: 1.25
+  beam_enter_hold_constant_s: -0.15
+  faith_plate_enter_hold_constant_s: 0.0
+  cube_button_min_distance: 48.0
+  placement_max_adjustments: 5
+  placement_face_distance: 96.0
+  placement_tap_distance: 32.0
+  placement_coarse_hold_s: 0.3
+  placement_xy_tolerance: 8.0
+  placement_pre_drop_delay_s: 0.1
+  placement_release_timeout_s: 0.5
+  button_aim_height_offset: 32.0
+  cube_button_aim_height_offset: 64.0
+  floor_button_position_tolerance_units: 16.0
+  instant_action_post_delay_s: 0.0
+  portal_floor_normal_z: 0.5
+  portal_floor_clearance: 24.0
+  portal_max_interact_distance: 256.0
+  portal_floor_exit_strafe_key: "a"
+  portal_floor_exit_strafe_duration_s: 0.5
+  portal_post_traversal_level_pitch_delay_s: 0.5
+
+round:
+  # One execution round may declare at most this many seconds of timed input
+  # (hold/wait) across its whole action list; stated in the agent prompt.
+  max_round_seconds: 15.0
+  # One timed-input sequence (the executor's atomic unit) may not exceed this.
+  max_sequence_seconds: 10.0
+
+# Applied synchronously right after console connect (settings.py); order
+# matters only for readability, but keep document order stable anyway --
+# it is part of the hash. sv_cheats stays on because the `script` command
+# is cheat-gated and drives the whole loop; the rest keeps the captured view
+# clean and the mouse calibration fixed. fps_max 60 = 2x the 30 Hz control
+# tick. This fixed cap is part of the released environment profile.
+game_cvars:
+  sensitivity: 3
+  m_yaw: 0.022
+  m_pitch: 0.022
+  m_pitch2: 0.022
+  m_customaccel: 0
+  m_rawinput: 1
+  fov_desired: 90
+  default_fov: 90
+  cl_fov: 90
+  viewmodel_fov: 54
+  viewmodel_offset_x: 0
+  viewmodel_offset_y: 0
+  viewmodel_offset_z: 0
+  hud_quickinfo: 0
+  sv_player_collide_with_laser: 0
+  sv_autosave: 0
+  developer: 0
+  con_notifytime: 0
+  closecaption: 0
+  gameinstructor_enable: 0
+  sv_cheats: 1
+  fps_max: 60
+
+perception:
+  # Calibrated ordinary walking speed, in Source units per second.
+  walk_speed_units_per_s: 175.0
+  # Entity visibility ray ceiling, in Source units.
+  max_distance: 4096.0
+
+image:
+  # Engine capture resolution (the Xvfb screen the game renders into).
+  # This is benchmark identity, not a machine or experiment knob: every
+  # observation, annotation, and archive frame descends from this size.
+  # The resolution model-facing images are resized to is a SEPARATE
+  # experiment-layer knob (environment.observation.model_image_size).
+  capture_width: 852
+  capture_height: 480
+  # JPEG quality of model-facing payloads (data URLs in the request).
+  model_jpeg_quality: 95
+  # JPEG quality of the on-disk rgb_images archive.
+  obs_jpeg_quality: 90
+  # The capture height annotation glyph sizes were designed for; resized
+  # canvases scale glyphs by target_height / this reference.
+  annotation_reference_height: 480
+
+pose_query:
+  # (command timeout, backoff before attempt) per read_pose invocation; the
+  # pose poll runs at ~10 Hz in control loops, so an engine frame spike past
+  # the first timeout must be ridden out instead of killing the run.
+  attempts:
+    - [1.0, 0.0]
+    - [2.0, 0.5]
+    - [3.0, 1.0]

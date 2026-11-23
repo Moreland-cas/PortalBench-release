@@ -1,0 +1,10 @@
+# Single-map web/CLI debugging on Windows; start Portal 2 with -netconport 2000.
+# Same components as native_test.yaml; only the machine runtime differs.
+track: main
+harness: pbench_baseline_harness
+model: close_weights/openai_6_1_sol_xhigh
+runtime_config: ../runtime/windows.yaml
+environment:
+  map_yaml: ../../maps/specs/18003436089994105307_1783749923.yaml
+run:
+  output_dir: ../../../data/run_data/vlm

@@ -1,0 +1,105 @@
+schema_version: 1
+
+map_id: 16917517667493284809/1785294380
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 22
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 315
+  gel_dropper:
+    classname: func_clip_vphysics
+    entity_index: 216
+  faith_plate:
+    targetname: catapult5-trigger
+    classname: trigger_catapult
+    entity_index: 13
+
+geometry:
+  plane_face_faith:
+    type: plane
+    corner: [383.969, 513.626, 257.297]
+    u_corner: [383.969, 384.274, 254.173]
+    v_corner: [383.969, 511.479, 380.862]
+  plane_vertical:
+    type: plane
+    corner: [767.969, 128.16, 129.529]
+    u_corner: [767.969, 1.45181, 128.932]
+    v_corner: [767.969, 126.007, 4.21772]
+  plane_under_gel:
+    type: plane
+    corner: [645.695, 126.137, 0.03125]
+    u_corner: [641.815, 0.03125, 0.0637016]
+    v_corner: [767.969, 125.852, 0.660126]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - gel_dropper
+  - faith_plate
+  - plane_face_faith
+  - plane_vertical
+  - plane_under_gel
+
+triggers:
+  - target: faith_plate
+    output: OnCatapulted
+  - target: plane_face_faith
+    output: OnStartTouchPortal
+  - target: plane_vertical
+    output: OnStartTouchPortal
+  - target: plane_under_gel
+    output: OnStartTouchPortal
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (plane_under_gel, HasPortalOn) & (plane_vertical, HasPortalOn)
+  - index: 3
+    predicate: (plane_face_faith, HasPortalOn) & (plane_vertical, HasPortalOn) & (progress, IsDone, 2)
+  - index: 4
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本图难点在于登上 {exit_door} 所在的高台:四周只有 {faith_plate} 能将 player 反弹上去,问题是如何高速撞上它。观察到 {faith_plate} 对面有
+  {plane_face_faith},若能从其中高速飞出撞上 {faith_plate},便可被弹上高台;加速可利用 {gel_dropper} 流出的 speed gel。具体流程:穿过
+  {entrance_door} 进入地图后,先在 {plane_vertical} 和 {plane_under_gel} 上 shoot portal 构建通路,让 speed gel 覆盖
+  {plane_vertical} 前方一长条;再改在 {plane_vertical} 和 {plane_face_faith} 上 shoot portal。最后站在地面 speed gel
+  末端,加速冲进 {plane_vertical} 上的 portal,便会从 {plane_face_faith} 上的 portal 飞出、撞上 {faith_plate},被弹上
+  {exit_door} 所在高台,进入 {exit_door} 即通关。
+
+plan_english: >-
+  Launch into {faith_plate} at speed to reach the elevated {exit_door}. The portal-compatible
+  {plane_face_faith} faces the plate, and Propulsion Gel from {gel_dropper} provides the acceleration.
+  Enter through {entrance_door}. Link {plane_vertical} with {plane_under_gel}, coating a long runway
+  in front of {plane_vertical}. Then link {plane_vertical} with {plane_face_faith}. Start at the far
+  end of the gel, accelerate into {plane_vertical}, and fly out of {plane_face_faith} into
+  {faith_plate}. It launches you onto the exit platform. Pass through {exit_door}.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - momentum_transport
+  - property_transport
+  - surface_state
+  - launch_or_force
+  constraints:
+  - resource_reconfiguration
+  dependency_chains:
+  - chain:
+    - property_transport
+    - surface_state
+    - momentum_transport
+    - launch_or_force
+    evidence: 将 Propulsion Gel 从 {plane_under_gel} 经 {plane_vertical} 路由成跑道,改连 {plane_face_faith} 后利用加速面获得
+      portal 入射速度；飞出后高速撞上 {faith_plate},由该发射板再次施力把玩家弹上出口高台。

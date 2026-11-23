@@ -1,0 +1,118 @@
+schema_version: 1
+
+map_id: 16157773260570849524/1773886221
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 29
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 362
+  pedestal_button:
+    targetname: button24-button
+    classname: prop_button
+    entity_index: 230
+  turret:
+    targetname: turret22-turret
+    classname: npc_portal_turret_floor
+    entity_index: 13
+  glass_panel:
+    targetname: angledClearPanel23-paneltop_brush
+    classname: func_brush
+    entity_index: 223
+
+geometry:
+  plane_momentum:
+    type: plane
+    corner: [256.299, 256.031, 0.583801]
+    u_corner: [127.41, 255.287, 0.03125]
+    v_corner: [256.039, 384.002, 0.03125]
+  plane_high:
+    type: plane
+    corner: [0.315247, 256.031, 384.389]
+    u_corner: [1.36479, 256.031, 510.047]
+    v_corner: [126.66, 257.028, 384.031]
+  plane_up:
+    type: plane
+    corner: [896.314, 640.002, 0.03125]
+    u_corner: [896.382, 766.071, 0.03125]
+    v_corner: [1023.04, 639.972, 0.03125]
+  volume_high:
+    type: volume
+    corner: [1.12696, 257.23, 384.031]
+    u_corner: [0.714825, 256.031, 511.019]
+    v_corner: [0.559469, 510.094, 384.031]
+    w_corner: [127.182, 256.401, 384.031]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - pedestal_button
+  - turret
+  - glass_panel
+  - plane_momentum
+  - plane_high
+  - plane_up
+
+triggers:
+  - target: pedestal_button
+    output: OnPressed
+  - target: plane_momentum
+    output: OnStartTouchPortal
+  - target: plane_high
+    output: OnStartTouchPortal
+  - target: plane_up
+    output: OnStartTouchPortal
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (pedestal_button, HasBeenPressed)
+  - index: 3
+    predicate: (volume_high, PlayerInside) & (plane_up, HasPortalOn) & (progress, IsDone, 2)
+  - index: 4
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本图主要利用portal改变场景连通性,以及进出portal时动量不变的性质。首先穿过{entrance_door}进入地图。第一个目标是按下{pedestal_button}:在{plane_high}和{plane_momentum}上分别shoot
+  portal,再穿过portal按下{pedestal_button}。此时{glass_panel}会立起,摔死上面的{turret},使我们可以安全到达附近。接着跳下高台,走到{plane_up}附近,朝它shoot
+  blue portal,再向{plane_high}shoot orange portal,然后进入{plane_up}上的blue
+  portal,返回{volume_high}。之后朝{plane_momentum}跳下,并在落地前朝{plane_momentum}shoot orange
+  portal,使我们以较高速度进入orange portal,再从{plane_up}上的blue
+  portal飞出,与上方斜面碰撞后落到{exit_door}所在平台。最后穿过{exit_door}即可通关。
+
+plan_english: >-
+  Use portals for travel and a falling launch. Enter through {entrance_door}. Link {plane_high} with
+  {plane_momentum}, pass through, and press {pedestal_button}. This raises {glass_panel}, dropping and
+  disabling {turret} on it so you can approach safely. Jump down, place a blue portal on {plane_up},
+  and an orange portal on {plane_high}. Enter the blue portal to reach {volume_high}. Jump toward
+  {plane_momentum} and move the orange portal there before landing. Fall through it, fly upward from
+  {plane_up}, and collide with the overhead slope to land on the exit platform. Pass through
+  {exit_door}.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - portal_connectivity
+  - momentum_transport
+  - launch_or_force
+  constraints:
+  - resource_reconfiguration
+  - in_motion_operation
+  - lifecycle_or_hazard
+  dependency_chains:
+  - chain:
+    - portal_connectivity
+    - launch_or_force
+    - momentum_transport
+    evidence: 连 {plane_up} 与 {plane_high},玩家先通过普通 portal 回到 {volume_high},再跳向 {plane_momentum} 并在落地前改射入口。先前通行提供下落高度,受控下落产生入射速度,从
+      {plane_up} 向上飞出后经斜面碰撞落到出口平台。

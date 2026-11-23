@@ -1,0 +1,121 @@
+schema_version: 1
+
+map_id: 16280631056943989302/1770775047
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 31
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 362
+  laser_filed:
+    targetname: barrierhazard5_brush
+    classname: trigger_hurt
+    entity_index: 12
+  gel_dropper:
+    classname: func_clip_vphysics
+    entity_index: 209
+  button:
+    targetname: button18-button
+    classname: prop_floor_button
+    entity_index: 233
+
+geometry:
+  plane_near_filed:
+    type: plane
+    corner: [513.371, 638.249, 0.03125]
+    u_corner: [513.815, 512.932, 0.03125]
+    v_corner: [637.266, 637.387, 0.03125]
+  plane_below_gel:
+    type: plane
+    corner: [131.649, 1021.14, 0.03125]
+    u_corner: [255.969, 1023.37, 0.282089]
+    v_corner: [134.157, 904.719, 0.03125]
+  plane_behind_button:
+    type: plane
+    corner: [2.78368, 256.031, 256.774]
+    u_corner: [0.03125, 384.77, 257.596]
+    v_corner: [0.03125, 256.158, 128.234]
+  volume_button:
+    type: volume
+    corner: [254.049, 258.146, 136.031]
+    u_corner: [253.684, 383.441, 136.031]
+    v_corner: [255.516, 256.031, 258.572]
+    w_corner: [14.9737, 257.477, 128.031]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - laser_filed
+  - gel_dropper
+  - button
+  - plane_near_filed
+  - plane_below_gel
+  - plane_behind_button
+
+triggers:
+  - target: button
+    output: OnPressed
+  - target: plane_near_filed
+    output: OnStartTouchPortal
+  - target: plane_below_gel
+    output: OnStartTouchPortal
+  - target: plane_behind_button
+    output: OnStartTouchPortal
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (volume_button, PlayerInside)
+  - index: 3
+    predicate: (plane_below_gel, HasPortalOn) & (plane_near_filed, HasPortalOn) & (button, IsPressed)
+  - index: 4
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本图通过portal改变环境连通性并传送bounce gel,再借助bounce
+  gel跃过laser到达终点。首先穿过{entrance_door},在{plane_near_filed}上shoot blue
+  portal;从laser左侧缺口进入小隔间,在{plane_behind_button}上shoot orange portal,再穿过blue
+  portal进入{volume_button}。踩住{button},使{gel_dropper}滴落bounce gel,并在{plane_below_gel}上shoot orange
+  portal,让gel从{plane_below_gel}上的orange portal进入、从{plane_near_filed}上的blue
+  portal飞出。随后在{plane_behind_button}上shoot blue portal,切断原通路,使{plane_near_filed}上的bounce
+  gel无法通过blue
+  portal流走,而是因重力落下,覆盖{plane_near_filed}。最后返回{plane_near_filed}所在房间接近{entrance_door}的一侧,向{exit_door}助跑,踩到bounce
+  gel时起跳,跃过{laser_filed},穿过{exit_door}通关。
+
+plan_english: >-
+  Use portals to transport Repulsion Gel, then bounce over the laser field. Enter through
+  {entrance_door} and place a blue portal on {plane_near_filed}. Enter the small compartment through
+  the gap left of the laser, place an orange portal on {plane_behind_button}, then enter the blue
+  portal to reach {volume_button}. Stand on {button} to activate {gel_dropper} and move the orange
+  portal to {plane_below_gel}. Gel enters the orange portal and emerges from the blue portal on
+  {plane_near_filed}. Move the blue portal to {plane_behind_button}, breaking the cycle so the gel
+  falls onto and coats {plane_near_filed} rather than returning through its portal. Return to the side
+  of that room nearest {entrance_door}. Run toward {exit_door} and jump as you reach the Repulsion
+  Gel, clearing {laser_filed}. Pass through {exit_door}.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - portal_connectivity
+  - property_transport
+  - surface_state
+  constraints:
+  - state_maintenance_or_release
+  - resource_reconfiguration
+  - lifecycle_or_hazard
+  dependency_chains:
+  - chain:
+    - property_transport
+    - surface_state
+    evidence: 踩住 {button},将 Repulsion Gel 从 {plane_below_gel} 经 {plane_near_filed} 路由；再移走旧出口使 gel 落地涂覆该处,玩家借弹跳面跃过
+      {laser_filed}。

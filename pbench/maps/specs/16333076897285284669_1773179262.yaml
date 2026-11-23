@@ -1,0 +1,106 @@
+schema_version: 1
+
+map_id: 16333076897285284669/1773179262
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 39
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 349
+  laser_emitter:
+    targetname: laseremit5-laser
+    classname: env_portal_laser
+    entity_index: 212
+  ped_button:
+    targetname: button8-button
+    classname: prop_button
+    entity_index: 221
+  flip_panel:
+    targetname: flipPanel6-flipping_panel
+    classname: func_door_rotating
+    entity_index: 12
+  laser_relay:
+    targetname: laserrelay14-relay
+    classname: prop_laser_relay
+    entity_index: 233
+
+geometry:
+  plane_behind_relay:
+    type: plane
+    corner: [257.744, 767.969, 511.317]
+    u_corner: [257.115, 767.969, 386.165]
+    v_corner: [382.314, 767.969, 508.226]
+  ceiling_plane:
+    type: plane
+    corner: [382.255, 126.187, 639.969]
+    u_corner: [383.503, 0.519165, 639.969]
+    v_corner: [258.218, 125.023, 639.969]
+  plane_flip_panel:
+    type: plane
+    corner: [0.03125, 383.552, 0.366745]
+    u_corner: [0.03125, 382.326, 127.847]
+    v_corner: [0.86322, 253.772, 0.03125]
+    active_when: ((ped_button, IsPressed) recent 10)
+  volume_2ndfloor:
+    type: volume
+    corner: [384.246, 0.03125, 384.517]
+    u_corner: [128.031, 1.35909, 385.35]
+    v_corner: [382.844, 222.689, 384.031]
+    w_corner: [385.133, 0.0312195, 622.036]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - laser_emitter
+  - ped_button
+  - flip_panel
+  - laser_relay
+  - plane_behind_relay
+  - ceiling_plane
+  - plane_flip_panel
+
+triggers:
+  - target: ped_button
+    output: OnPressed
+  - target: plane_behind_relay
+    output: OnStartTouchPortal
+  - target: ceiling_plane
+    output: OnStartTouchPortal
+  - target: plane_flip_panel
+    output: OnStartTouchPortal
+  - target: laser_relay
+    output: OnPowered
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (volume_2ndfloor, PlayerInside)
+  - index: 3
+    predicate: (plane_flip_panel, HasPortalOn) & (plane_behind_relay, HasPortalOn)
+  - index: 4
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: 本图利用portal改变场景连通性、laser可穿过portal的性质。首先穿过{entrance_door}进入地图。由于{exit_door}由楼上的{laser_relay}控制,我们需要先到达二楼。按下{ped_button}后,{flip_panel}会反转,露出{plane_flip_panel}10秒;同时,在{laser_emitter}左上方可透过缺口看到二楼的{ceiling_plane},因此可通过portal改变场景连通性上楼。先在{ceiling_plane}上shoot blue portal,再按下{ped_button},待{flip_panel}反转后,在露出的{plane_flip_panel}上shoot orange portal,进入orange portal即可到达二楼的{volume_2ndfloor}。({plane_flip_panel}仅露出10秒,需快速完成上述操作。)到达二楼后,朝{plane_behind_relay}中间shoot blue portal,再从{volume_2ndfloor}旁的缺口返回一楼。再次按下{ped_button},待{plane_flip_panel}露出后,在其上shoot orange portal,使laser穿过portal,激活二楼的{laser_relay}并打开{exit_door}。(必要时需微调portal位置,确保laser准确命中。)随后快速进入{exit_door}即可通关。(这一连串操作也需快速完成。)
+
+plan_english: Use portals for travel and laser routing. Enter through {entrance_door}. Since {laser_relay} upstairs controls {exit_door}, first reach the second floor. Pressing {ped_button} flips {flip_panel}, exposing {plane_flip_panel} for 10 seconds. Through the opening above and left of {laser_emitter}, you can see the upstairs {ceiling_plane}. Place a blue portal there, press {ped_button}, and place an orange portal on the exposed {plane_flip_panel}. Quickly enter it to reach {volume_2ndfloor} before the panel closes. From upstairs, place the blue portal at the center of {plane_behind_relay}, then return to the first floor through the opening beside {volume_2ndfloor}. Press {ped_button} again and place the orange portal on {plane_flip_panel} when exposed. The redirected laser powers {laser_relay}, opening {exit_door}. Adjust the portal position if necessary to hit the relay accurately, then quickly pass through {exit_door}. This final sequence is also time-sensitive.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - portal_connectivity
+  - property_transport
+  constraints:
+  - time_window
+  - state_maintenance_or_release
+  - resource_reconfiguration
+  dependency_chains: []

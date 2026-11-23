@@ -1,0 +1,154 @@
+schema_version: 1
+
+map_id: 16779490504412240739/1773998326
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 62
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 411
+  cube_button:
+    targetname: button7-button
+    classname: prop_floor_cube_button
+    entity_index: 240
+  ped_button:
+    targetname: button10-button
+    classname: prop_button
+    entity_index: 258
+  cube_dropper:
+    targetname: cubedropper9-cube_dropper_model
+    classname: prop_dynamic
+    entity_index: 246
+  cube:
+    targetname: cubedropper9-cube_dropper_box
+    classname: prop_weighted_cube
+    entity_index: 73
+  button_near_exit:
+    targetname: button26-button
+    classname: prop_floor_button
+    entity_index: 290
+  flipPanel:
+    targetname: flipPanel6-flipping_panel
+    classname: func_door_rotating
+    entity_index: 20
+
+geometry:
+  plane_near_button:
+    type: plane
+    corner: [0.03125, 642.972, 252.836]
+    u_corner: [1.58018, 641.889, 128.031]
+    v_corner: [0.0312424, 766.175, 250.976]
+  plane_near_exit:
+    type: plane
+    corner: [767.228, 256.031, 254.789]
+    u_corner: [766.03, 256.031, 129.507]
+    v_corner: [642.894, 256.031, 253.224]
+  plane_upper_exit:
+    type: plane
+    corner: [1023.97, 894.352, 505.546]
+    u_corner: [1024.97, 892.521, 388.49]
+    v_corner: [1024.62, 770.031, 508.596]
+    active_when: (cube_button, IsPressed)
+  plane_near_exit_button:
+    type: plane
+    corner: [1023.97, 511.425, 255.8]
+    u_corner: [1023.97, 511.126, 131.865]
+    v_corner: [1023.97, 386.191, 254.482]
+  volume_upper_exit:
+    type: volume
+    corner: [1023.44, 1023.97, 385.719]
+    u_corner: [1020.04, 1023.97, 638.189]
+    v_corner: [769.031, 1021.76, 380.468]
+    w_corner: [1023.08, 256.031, 386.562]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - cube_button
+  - ped_button
+  - cube_dropper
+  - cube
+  - button_near_exit
+  - flipPanel
+  - plane_near_button
+  - plane_near_exit
+  - plane_upper_exit
+  - plane_near_exit_button
+
+triggers:
+  - target: cube_button
+    output: OnPressed
+  - target: ped_button
+    output: OnPressed
+  - target: cube
+    output: OnPlayerPickup
+  - target: button_near_exit
+    output: OnPressed
+  - target: plane_near_button
+    output: OnStartTouchPortal
+  - target: plane_near_exit
+    output: OnStartTouchPortal
+  - target: plane_upper_exit
+    output: OnStartTouchPortal
+  - target: plane_near_exit_button
+    output: OnStartTouchPortal
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (ped_button, HasBeenPressed)
+  - index: 3
+    predicate: (cube, IsOnButton, cube_button)
+  - index: 4
+    predicate: (plane_near_exit_button, HasPortalOn) & (plane_near_exit, HasPortalOn)
+  - index: 5
+    predicate: (cube, IsOnButton, button_near_exit)
+  - index: 6
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本关主要利用portal改变场景连通性,以及cube可以穿过portal的性质。首先穿过{entrance_door}进入地图。第一个目标是拿到{cube}。根据{cube_dropper}的位置,我们需要先到其下方的平台才能接住下落的{cube}。在{plane_near_exit}和{plane_near_button}上shoot
+  portal,穿过portal来到{ped_button}附近,站在其右侧的平台边缘。按下{ped_button}后,{cube_dropper}掉落{cube},右转接住它,再通过portal回到{cube_button}附近,用{cube}压住{cube_button},使{flipPanel}反转,露出{plane_upper_exit}。下一个目标是用{cube}压住{button_near_exit},打开{exit_door}。只有通过{plane_near_exit_button}才可能进入{button_near_exit}所在区域,但glass
+  barrier阻挡了直接向其shoot
+  portal的路径,因此需要先到达{volume_upper_exit}。在{plane_near_button}和{plane_upper_exit}上分别shoot
+  portal,再穿过portal到达{volume_upper_exit}。我们发现{plane_near_exit_button}和{plane_upper_exit}虽然可以构建通路,但我们无法将{cube_button}上的{cube}拿到{volume_upper_exit}。因为取走cube会使{plane_upper_exit}被反转失效,我们便无法再次到达{volume_upper_exit}。因此需要别的法子获取cube,这里考虑到每次按下{ped_button}都会有一个新的cube掉落。因此我们可先在{volume_upper_exit}上透过grid
+  barrier向{plane_near_exit_button} shoot blue
+  portal,再从grid上跳到{exit_door}所在平台,向{plane_near_exit}上shoot orange
+  portal,建立起{ped_button}平台通往{button_near_exit}的通路。随后我们再次按下{ped_button},接住{cube_dropper}新掉落的{cube},拿着新cube穿过portal,压住{button_near_exit}即可打开{exit_door}。最后通过portal回到{exit_door}附近,进入{exit_door}即可通关。
+
+plan_english: >-
+  Use portals to transport yourself and the cube. Enter through {entrance_door}. First obtain {cube}
+  by reaching the platform below {cube_dropper}. Link {plane_near_exit} with {plane_near_button}, pass
+  through to {ped_button}, and stand at the platform edge to its right. Press {ped_button}, turn
+  right, and catch the released {cube}. Return through the portals and place it on {cube_button},
+  activating {flipPanel} and exposing {plane_upper_exit}. Next bring a cube onto {button_near_exit} to
+  open {exit_door}. Its area is accessible only through {plane_near_exit_button}, but a glass barrier
+  blocks the direct portal shot. Link {plane_near_button} with {plane_upper_exit} and pass through to
+  {volume_upper_exit}. Although {plane_near_exit_button} could be paired with {plane_upper_exit}, you
+  cannot carry the cube from {cube_button} here: removing it flips {plane_upper_exit} away, preventing
+  your return. Instead obtain another cube. From {volume_upper_exit}, shoot a blue portal through the
+  grating onto {plane_near_exit_button}. Jump from the grating onto the exit platform and place an
+  orange portal on {plane_near_exit}, connecting the pedestal platform with {button_near_exit}. Press
+  {ped_button} again and catch the new {cube} from {cube_dropper}. Carry it through the prepared
+  portals and place it on {button_near_exit}. Return through the portals to the exit area and pass
+  through {exit_door}.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - portal_connectivity
+  constraints:
+  - time_window
+  - state_maintenance_or_release
+  - resource_reconfiguration
+  dependency_chains: []

@@ -1,0 +1,140 @@
+schema_version: 1
+
+map_id: 14451893515219080373/1769138839
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 31
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 350
+  lift_platform:
+    targetname: pistonlift9-lift_platform
+    classname: func_movelinear
+    entity_index: 223
+  turret1:
+    targetname: turret16-turret
+    classname: npc_portal_turret_floor
+    entity_index: 13
+  turret2:
+    targetname: turret68308-turret
+    classname: npc_portal_turret_floor
+    entity_index: 231
+  turret3:
+    targetname: turret17-turret
+    classname: npc_portal_turret_floor
+    entity_index: 92
+  pedestal_button:
+    targetname: button8-button
+    classname: prop_button
+    entity_index: 215
+
+geometry:
+  plane_ground:
+    type: plane
+    corner: [638.275, 385.771, 0.03125]
+    u_corner: [637.594, 509.988, 0.03125]
+    v_corner: [385.683, 385.399, 0.03125]
+  plane_angled_start:
+    type: plane
+    corner: [383.969, 255.535, 384.046]
+    u_corner: [512.579, 256.269, 384.031]
+    v_corner: [383.785, 127.641, 384.031]
+    active_when: '!(pedestal_button, HasBeenPressed)'
+  plane_inside_grid:
+    type: plane
+    corner: [0.0312653, 256.998, 384.017]
+    u_corner: [0.03125, 383.459, 384.966]
+    v_corner: [0.0312347, 256.276, 510.731]
+  plane_angled_end:
+    type: plane
+    corner: [511.604, 255.858, 384.187]
+    u_corner: [384.474, 255.883, 384.164]
+    v_corner: [511.538, 166.233, 473.805]
+    active_when: (pedestal_button, HasBeenPressed)
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - lift_platform
+  - turret1
+  - turret2
+  - turret3
+  - pedestal_button
+  - plane_ground
+  - plane_angled_start
+  - plane_inside_grid
+  - plane_angled_end
+
+triggers:
+  - target: pedestal_button
+    output: OnPressed
+  - target: plane_ground
+    output: OnStartTouchPortal
+  - target: plane_angled_start
+    output: OnStartTouchPortal
+  - target: plane_inside_grid
+    output: OnStartTouchPortal
+  - target: plane_angled_end
+    output: OnStartTouchPortal
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (plane_inside_grid, HasPortalOn) & (plane_angled_start, HasPortalOn)
+  - index: 3
+    predicate: (pedestal_button, HasBeenPressed)
+  - index: 4
+    predicate: (plane_ground, HasPortalOn) & (plane_angled_end, HasPortalOn)
+  - index: 5
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本图利用portal改变场景连通性,以及穿越portal时动量不变来通关。首先穿过{entrance_door}进入地图,登上{lift_platform},待其升至与高台平齐后,走到{plane_angled_start}旁。接下来需要进入grid
+  barrier按下{pedestal_button}:在{plane_angled_start}和{plane_inside_grid}上分别shoot
+  portal,穿过portal进入barrier内部。按按钮前,先从后方举起{turret1},{turret2}和{turret3}并摔死,再按下{pedestal_button},激活angled
+  panel,使其变为{plane_angled_end}。随后在{plane_angled_end}和{plane_inside_grid}上建立连通portal,走出grid
+  area。此时{plane_angled_end}朝向{exit_door}所在平台,因此在{plane_angled_end}上shoot blue
+  portal,再朝{plane_ground}跳下,落地前在脚下shoot orange portal。这样便能高速冲进orange
+  portal,从{plane_angled_end}飞出,到达{exit_door}所在平台,穿过{exit_door}即可通关。
+
+plan_english: >-
+  Use portals for travel and a high-speed launch. Enter through {entrance_door} and board
+  {lift_platform}. Once level with the upper platform, go beside {plane_angled_start}. Link
+  {plane_angled_start} with {plane_inside_grid} and enter the grating enclosure. Before pressing
+  {pedestal_button}, approach {turret1}, {turret2}, and {turret3} from behind and pick up and throw
+  them to disable them. Press {pedestal_button} to raise the angled panel into {plane_angled_end}.
+  Link {plane_angled_end} with {plane_inside_grid} and leave the enclosure. Since {plane_angled_end}
+  now faces the exit platform, place a blue portal there, jump toward {plane_ground}, and place an
+  orange portal beneath you before landing. Fall into it, fly out of {plane_angled_end}, and land on
+  the exit platform. Pass through {exit_door}.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - portal_connectivity
+  - momentum_transport
+  - launch_or_force
+  constraints:
+  - resource_reconfiguration
+  - in_motion_operation
+  - lifecycle_or_hazard
+  dependency_chains:
+  - chain:
+    - launch_or_force
+    - momentum_transport
+    evidence: 在高台准备 {plane_angled_end} 的出口后跳向 {plane_ground},落地前射入口 portal；下落形成速度,经斜面出口重定向后飞到出口平台。
+  - chain:
+    - launch_or_force
+    - portal_connectivity
+    evidence: 先乘 {lift_platform} 升至高台平齐,才能步行到高处 {plane_angled_start} 的 portal。将其与 {plane_inside_grid}
+      连通后,玩家在平台提供的高度上进入 portal 到 grid 内；升降承载使高处入口可达。后续从高台跳向 {plane_ground} 的动量飞行保留原来的外力与动量链,两段不是同一次使用。

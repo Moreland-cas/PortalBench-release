@@ -1,0 +1,11 @@
+# Short no-API check. Steam and Portal 2 must already be running.
+track: main
+harness: pbench_baseline_harness
+model: random
+runtime_config: ../runtime/windows.yaml
+environment:
+  map_yaml: ../../maps/specs/10704235264380779382_1770609788.yaml
+run:
+  time_limit_seconds: 30
+  max_interactions: 3
+  output_dir: ../../../data/run_data/desktop-smoke-windows

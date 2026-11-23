@@ -1,0 +1,82 @@
+schema_version: 1
+
+map_id: 18322655963280187155/1783748818
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 25
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 308
+
+geometry:
+  plane_low:
+    type: plane
+    corner: [255.296, 382.451, 0.0312538]
+    u_corner: [255.524, 511.522, 0.03125]
+    v_corner: [128.582, 384.422, 0.03125]
+  plane_high:
+    type: plane
+    corner: [129.236, 0.916595, 511.969]
+    u_corner: [129.758, 125.829, 511.969]
+    v_corner: [255.286, 0.539803, 511.969]
+  plane_near_exit:
+    type: plane
+    corner: [640.031, 639.434, 255.378]
+    u_corner: [640.031, 640.628, 130.61]
+    v_corner: [640.031, 765.684, 254.562]
+  volume_inter:
+    type: volume
+    corner: [0.03125, 2.58286, 129.207]
+    u_corner: [1.9386, 254.975, 128.031]
+    v_corner: [1.32928, 0.03125, 255.383]
+    w_corner: [383.252, 0.752884, 128.031]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - plane_low
+  - plane_high
+  - plane_near_exit
+
+triggers:
+  - target: plane_low
+    output: OnStartTouchPortal
+  - target: plane_high
+    output: OnStartTouchPortal
+  - target: plane_near_exit
+    output: OnStartTouchPortal
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (volume_inter, PlayerInside)
+  - index: 3
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本关简单,连续用portal构造通路即可:穿过{entrance_door}进入地图,在{plane_low}和{plane_high}上shoot
+  portal,经portal到达高台;再在{plane_near_exit}和{plane_low}上shoot
+  portal,进入{plane_low}上的portal,穿过{exit_door}通关。
+
+plan_english: >-
+  Enter through {entrance_door}. Link {plane_low} with {plane_high} and pass through to the upper
+  platform. Then link {plane_near_exit} with {plane_low}, enter the portal on {plane_low}, and pass
+  through {exit_door}.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - portal_connectivity
+  constraints:
+  - resource_reconfiguration
+  dependency_chains: []

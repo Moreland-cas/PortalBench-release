@@ -1,0 +1,108 @@
+schema_version: 1
+
+map_id: 12066558117038236655/1770777714
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 74
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 407
+  pedestal_button:
+    targetname: button583301-button
+    classname: prop_button
+    entity_index: 283
+  glass_panel2:
+    targetname: angledClearPanel791939-paneltop_brush
+    classname: func_brush
+    entity_index: 294
+  glass_panel3:
+    targetname: angledClearPanel793368-paneltop_brush
+    classname: func_brush
+    entity_index: 302
+  laser:
+    targetname: barrierhazard105341_brush
+    classname: trigger_hurt
+    entity_index: 12
+  glass_panel1:
+    targetname: angledClearPanel66332-paneltop_brush
+    classname: func_brush
+    entity_index: 256
+
+geometry:
+  plane_near_pedestal:
+    type: plane
+    corner: [513.071, 767.969, 511.388]
+    u_corner: [641.377, 767.969, 512.054]
+    v_corner: [511.572, 767.969, 384.716]
+  plane_near_panel:
+    type: plane
+    corner: [256.501, 0.03125, 383.755]
+    u_corner: [256.031, 128.217, 384.069]
+    v_corner: [256.031, 0.0461426, 256.307]
+  plane_face_entrance:
+    type: plane
+    corner: [127.977, 767.125, 128.031]
+    u_corner: [129.059, 767.969, 255.41]
+    v_corner: [256.072, 766.206, 128.031]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - pedestal_button
+  - glass_panel1
+  - glass_panel2
+  - glass_panel3
+  - laser
+  - plane_near_pedestal
+  - plane_near_panel
+  - plane_face_entrance
+
+triggers:
+  - target: pedestal_button
+    output: OnPressed
+  - target: plane_near_pedestal
+    output: OnStartTouchPortal
+  - target: plane_near_panel
+    output: OnStartTouchPortal
+  - target: plane_face_entrance
+    output: OnStartTouchPortal
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (pedestal_button, HasBeenPressed)
+  - index: 3
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本图主要利用portal改变场景连通性。穿过{entrance_door}进入地图后,发现通往{exit_door}的道路被{laser}覆盖,需按下{pedestal_button}激活{glass_panel1}、{glass_panel2}和{glass_panel3}形成通路。在{plane_near_pedestal}和{plane_face_entrance}上分别shoot
+  portal,穿过portal到达{pedestal_button}旁并按下,使三个glass
+  panel立起。随后在{plane_near_panel}和{plane_near_pedestal}上分别shoot
+  portal,穿过{plane_near_pedestal}上的portal,走过{glass_panel1}、{glass_panel2}和{glass_panel3}到达{exit_door}附近,进入{exit_door}即可通关。
+
+plan_english: >-
+  Use portals to reach the mechanism that creates a safe route. Enter through {entrance_door}. The
+  path toward {exit_door} is covered by {laser}, so press {pedestal_button} to raise {glass_panel1},
+  {glass_panel2}, and {glass_panel3}. Link {plane_near_pedestal} with {plane_face_entrance}, pass
+  through to the pedestal, and press the button. Then link {plane_near_panel} with
+  {plane_near_pedestal}, enter the portal on {plane_near_pedestal}, and walk across the three glass
+  panels to the exit. Pass through {exit_door}.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - portal_connectivity
+  constraints:
+  - resource_reconfiguration
+  - lifecycle_or_hazard
+  dependency_chains: []

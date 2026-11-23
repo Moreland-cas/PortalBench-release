@@ -1,0 +1,150 @@
+schema_version: 1
+
+map_id: 14798512366162932116/1773893018
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 53
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 384
+  piston_platform:
+    targetname: pistonlift21-lift_platform
+    classname: func_movelinear
+    entity_index: 265
+  button:
+    targetname: button8-button
+    classname: prop_floor_button
+    entity_index: 237
+  gel_dropper:
+    classname: func_clip_vphysics
+    entity_index: 233
+
+geometry:
+  ceiling_plane:
+    type: plane
+    corner: [251.122, 384.559, 895.969]
+    u_corner: [129.89, 386.395, 895.969]
+    v_corner: [251.746, 510.645, 895.969]
+  plane_below_gel:
+    type: plane
+    corner: [1026.8, 763.661, 128.031]
+    u_corner: [1147.05, 764.263, 128.031]
+    v_corner: [1028.72, 643.744, 128.031]
+  plane_angled_end:
+    type: plane
+    corner: [254.914, 510.311, 129.008]
+    u_corner: [254.873, 401.96, 191.566]
+    v_corner: [131.392, 511.153, 128.526]
+    active_when: (progress, IsDone, 2) & (button, IsPressed)
+  plane_angled_start:
+    type: plane
+    corner: [132.766, 386.982, 128.031]
+    u_corner: [254.769, 387.329, 128.031]
+    v_corner: [133.331, 509.603, 128.031]
+    active_when: (progress, IsDone, 2) & (!(button, IsPressed))
+  plane_near_exit:
+    type: plane
+    corner: [2.99976, 1022.03, 895.969]
+    u_corner: [387.531, 1022.46, 891.757]
+    v_corner: [0.03125, 1021.7, 513.571]
+    active_when: (progress, IsDone, 3)
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - piston_platform
+  - button
+  - gel_dropper
+  - ceiling_plane
+  - plane_below_gel
+  - plane_angled_end
+  - plane_angled_start
+  - plane_near_exit
+
+triggers:
+  - target: button
+    output: OnPressed
+  - target: ceiling_plane
+    output: OnStartTouchPortal
+  - target: plane_below_gel
+    output: OnStartTouchPortal
+  - target: plane_angled_end
+    output: OnStartTouchPortal
+  - target: plane_angled_start
+    output: OnStartTouchPortal
+  - target: plane_near_exit
+    output: OnStartTouchPortal
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (plane_below_gel, HasPortalOn) & (ceiling_plane, HasPortalOn)
+  - index: 3
+    predicate: (button, IsPressed) & (plane_angled_end, HasPortalOn) & (plane_below_gel, HasPortalOn)
+  - index: 4
+    predicate: (plane_below_gel, HasPortalOn) & (plane_near_exit, HasPortalOn)
+  - index: 5
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本关主要利用portal改变场景连通性,以及进出portal时动量守恒的性质。首先穿过{entrance_door}进入地图,乘坐{piston_platform}到达高台。地图分为左右两个隔间:左侧有{exit_door},右侧有提供conversion
+  gel的{gel_dropper}。我们的目标是用conversion gel覆盖{exit_door}附近的{plane_near_exit},再通过portal到达出口。
+  首先进入{gel_dropper}所在隔间,朝{plane_below_gel} shoot blue portal,再回到{exit_door}所在隔间,朝{ceiling_plane}
+  shoot orange portal。落下的conversion
+  gel会穿过portal,覆盖{plane_angled_start},使其可以放置portal。接着踩住{button},让{plane_angled_start}立起变为{plane_angled_end},并在{plane_angled_end}上shoot
+  orange portal。稍等片刻,gel便会穿过portal,从{plane_angled_end}飞出,落到{plane_near_exit}上。
+  最后需要找到一个可进入的portal平面,即{plane_below_gel}。其上仍有blue portal,因此只需在{plane_near_exit}上shoot orange
+  portal,再进入{gel_dropper}所在隔间,跳进{plane_below_gel}上的portal,即可到达{exit_door}所在平台(这一步要求操作精度,失误会掉入Deadly
+  goo死亡)。穿过{exit_door}即可过关。
+
+plan_english: >-
+  Use portals for travel and Conversion Gel transport, preserving your speed when passing through
+  them. Enter through {entrance_door} and ride
+  {piston_platform} to the upper level. The left compartment contains {exit_door}; the right contains
+  {gel_dropper}. Coat {plane_near_exit} to create a portal route to the exit. Go to the gel
+  compartment and place a blue portal on {plane_below_gel}. Return to the exit compartment and place
+  an orange portal on {ceiling_plane}. Falling gel passes through and coats {plane_angled_start}.
+  Stand on {button} to raise it into {plane_angled_end}, then move the orange portal there. Wait for
+  gel to emerge and coat {plane_near_exit}. Keep the blue portal on {plane_below_gel}, move the orange
+  portal to {plane_near_exit}, and return to the gel compartment. Jump into the blue portal to reach
+  the exit platform. This jump needs precision; a mistake drops you into Deadly Goo. Pass through
+  {exit_door}.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - portal_connectivity
+  - momentum_transport
+  - property_transport
+  - surface_state
+  - launch_or_force
+  constraints:
+  - state_maintenance_or_release
+  - resource_reconfiguration
+  - lifecycle_or_hazard
+  dependency_chains:
+  - chain:
+    - property_transport
+    - surface_state
+    - property_transport
+    - surface_state
+    - portal_connectivity
+    evidence: Conversion Gel 从 {plane_below_gel} 经 {ceiling_plane} 路由涂覆 {plane_angled_start}；新表面的可放置性在按钮升起的
+      {plane_angled_end} 上用于再次路由 gel。此阶段的路由位置与 gel 穿 portal 后的动量飞行共同使能 {plane_near_exit} 的涂覆；最终利用该转换表面建立普通
+      portal 通路到出口。
+  - chain:
+    - momentum_transport
+    - surface_state
+    - portal_connectivity
+    evidence: 作者确认动量利用的主体是 gel：下落 gel 进入 {plane_below_gel} 的 portal,从已经涂胶并立起的 {plane_angled_end} 飞出,利用入射速度及斜向出口轨迹到达
+      {plane_near_exit}。这与前一条链所述的 gel 路由共同使能该处转换涂覆,使该表面可放 portal,随后用于玩家到出口的普通通路；此链不表示动量单独足以完成涂覆。

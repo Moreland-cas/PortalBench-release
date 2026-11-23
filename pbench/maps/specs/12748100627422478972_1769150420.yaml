@@ -1,0 +1,114 @@
+schema_version: 1
+
+map_id: 12748100627422478972/1769150420
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 31
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+  laser_emitter:
+    targetname: laseremit5-laser
+    classname: env_portal_laser
+    entity_index: 205
+  laser_relay:
+    targetname: laserrelay6-relay
+    classname: prop_laser_relay
+    entity_index: 207
+  floor_button:
+    targetname: button16-button
+    classname: prop_floor_button
+    entity_index: 227
+  gel_dropper:
+    classname: func_clip_vphysics
+    entity_index: 210
+
+geometry:
+  plane_under_gel:
+    type: plane
+    corner: [1023.97, 256.138, 0.591427]
+    u_corner: [1019.82, 131.33, 0.03125]
+    v_corner: [895.873, 256.408, 0.03125]
+  plane_low:
+    type: plane
+    corner: [1023.97, 254.789, 127.18]
+    u_corner: [1023.97, 126.452, 127.603]
+    v_corner: [1023.97, 255.428, 0.542358]
+  plane_high:
+    type: plane
+    corner: [126.776, 0.03125, 509.848]
+    u_corner: [127.909, 0.03125, 382.488]
+    v_corner: [0.03125, 0.431519, 511.911]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - laser_emitter
+  - laser_relay
+  - floor_button
+  - gel_dropper
+  - plane_under_gel
+  - plane_low
+  - plane_high
+
+triggers:
+  - target: floor_button
+    output: OnPressed
+  - target: plane_under_gel
+    output: OnStartTouchPortal
+  - target: plane_low
+    output: OnStartTouchPortal
+  - target: plane_high
+    output: OnStartTouchPortal
+  - target: laser_relay
+    output: OnPowered
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (plane_under_gel, HasPortalOn) & (plane_low, HasPortalOn) & (floor_button, IsPressed)
+  - index: 3
+    predicate: (plane_low, HasPortalOn) & (plane_high, HasPortalOn) & (progress, IsDone, 2)
+  - index: 4
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本图利用speed
+  gel加速、进出portal动量不变,以及agent可穿过portal的性质。首先穿过{entrance_door}进入地图。{exit_door}位于高台上,只能从{plane_high}高速飞出才能到达。为获得速度,在{plane_low}和{plane_under_gel}上shoot
+  portal使其连通,再踩住{floor_button}开启{gel_dropper},使speed
+  gel落入{plane_under_gel}上的portal,并从{plane_low}飞出,覆盖其前方地面。接着确保{plane_low}和{plane_high}上分别有portal,然后利用地面的speed
+  gel加速冲入{plane_low}上的portal,从{plane_high}上的portal高速飞出,到达{exit_door}所在高台,最后穿过{exit_door}过关。
+
+plan_english: >-
+  Use Propulsion Gel to build speed and retain it through portals. Enter through {entrance_door}.
+  Reaching the elevated {exit_door} requires flying out of {plane_high} at high speed. Link
+  {plane_low} with {plane_under_gel}, then stand on {floor_button} to activate {gel_dropper}. Gel
+  enters {plane_under_gel}, emerges from {plane_low}, and coats the floor in front of it. Next link
+  {plane_low} with {plane_high}. Accelerate along the gel into the portal on {plane_low}, fly out of
+  {plane_high}, and land on the exit platform. Pass through {exit_door}.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - momentum_transport
+  - property_transport
+  - surface_state
+  constraints:
+  - state_maintenance_or_release
+  - resource_reconfiguration
+  dependency_chains:
+  - chain:
+    - property_transport
+    - surface_state
+    - momentum_transport
+    evidence: 踩住 {floor_button} 供胶,将 Propulsion Gel 从 {plane_under_gel} 经 {plane_low} 路由至其前方地面；改连 {plane_high}
+      后,利用该加速面获得入射速度,穿 portal 飞上出口平台。

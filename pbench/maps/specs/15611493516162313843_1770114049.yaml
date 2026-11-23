@@ -1,0 +1,139 @@
+schema_version: 1
+
+map_id: 15611493516162313843/1770114049
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 49
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 375
+  laser_catcher:
+    targetname: lasercatch6-laser_catcher
+    classname: prop_laser_catcher
+    entity_index: 227
+  cube_dropper:
+    targetname: cubedropper8-cube_dropper_model
+    classname: prop_dynamic
+    entity_index: 261
+  laser_emitter:
+    targetname: laseremit5-laser
+    classname: env_portal_laser
+    entity_index: 223
+  button:
+    targetname: button9-button
+    classname: prop_floor_button
+    entity_index: 228
+  cube:
+    targetname: cubedropper8-cube_dropper_box
+    classname: prop_weighted_cube
+    entity_index: 53
+
+geometry:
+  plane_opposite_catcher:
+    type: plane
+    corner: [768.974, 895.969, 126.731]
+    u_corner: [769.343, 895.969, 4.1581]
+    v_corner: [893.531, 895.969, 127.414]
+  plane_near_dropper:
+    type: plane
+    corner: [766.134, 256.031, 510.434]
+    u_corner: [766.526, 256.031, 385.639]
+    v_corner: [643.012, 256.031, 510.257]
+  cube_volume:
+    type: volume
+    corner: [893.91, 256.031, 259.706]
+    u_corner: [895.969, 512.339, 255.76]
+    v_corner: [640.525, 263.978, 256.031]
+    w_corner: [893.938, 256.031, 407.745]
+  exit_volume:
+    type: volume
+    corner: [381.689, 256.031, 130.358]
+    u_corner: [383.794, 256.031, 301.415]
+    v_corner: [383.969, 513.681, 126.396]
+    w_corner: [3.77747, 256.031, 131.909]
+  plane_face_emitter:
+    type: plane
+    corner: [128.106, 1023.97, 0.091301]
+    u_corner: [127.526, 1023.97, 127.688]
+    v_corner: [0.960518, 1023.97, 127.602]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - laser_catcher
+  - cube_dropper
+  - laser_emitter
+  - button
+  - cube
+  - plane_opposite_catcher
+  - plane_near_dropper
+  - plane_face_emitter
+
+triggers:
+  - target: button
+    output: OnPressed
+  - target: cube
+    output: OnPlayerPickup
+  - target: plane_opposite_catcher
+    output: OnStartTouchPortal
+  - target: plane_near_dropper
+    output: OnStartTouchPortal
+  - target: plane_face_emitter
+    output: OnStartTouchPortal
+  - target: laser_catcher
+    output: OnPowered
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (laser_catcher, IsPowered)
+  - index: 3
+    predicate: (cube_volume, PlayerInside) & (progress, IsDone, 2)
+  - index: 4
+    predicate: (cube, IsOnButton, button)
+  - index: 5
+    predicate: (exit_volume, PlayerInside)
+  - index: 6
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本图利用portal改变场景连通性,以及laser可穿过portal的性质。首先穿过{entrance_door}进入地图。踩下{button}可激活通往{exit_volume}的楼梯,因此需要拿到{cube},替我们在上楼走向{exit_door}时压住{button}。由于{cube_dropper}受{laser_catcher}控制,先在{plane_opposite_catcher}和{plane_face_emitter}上shoot
+  portal,再踩一下{button},使laser穿过portal激活{laser_catcher},让{cube_dropper}掉落{cube}。随后在{plane_opposite_catcher}和{plane_near_dropper}上分别shoot
+  blue和orange portal,进入blue
+  portal到达{cube_volume},拿起{cube}并跳下高台用它压住{button},再沿升起的stair到达{exit_volume}。注意到{button}按下时{exit_door}关闭了。因此接下来需要让{button}上的{cube}消失,以打开{exit_door}。朝{plane_face_emitter}shoot
+  orange
+  portal,使其与{plane_opposite_catcher}连通。此时laser再次穿过portal激活{laser_catcher},触发{cube_dropper}掉落新cube,使原先{button}上的cube消失。此时{button}归位,{exit_door}打开,进入{exit_door}即可过关。
+
+plan_english: >-
+  Use portals to retrieve the cube and redirect the laser, exploiting the replacement of an old cube
+  when a new one spawns. Enter through {entrance_door}. Holding down {button} raises the stairs to
+  {exit_volume}, so first obtain {cube} to hold it while you climb. Link {plane_opposite_catcher} with
+  {plane_face_emitter} and briefly step on {button}. The redirected laser powers {laser_catcher},
+  making {cube_dropper} release {cube}. Place blue and orange portals on {plane_opposite_catcher} and
+  {plane_near_dropper}, respectively. Enter the blue portal to reach {cube_volume}, pick up {cube},
+  jump down, and place it on {button}. Climb the raised stairs to {exit_volume}. Since the pressed
+  button also closes {exit_door}, remove its cube remotely. Move the orange portal to
+  {plane_face_emitter}, linking it with {plane_opposite_catcher}. The laser powers {laser_catcher}
+  again, making {cube_dropper} release a new cube and remove the one on {button}. The button releases
+  and {exit_door} opens. Pass through it.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - portal_connectivity
+  - property_transport
+  constraints:
+  - state_maintenance_or_release
+  - resource_reconfiguration
+  - lifecycle_or_hazard
+  dependency_chains: []

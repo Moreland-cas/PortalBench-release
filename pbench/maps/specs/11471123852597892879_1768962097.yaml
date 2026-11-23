@@ -1,0 +1,111 @@
+schema_version: 1
+
+map_id: 11471123852597892879/1768962097
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 40
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 360
+  button:
+    targetname: button269476-button
+    classname: prop_floor_button
+    entity_index: 254
+  laser_emitter:
+    targetname: laseremit8-laser
+    classname: env_portal_laser
+    entity_index: 234
+  laser_relay:
+    targetname: laserrelay5-relay
+    classname: prop_laser_relay
+    entity_index: 213
+  pedestal_button:
+    targetname: button9-button
+    classname: prop_button
+    entity_index: 237
+  cubedropper:
+    targetname: cubedropper7-cube_dropper_model
+    classname: prop_dynamic
+    entity_index: 221
+  cube:
+    targetname: cubedropper7-cube_dropper_box
+    classname: prop_weighted_cube
+    entity_index: 653
+
+geometry:
+  platform_plane:
+    type: plane
+    corner: [635.627, 256.031, 250.439]
+    u_corner: [635.426, 256.031, 133.805]
+    v_corner: [391.356, 256.031, 247.712]
+  plane_near_exit:
+    type: plane
+    corner: [639.969, 1018.0, 120.928]
+    u_corner: [639.969, 1018.31, 7.0457]
+    v_corner: [639.969, 772.761, 118.785]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - button
+  - laser_emitter
+  - laser_relay
+  - pedestal_button
+  - cubedropper
+  - cube
+  - platform_plane
+  - plane_near_exit
+
+triggers:
+  - target: button
+    output: OnPressed
+  - target: pedestal_button
+    output: OnPressed
+  - target: cube
+    output: OnPlayerPickup
+  - target: platform_plane
+    output: OnStartTouchPortal
+  - target: plane_near_exit
+    output: OnStartTouchPortal
+  - target: laser_relay
+    output: OnPowered
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (pedestal_button, HasBeenPressed)
+  - index: 3
+    predicate: (cube, IsOnButton, button)
+  - index: 4
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本图利用portal改变场景连通性并传导laser。首先穿过{entrance_door}进入地图,第一个目标是拿到{cube}:在{platform_plane}和{plane_near_exit}上shoot
+  portal,穿过portal到达{pedestal_button}并按下,捡起掉落的{cube}。随后用{cube}压住{button},使{laser_emitter}发射激光。再在{plane_near_exit}上打两个portal,让激光从一个进入、另一个射出,激活{laser_relay}并打开{exit_door}。最后穿过{exit_door}即可通关。
+
+plan_english: >-
+  Use portals for travel and laser routing. Enter through {entrance_door}. First obtain {cube}: link
+  {platform_plane} with {plane_near_exit}, pass through to {pedestal_button}, press it, and collect
+  the dropped cube. Place {cube} on {button} to activate {laser_emitter}. Next place both portals on
+  {plane_near_exit}, positioning them so the laser enters one and emerges from the other to power
+  {laser_relay}. Once {exit_door} opens, pass through it.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - portal_connectivity
+  - property_transport
+  constraints:
+  - state_maintenance_or_release
+  - resource_reconfiguration
+  dependency_chains: []

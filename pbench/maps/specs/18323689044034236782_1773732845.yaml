@@ -1,0 +1,119 @@
+schema_version: 1
+
+map_id: 18323689044034236782/1773732845
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 31
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 353
+  bridge_emitter:
+    targetname: bridge8-bridge
+    classname: prop_wall_projector
+    entity_index: 204
+  laser_field_horizontal:
+    targetname: barrierhazard552277_brush
+    classname: trigger_hurt
+    entity_index: 12
+  laser_field_vertical:
+    targetname: barrierhazard821511_brush
+    classname: trigger_hurt
+    entity_index: 20
+
+geometry:
+  plane_near_entrance:
+    type: plane
+    corner: [639.969, 382.211, 126.296]
+    u_corner: [639.969, 383.428, 2.77666]
+    v_corner: [639.969, 257.643, 126.15]
+  plane_opposite_bridge:
+    type: plane
+    corner: [639.969, 382.143, 382.261]
+    u_corner: [639.969, 382.034, 256.966]
+    v_corner: [639.969, 260.576, 379.234]
+  upper_plane:
+    type: plane
+    corner: [637.43, 256.171, 511.969]
+    u_corner: [638.504, 256.031, 386.286]
+    v_corner: [512.185, 256.031, 510.377]
+  plane_upper_exit:
+    type: plane
+    corner: [0.03125, 767.416, 509.395]
+    u_corner: [0.03125, 769.13, 385.421]
+    v_corner: [0.03125, 894.337, 509.447]
+  volume_exit:
+    type: volume
+    corner: [639.358, 1023.97, 509.766]
+    u_corner: [510.816, 1023.97, 510.036]
+    v_corner: [637.156, 1023.97, 381.918]
+    w_corner: [636.969, 642.068, 509.127]
+  volume_bridge:
+    type: volume
+    corner: [639.356, 256.837, 511.969]
+    u_corner: [639.969, 383.572, 511.392]
+    v_corner: [510.831, 256.031, 511.57]
+    w_corner: [639.177, 256.031, 255.63]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - bridge_emitter
+  - laser_field_horizontal
+  - laser_field_vertical
+  - plane_near_entrance
+  - plane_opposite_bridge
+  - upper_plane
+  - plane_upper_exit
+
+triggers:
+  - target: plane_near_entrance
+    output: OnStartTouchPortal
+  - target: plane_opposite_bridge
+    output: OnStartTouchPortal
+  - target: upper_plane
+    output: OnStartTouchPortal
+  - target: plane_upper_exit
+    output: OnStartTouchPortal
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (volume_bridge, PlayerInside)
+  - index: 3
+    predicate: (volume_exit, PlayerInside)
+  - index: 4
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: 本关用portal改变环境连通性,并把light bridge延伸得更远以避开laser。穿{entrance_door}进图后,先在{plane_opposite_bridge}和{plane_near_entrance}上分别shoot portal,穿过去即走上light bridge(进入{volume_bridge})。 随后在{plane_opposite_bridge}和{upper_plane}上分别shoot portal,light bridge会穿过portal从{upper_plane}延伸到{exit_door}所在房间。穿过portal,沿light bridge前进进入{volume_exit},注意别掉下去碰到laser field,否则会死。走到大致对齐{plane_upper_exit}处,设{plane_opposite_bridge}上是orange portal(反之亦然),则在{plane_upper_exit}上shoot blue portal,让新传来的light bridge接住我们。沿其走到{exit_door}所在平台,跳下进门即可通关。
+
+plan_english: Use portals to extend the Hard Light Bridge and avoid the laser field. Enter through {entrance_door}. Link {plane_opposite_bridge} with {plane_near_entrance}, pass through, and get onto the bridge at {volume_bridge}. Next link {plane_opposite_bridge} with {upper_plane}, redirecting the bridge from {upper_plane} into the exit room. Pass through and follow the bridge into {volume_exit}. Do not fall onto the lethal laser field below. Once roughly aligned with {plane_upper_exit}, place a blue portal there if {plane_opposite_bridge} has the orange portal, or use the opposite colors if reversed. The new bridge catches you and extends toward the exit platform. Follow it, drop onto the platform, and pass through {exit_door}.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+    - portal_connectivity
+    - property_transport
+    - launch_or_force
+  constraints:
+    - resource_reconfiguration
+    - lifecycle_or_hazard
+  dependency_chains:
+    - chain:
+        - property_transport
+        - launch_or_force
+        - portal_connectivity
+      evidence: 把 bridge 经 {plane_opposite_bridge} 与 {upper_plane} 路由到出口房间。玩家从桥上穿过 portal,再沿桥进入 {volume_exit}；持续承载使玩家能到达并通过该 portal,避免落入下方致命 laser field。随后改至 {plane_upper_exit} 接住下落玩家是另一个路由与承载片段。
+    - chain:
+        - property_transport
+        - launch_or_force
+      evidence: 对齐后把出口改至 {plane_upper_exit},新路由的 bridge 接住原桥消失后下落的玩家,并支撑其走到出口平台。

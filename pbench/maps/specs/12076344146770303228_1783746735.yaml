@@ -1,0 +1,157 @@
+schema_version: 1
+
+map_id: 12076344146770303228/1783746735
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 29
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 349
+  conv_gel_dropper:
+    classname: func_clip_vphysics
+    entity_index: 203
+  speed_gel_dropper:
+    classname: func_clip_vphysics
+    entity_index: 207
+  floor_button:
+    targetname: button28-button
+    classname: prop_floor_button
+    entity_index: 233
+
+geometry:
+  plane_face_up:
+    type: plane
+    corner: [769.726, 894.491, 128.031]
+    u_corner: [894.104, 895.003, 128.031]
+    v_corner: [769.198, 769.009, 128.031]
+  plane_under_speed_gel:
+    type: plane
+    corner: [127.683, 384.0, 0.03125]
+    u_corner: [128.22, 257.493, 0.0312538]
+    v_corner: [1.27012, 383.109, 0.03125]
+  plane_vertical:
+    type: plane
+    corner: [126.879, 256.031, 127.299]
+    u_corner: [1.06165, 256.031, 127.584]
+    v_corner: [127.147, 256.031, 1.62687]
+  volume_high:
+    type: volume
+    corner: [384.031, 1022.44, 256.663]
+    u_corner: [767.969, 1021.8, 257.016]
+    v_corner: [384.031, 1022.18, 385.912]
+    w_corner: [385.635, 640.031, 257.6]
+  plane_under_conv_gel:
+    type: plane
+    corner: [671.72, 766.299, 256.031]
+    u_corner: [479.353, 768.164, 256.031]
+    v_corner: [671.889, 927.872, 256.031]
+  plane_grid:
+    type: plane
+    corner: [1407.61, 514.443, 256.031]
+    u_corner: [1282.0, 514.797, 256.031]
+    v_corner: [1408.01, 638.159, 256.031]
+  plane_ceiling:
+    type: plane
+    corner: [1437.4, 479.406, 511.969]
+    u_corner: [1439.83, 652.959, 511.969]
+    v_corner: [1257.27, 479.878, 511.969]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - conv_gel_dropper
+  - speed_gel_dropper
+  - floor_button
+  - plane_face_up
+  - plane_under_speed_gel
+  - plane_vertical
+  - plane_under_conv_gel
+  - plane_grid
+  - plane_ceiling
+
+triggers:
+  - target: floor_button
+    output: OnPressed
+  - target: plane_face_up
+    output: OnStartTouchPortal
+  - target: plane_under_speed_gel
+    output: OnStartTouchPortal
+  - target: plane_vertical
+    output: OnStartTouchPortal
+  - target: plane_under_conv_gel
+    output: OnStartTouchPortal
+  - target: plane_grid
+    output: OnStartTouchPortal
+  - target: plane_ceiling
+    output: OnStartTouchPortal
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (plane_vertical, HasPortalOn) & (plane_under_speed_gel, HasPortalOn)
+  - index: 3
+    predicate: (volume_high, PlayerInside)
+  - index: 4
+    predicate: (floor_button, IsPressed)
+  - index: 5
+    predicate: (floor_button, IsPressed) & (plane_under_conv_gel, HasPortalOn) & (plane_grid, HasPortalOn)
+  - index: 6
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本图较复杂,核心是借助portal转移conversion gel和speed gel,分别用于加速和改变地图连通性。
+  第一阶段:到达{conv_gel_dropper}下方的平台,即{volume_high}。先在{plane_vertical}和{plane_under_speed_gel}上shoot
+  portal,让{speed_gel_dropper}滴落的speed
+  gel经portal覆盖{plane_vertical}前一长段地面,形成加速跑道;再在{plane_vertical}和{plane_face_up}上shoot
+  portal构建通路。然后从跑道尽头加速冲进{plane_vertical}上的portal,从{plane_face_up}快速冲出,撞斜面反弹到达高台(在{plane_face_up}上打portal时尽量贴近高台一侧,否则可能被卡住)。
+  第二阶段:用conversion
+  gel和portal覆盖{plane_ceiling}。先踩{floor_button}让{conv_gel_dropper}滴落gel,覆盖其下方的{plane_under_conv_gel};再在{plane_under_conv_gel}和{plane_grid}上shoot
+  portal构造联通,二次踩下{floor_button},gel经portal覆盖{plane_ceiling}使其变得shootable;最后在{plane_ceiling}和{plane_under_conv_gel}上shoot
+  portal,穿过portal进入{exit_door}通关。
+
+plan_english: >-
+  Use Propulsion Gel for acceleration and Conversion Gel to create new portal-compatible surfaces.
+  First reach {volume_high}, the platform beneath {conv_gel_dropper}. Link {plane_vertical} with
+  {plane_under_speed_gel} so Propulsion Gel from {speed_gel_dropper} coats a long runway in front of
+  {plane_vertical}. Then link {plane_vertical} with {plane_face_up}. Start at the far end of the
+  runway, accelerate into {plane_vertical}, and fly out of {plane_face_up}; collision with the sloped
+  surface redirects you onto the platform. Place the portal on {plane_face_up} close to the platform
+  side to avoid getting stuck. Next coat {plane_ceiling} with Conversion Gel. Step on {floor_button}
+  so {conv_gel_dropper} coats {plane_under_conv_gel}. Link {plane_under_conv_gel} with {plane_grid},
+  then step on {floor_button} again to send gel through and coat {plane_ceiling}. Finally link
+  {plane_ceiling} with {plane_under_conv_gel}, pass through, and enter {exit_door}.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - portal_connectivity
+  - momentum_transport
+  - property_transport
+  - surface_state
+  constraints:
+  - state_maintenance_or_release
+  - resource_reconfiguration
+  dependency_chains:
+  - chain:
+    - property_transport
+    - surface_state
+    - momentum_transport
+    evidence: 将 Propulsion Gel 从 {plane_under_speed_gel} 经 {plane_vertical} 路由形成跑道,随后把另一端改到 {plane_face_up}；跑道加速供
+      portal 飞出后的斜面碰撞,最终到达 {volume_high}。
+  - chain:
+    - surface_state
+    - property_transport
+    - surface_state
+    - portal_connectivity
+    evidence: 先踩 {floor_button} 使 Conversion Gel 涂覆 {plane_under_conv_gel} 并使其可放 portal,再经 {plane_grid}
+      路由 gel 涂覆 {plane_ceiling}；在新转换表面和 {plane_under_conv_gel} 放 portal,玩家穿过到出口。

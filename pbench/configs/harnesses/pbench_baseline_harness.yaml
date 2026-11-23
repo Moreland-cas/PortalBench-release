@@ -1,0 +1,11 @@
+# Baseline native decision loop; prompt assembly and notebook live in harnesses/pbench_baseline_harness.
+agent:
+  method: pbench_baseline_harness
+memory:
+  enabled: true
+  max_chars: 4096
+  max_images: 5
+supervisor:
+  bbox_render_mode: 2d
+run:
+  verbose: false

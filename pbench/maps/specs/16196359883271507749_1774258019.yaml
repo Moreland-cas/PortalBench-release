@@ -1,0 +1,120 @@
+schema_version: 1
+
+map_id: 16196359883271507749/1774258019
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 21
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 331
+  faith_palte:
+    targetname: catapult15-trigger
+    classname: trigger_catapult
+    entity_index: 13
+  bridge_emitter:
+    targetname: bridge14-bridge
+    classname: prop_wall_projector
+    entity_index: 196
+
+geometry:
+  plane_behind_bridge:
+    type: plane
+    corner: [1279.97, 126.283, 509.655]
+    u_corner: [1279.97, 125.674, 386.303]
+    v_corner: [1279.97, 3.1118, 509.819]
+  plane_upper_bridge:
+    type: plane
+    corner: [892.212, 255.314, 639.969]
+    u_corner: [770.319, 254.25, 639.969]
+    v_corner: [894.059, 129.758, 639.969]
+  plane_opposite_bridge:
+    type: plane
+    corner: [640.93, 639.969, 636.389]
+    u_corner: [641.683, 639.969, 514.062]
+    v_corner: [765.981, 639.969, 636.988]
+  volume_high:
+    type: volume
+    corner: [607.669, 0.03125, 384.765]
+    u_corner: [770.327, 0.0312653, 385.474]
+    v_corner: [607.671, 0.0479431, 639.969]
+    w_corner: [641.178, 377.615, 384.031]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - faith_palte
+  - bridge_emitter
+  - plane_behind_bridge
+  - plane_upper_bridge
+  - plane_opposite_bridge
+
+triggers:
+  - target: faith_palte
+    output: OnCatapulted
+  - target: plane_behind_bridge
+    output: OnStartTouchPortal
+  - target: plane_upper_bridge
+    output: OnStartTouchPortal
+  - target: plane_opposite_bridge
+    output: OnStartTouchPortal
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (plane_opposite_bridge, HasPortalOn) & (plane_upper_bridge, HasPortalOn)
+  - index: 3
+    predicate: ((volume_high, PlayerInside) for 0.5)
+  - index: 4
+    predicate: (plane_behind_bridge, HasPortalOn) & (plane_upper_bridge, HasPortalOn) & (progress, IsDone, 3)
+  - index: 5
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  这张图需要用portal改变连通性、传递light bridge并阻挡高速飞行的玩家。穿{entrance_door}进图,思路是先到{volume_high},再借light
+  bridge进{exit_door}。 先跳下高台,在{plane_opposite_bridge}和{plane_upper_bridge}上分别shoot
+  portal,{bridge_emitter}射出的light bridge便会从{plane_opposite_bridge}射出。再踩{faith_palte}弹飞,空中被这道light
+  bridge拦住,落在{volume_high}。注意{plane_upper_bridge}上portal的角度:长边平行于地图长边、中心偏向{volume_high}一侧,这样射出的light
+  bridge是竖立的,能更好地遮挡飞行曲线。 随后站在{volume_high}里,在{plane_upper_bridge}和{plane_behind_bridge}上分别shoot
+  portal,让light
+  bridge从{plane_behind_bridge}射出并延伸进{exit_door}。这次{plane_upper_bridge}上的portal长边要与地图短边平行,且需站在{volume_high}旁凸出的区域射击。最后踩light
+  bridge到{exit_door}所在平台,进门即可通关。
+
+plan_english: >-
+  Use a redirected Hard Light Bridge first to stop your flight, then to reach the exit. Enter through
+  {entrance_door}. Jump down and link {plane_opposite_bridge} with {plane_upper_bridge}, so the bridge
+  from {bridge_emitter} emerges from {plane_opposite_bridge}. Step onto {faith_palte}; the bridge
+  intercepts your flight and drops you into {volume_high}. Orient the portal on {plane_upper_bridge}
+  with its long axis parallel to the long dimension of the chamber and its center toward
+  {volume_high}. This makes the emerging bridge vertical and better positioned to intercept you. From
+  {volume_high}, link {plane_upper_bridge} with {plane_behind_bridge}, extending the bridge from
+  {plane_behind_bridge} toward {exit_door}. This time orient the long axis of the portal on
+  {plane_upper_bridge} parallel to the short dimension of the chamber, shooting from the protruding
+  area beside {volume_high}. Follow the bridge to the exit platform and pass through {exit_door}.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - property_transport
+  - launch_or_force
+  constraints:
+  - resource_reconfiguration
+  dependency_chains:
+  - chain:
+    - property_transport
+    - launch_or_force
+    evidence: 把 bridge 经 {plane_upper_bridge} 与 {plane_opposite_bridge} 路由并竖直定向,使其拦住 {faith_palte} 发射的玩家；桥面碰撞改变飞行并让玩家落到
+      {volume_high}。
+  - chain:
+    - property_transport
+    - launch_or_force
+    evidence: 到 {volume_high} 后改用 {plane_upper_bridge} 与 {plane_behind_bridge} 路由 bridge,并改变 portal 长轴方向；新伸向出口的桥面承载玩家走到终点。

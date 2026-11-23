@@ -1,0 +1,132 @@
+schema_version: 1
+
+map_id: 9548980230027110958/1773889998
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 29
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 324
+  ped_button:
+    targetname: button6-button
+    classname: prop_button
+    entity_index: 205
+  bridge_emitter:
+    targetname: bridge5-bridge
+    classname: prop_wall_projector
+    entity_index: 203
+  flip_panel:
+    targetname: flipPanel15-flipping_panel
+    classname: func_door_rotating
+    entity_index: 12
+
+geometry:
+  lower_plane:
+    type: plane
+    corner: [511.969, 893.067, 125.768]
+    u_corner: [511.969, 894.318, 0.854809]
+    v_corner: [511.969, 769.545, 124.143]
+  upper_plane:
+    type: plane
+    corner: [256.94, 895.969, 381.502]
+    u_corner: [257.422, 895.969, 260.226]
+    v_corner: [382.273, 895.969, 382.403]
+  plane_opposite_ped_button:
+    type: plane
+    corner: [895.969, 640.462, 382.162]
+    u_corner: [895.969, 639.734, 257.574]
+    v_corner: [895.969, 513.095, 382.613]
+  plane_opposite_exit:
+    type: plane
+    corner: [764.663, 255.031, 379.901]
+    u_corner: [763.946, 255.031, 260.179]
+    v_corner: [642.789, 255.031, 380.422]
+    active_when: (ped_button, HasBeenPressed)
+  volume_bridge:
+    type: volume
+    corner: [384.7, 256.031, 255.167]
+    u_corner: [383.806, 256.031, 384.659]
+    v_corner: [254.357, 256.031, 255.4]
+    w_corner: [386.241, 880.969, 255.986]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - ped_button
+  - bridge_emitter
+  - lower_plane
+  - upper_plane
+  - plane_opposite_ped_button
+  - plane_opposite_exit
+
+triggers:
+  - target: ped_button
+    output: OnPressed
+  - target: lower_plane
+    output: OnStartTouchPortal
+  - target: upper_plane
+    output: OnStartTouchPortal
+  - target: plane_opposite_ped_button
+    output: OnStartTouchPortal
+  - target: plane_opposite_exit
+    output: OnStartTouchPortal
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (volume_bridge, PlayerInside)
+  - index: 3
+    predicate: (ped_button, HasBeenPressed)
+  - index: 4
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本图主要依靠portal改变地图连通性,并借助portal把light
+  bridge延伸到原本到不了的区域。穿过{entrance_door}进入地图后,第一步在{lower_plane}和{upper_plane}上分别shoot
+  portal,穿过portal走上light
+  bridge、进入{volume_bridge}。第二步走到bridge中段,在{plane_opposite_ped_button}和{upper_plane}上分别shoot
+  portal,让light
+  bridge穿过portal,从{plane_opposite_ped_button}射出并延伸到{ped_button}处;沿bridge走过去按下{ped_button},激活{flip_panel}露出可射击的一面。随后转身沿着从{plane_opposite_ped_button}射出的light
+  bridge向前走,走到{exit_door}所在房间,站到大致与{plane_opposite_exit}对齐的位置——此时若{upper_plane}上是blue
+  portal,就在{plane_opposite_exit}上shoot orange portal(反之亦然),从{plane_opposite_exit}上新射出的light
+  bridge会接住我们并延伸进{exit_door},沿bridge走进{exit_door}即可通关。
+
+plan_english: >-
+  Use portals to extend the Hard Light Bridge. Enter through {entrance_door}. Link {lower_plane} with
+  {upper_plane}, pass through, and reach {volume_bridge} on the bridge. At its middle, link
+  {plane_opposite_ped_button} with {upper_plane}, extending the bridge from
+  {plane_opposite_ped_button} toward {ped_button}. Follow it and press {ped_button}, activating
+  {flip_panel} and exposing its portal-compatible face. Turn and follow the bridge from
+  {plane_opposite_ped_button} into the exit room until roughly aligned with {plane_opposite_exit}. If
+  the blue portal is on {upper_plane}, shoot an orange portal onto {plane_opposite_exit}; reverse the
+  colors if necessary. The new bridge emerging there catches you and extends toward {exit_door}.
+  Follow it and pass through the door.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - portal_connectivity
+  - property_transport
+  - launch_or_force
+  constraints:
+  - resource_reconfiguration
+  dependency_chains:
+  - chain:
+    - property_transport
+    - launch_or_force
+    evidence: 普通 portal 登桥后,通过 {upper_plane} 与 {plane_opposite_ped_button} 路由 bridge,使其承载玩家走向 pedestal
+      按钮。
+  - chain:
+    - property_transport
+    - launch_or_force
+    evidence: 永久激活面板后把 bridge 出口改至 {plane_opposite_exit},新桥接住玩家并支撑其走到出口。

@@ -1,0 +1,132 @@
+schema_version: 1
+
+map_id: 11969305851282798654/1784024118
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 38
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 348
+  pedestal_button:
+    targetname: button293282-button
+    classname: prop_button
+    entity_index: 224
+  laser_relay:
+    targetname: laserrelay789291-relay
+    classname: prop_laser_relay
+    entity_index: 249
+  laser_emitter:
+    targetname: laseremit355589-laser
+    classname: env_portal_laser
+    entity_index: 228
+  bridge_emitter:
+    targetname: bridge226045-bridge
+    classname: prop_wall_projector
+    entity_index: 222
+
+geometry:
+  plane_face_exit:
+    type: plane
+    corner: [1151.75, 1023.97, 255.071]
+    u_corner: [1281.69, 1023.97, 255.001]
+    v_corner: [1152.83, 1023.97, 383.348]
+  plane_inside:
+    type: plane
+    corner: [1406.7, 766.466, 511.969]
+    u_corner: [1407.97, 768.441, 382.151]
+    v_corner: [1406.7, 639.167, 511.969]
+  plane_below:
+    type: plane
+    corner: [258.559, 641.736, 0.03125]
+    u_corner: [256.031, 640.066, 128.485]
+    v_corner: [382.77, 640.031, 1.1236]
+  plane_high:
+    type: plane
+    corner: [128.424, 646.701, 384.031]
+    u_corner: [128.605, 643.136, 511.969]
+    v_corner: [250.676, 654.245, 384.031]
+  volume_inside:
+    type: volume
+    corner: [1407.97, 766.252, 511.739]
+    u_corner: [1405.37, 641.624, 511.969]
+    v_corner: [1407.97, 765.049, 381.889]
+    w_corner: [1055.92, 768.902, 511.969]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - pedestal_button
+  - laser_relay
+  - laser_emitter
+  - bridge_emitter
+  - plane_face_exit
+  - plane_inside
+  - plane_below
+  - plane_high
+
+triggers:
+  - target: pedestal_button
+    output: OnPressed
+  - target: plane_face_exit
+    output: OnStartTouchPortal
+  - target: plane_inside
+    output: OnStartTouchPortal
+  - target: plane_below
+    output: OnStartTouchPortal
+  - target: plane_high
+    output: OnStartTouchPortal
+  - target: laser_relay
+    output: OnPowered
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (pedestal_button, HasBeenPressed)
+  - index: 3
+    predicate: (volume_inside, PlayerInside) & (progress, IsDone, 2)
+  - index: 4
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  思路仍是依靠portal将light
+  bridge延伸到正常去不到的地方。穿过{entrance_door}进入地图,第一步是按下{pedestal_button}激活{bridge_emitter}:在{plane_below}和{plane_high}上shoot
+  portal构造联通,穿过去按下{pedestal_button},{bridge_emitter}随即发出延伸至{plane_inside}的light bridge。 关键在于把light
+  bridge转移到{exit_door}时人也站在{exit_door}一侧的light bridge上:由于进入该隔间本身也需portal,因此先到达light
+  bridge上方空间的{volume_inside}——在{plane_inside}上shoot blue portal、{plane_high}上shoot orange
+  portal,进入orange portal即可站到{volume_inside}(light
+  bridge激活是永久的,只要走到它在grid内部的上方即可,方式不限)。随后在{plane_inside}和{plane_face_exit}上shoot portal,light
+  bridge便从{plane_face_exit}射向{exit_door},踩着light bridge(注意不要失足跌落)进入{exit_door}通关。
+
+plan_english: >-
+  Extend the Hard Light Bridge with portals. Enter through {entrance_door}. First link {plane_below}
+  with {plane_high}, pass through, and press {pedestal_button} to activate {bridge_emitter}. Its
+  bridge extends to {plane_inside}. Before redirecting the bridge toward {exit_door}, you must be on
+  the exit side, above the bridge inside the grating enclosure. Place a blue portal on {plane_inside}
+  and an orange portal on {plane_high}; enter the orange portal to reach {volume_inside}. The bridge
+  stays activated permanently, so any route to that position above it is acceptable. Next link
+  {plane_inside} with {plane_face_exit}, making the bridge extend from {plane_face_exit} toward
+  {exit_door}. Walk along it and pass through {exit_door}, taking care not to fall.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - portal_connectivity
+  - property_transport
+  - launch_or_force
+  constraints:
+  - resource_reconfiguration
+  dependency_chains:
+  - chain:
+    - property_transport
+    - launch_or_force
+    evidence: bridge 永久激活后,先通过 portal 进入 {volume_inside},再连 {plane_inside} 与 {plane_face_exit} 路由 bridge；出口侧延伸出的桥面支撑玩家到达出口并避免跌落。

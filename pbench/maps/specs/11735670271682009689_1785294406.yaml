@@ -1,0 +1,143 @@
+schema_version: 1
+
+map_id: 11735670271682009689/1785294406
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 44
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 366
+  gel_dropper:
+    classname: func_clip_vphysics
+    entity_index: 218
+  button_to_gel:
+    targetname: button65945-button
+    classname: prop_floor_button
+    entity_index: 222
+  pedestal_button:
+    targetname: button129798-button
+    classname: prop_button
+    entity_index: 225
+  turret1:
+    targetname: turret14373-turret
+    classname: npc_portal_turret_floor
+    entity_index: 48
+  turret2:
+    targetname: turret298514-turret
+    classname: npc_portal_turret_floor
+    entity_index: 208
+  turret3:
+    targetname: turret309043-turret
+    classname: npc_portal_turret_floor
+    entity_index: 273
+
+geometry:
+  plane_under_gel:
+    type: plane
+    corner: [928.974, 287.76, 0.0312538]
+    u_corner: [926.486, 90.364, 0.03125]
+    v_corner: [768.031, 287.397, 1.44233]
+    active_when: once (button_to_gel, IsPressed)
+  plane_above_turrets:
+    type: plane
+    corner: [253.741, 384.031, 258.93]
+    u_corner: [252.0, 384.031, 383.163]
+    v_corner: [127.737, 384.031, 259.83]
+  plane_above_pedestal:
+    type: plane
+    corner: [327.9, 767.969, 379.986]
+    u_corner: [53.8182, 767.969, 395.306]
+    v_corner: [313.02, 767.969, 92.1915]
+    active_when: (progress, IsDone, 3)
+  volume_behind_turrets:
+    type: volume
+    corner: [0.626053, 767.969, 1.62898]
+    u_corner: [1.49933, 591.084, 0.03125]
+    v_corner: [0.0312424, 766.375, 148.115]
+    w_corner: [256.469, 765.346, 1.35903]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - gel_dropper
+  - button_to_gel
+  - pedestal_button
+  - turret1
+  - turret2
+  - turret3
+  - plane_under_gel
+  - plane_above_turrets
+  - plane_above_pedestal
+
+triggers:
+  - target: button_to_gel
+    output: OnPressed
+  - target: pedestal_button
+    output: OnPressed
+  - target: plane_under_gel
+    output: OnStartTouchPortal
+  - target: plane_above_turrets
+    output: OnStartTouchPortal
+  - target: plane_above_pedestal
+    output: OnStartTouchPortal
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (button_to_gel, IsPressed)
+  - index: 3
+    predicate: (plane_under_gel, HasPortalOn) & (plane_above_turrets, HasPortalOn) & (button_to_gel, IsPressed)
+  - index: 4
+    predicate: (volume_behind_turrets, PlayerInside)
+  - index: 5
+    predicate: (pedestal_button, HasBeenPressed)
+  - index: 6
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  思路是利用portal将conversion
+  gel传送到目标区域,再用portal改变场景连通性通关;途中的turret是干扰项,需顺路解决。穿过{entrance_door}进入地图,踩下{button_to_gel}让{gel_dropper}滴落conversion
+  gel覆盖地面的{plane_under_gel}。然后在{plane_above_turrets}和{plane_under_gel}上shoot
+  portal构造通路,再次踩住{button_to_gel},让conversion
+  gel穿过portal覆盖{plane_above_pedestal}区域。接着改在{plane_under_gel}和{plane_above_pedestal}上shoot
+  portal构造通路,穿过{plane_under_gel}上的portal掉落到{pedestal_button}旁,按下它即可打开{exit_door}。注意{exit_door}前有三个背对我们的turrets({turret1}、{turret2}和{turret3}),直接过去会被射击,因此先依次将其摔死,再穿过{exit_door}通关。
+
+plan_english: >-
+  Transport Conversion Gel through portals, then use the newly coated surfaces for travel. Enter
+  through {entrance_door}. Stand on {button_to_gel} so {gel_dropper} coats {plane_under_gel}. Link
+  {plane_above_turrets} with {plane_under_gel}, then stand on {button_to_gel} again to send gel
+  through and coat the area at {plane_above_pedestal}. Next link {plane_under_gel} with
+  {plane_above_pedestal}, enter the portal on {plane_under_gel}, and drop beside {pedestal_button}.
+  Press it to open {exit_door}. Three turrets, {turret1}, {turret2}, and {turret3}, face away from you
+  in front of the exit. They may fire if you simply walk past, so pick up and throw each one to
+  disable it before passing through {exit_door}.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - portal_connectivity
+  - property_transport
+  - surface_state
+  - launch_or_force
+  constraints:
+  - state_maintenance_or_release
+  - resource_reconfiguration
+  - lifecycle_or_hazard
+  dependency_chains:
+  - chain:
+    - surface_state
+    - property_transport
+    - surface_state
+    - portal_connectivity
+    evidence: 先用 {button_to_gel} 让 Conversion Gel 涂覆 {plane_under_gel} 并获得可放置性；在其上放 portal,经 {plane_above_turrets}
+      路由后续 gel 涂覆 {plane_above_pedestal}；再在新表面放 portal,玩家穿过并落到 pedestal 旁。

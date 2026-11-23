@@ -1,0 +1,154 @@
+schema_version: 1
+
+map_id: 12769269756801222220/1784796784
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 57
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 388
+  laser_emitter:
+    targetname: laseremit1367162-laser
+    classname: env_portal_laser
+    entity_index: 263
+  laser_catcher_first:
+    targetname: lasercatch1583985-laser_catcher
+    classname: prop_laser_catcher
+    entity_index: 276
+  laser_catcher_second:
+    targetname: lasercatch1652375-laser_catcher
+    classname: prop_laser_catcher
+    entity_index: 279
+  laser_catcher_exit:
+    targetname: lasercatch3424342-laser_catcher
+    classname: prop_laser_catcher
+    entity_index: 282
+  platform_first:
+    targetname: raillift1267666-track_lift_movelinear
+    classname: func_movelinear
+    entity_index: 259
+  platform_second:
+    targetname: raillift1540980-track_lift_movelinear
+    classname: func_movelinear
+    entity_index: 272
+
+geometry:
+  plane_accept_laser:
+    type: plane
+    corner: [1023.97, 258.705, 253.918]
+    u_corner: [897.553, 256.031, 254.655]
+    v_corner: [1023.97, 258.287, 129.406]
+  plane_face_first:
+    type: plane
+    corner: [1023.97, 512.594, 512.155]
+    u_corner: [1023.97, 385.77, 511.34]
+    v_corner: [1023.97, 512.925, 381.344]
+  plane_face_second:
+    type: plane
+    corner: [1021.99, 1151.97, 509.449]
+    u_corner: [1023.97, 1024.03, 510.533]
+    v_corner: [1020.44, 1151.97, 382.146]
+  volume_inter:
+    type: volume
+    corner: [0.353828, 1151.81, 128.031]
+    u_corner: [0.173306, 1151.97, 257.277]
+    v_corner: [0.569534, 1024.41, 128.031]
+    w_corner: [128.767, 1151.97, 127.788]
+  volume_exit:
+    type: volume
+    corner: [1023.28, 1151.97, 131.894]
+    u_corner: [1022.33, 1151.97, 261.328]
+    v_corner: [643.336, 1151.97, 129.169]
+    w_corner: [1020.43, 895.969, 127.902]
+  plane_face_exit:
+    type: plane
+    corner: [512.772, 256.031, 257.054]
+    u_corner: [511.944, 256.031, 384.211]
+    v_corner: [640.694, 256.031, 257.015]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - laser_emitter
+  - laser_catcher_first
+  - laser_catcher_second
+  - laser_catcher_exit
+  - platform_first
+  - platform_second
+  - plane_accept_laser
+  - plane_face_first
+  - plane_face_second
+  - plane_face_exit
+
+triggers:
+  - target: plane_accept_laser
+    output: OnStartTouchPortal
+  - target: plane_face_first
+    output: OnStartTouchPortal
+  - target: plane_face_second
+    output: OnStartTouchPortal
+  - target: plane_face_exit
+    output: OnStartTouchPortal
+  - target: laser_catcher_first
+    output: OnPowered
+  - target: laser_catcher_second
+    output: OnPowered
+  - target: laser_catcher_exit
+    output: OnPowered
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (laser_catcher_first, IsPowered)
+  - index: 3
+    predicate: (volume_inter, PlayerInside)
+  - index: 4
+    predicate: (laser_catcher_second, IsPowered) & (progress, IsDone, 3)
+  - index: 5
+    predicate: (volume_exit, PlayerInside)
+  - index: 6
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本图利用portal引导laser激活各移动平台,从而到达{exit_door}所在平台;难点在于平台持续移动,若抓不准跳上和跳下的时机,很容易掉入deadly
+  goo。穿过{entrance_door}进入后,先在{plane_accept_laser}上shoot blue portal;再在{plane_face_first}上shoot
+  orange
+  portal,让laser穿过portal激活{laser_catcher_first},{platform_first}随之来回移动,趁其靠近时跳上,待其移动到{volume_inter}时跳入;之后在{plane_face_second}上shoot
+  orange
+  portal激活{laser_catcher_second},同理乘{platform_second}到达{volume_exit};最后朝{plane_face_exit}shoot
+  orange portal激活{laser_catcher_exit},{exit_door}打开,进入即通关。
+
+plan_english: >-
+  Redirect the laser to activate moving platforms and reach the exit. Enter through {entrance_door}.
+  Place a blue portal on {plane_accept_laser} and an orange portal on {plane_face_first}, powering
+  {laser_catcher_first}. Jump onto {platform_first} as it approaches, then jump off into
+  {volume_inter} when it arrives there. Move the orange portal to {plane_face_second} to power
+  {laser_catcher_second}. Similarly ride {platform_second} to {volume_exit}. Finally move the orange
+  portal to {plane_face_exit}, powering {laser_catcher_exit}. Pass through the opened {exit_door}.
+  Time boarding and leaving each moving platform carefully to avoid falling into Deadly Goo.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - property_transport
+  - launch_or_force
+  constraints:
+  - state_maintenance_or_release
+  - resource_reconfiguration
+  - lifecycle_or_hazard
+  dependency_chains:
+  - chain:
+    - property_transport
+    - launch_or_force
+    evidence: 将 laser 从 {plane_accept_laser} 分别路由至 {plane_face_first} 和 {plane_face_second},接收器 {laser_catcher_first}/{laser_catcher_second}
+      激活对应移动平台；持续供能的平台承载玩家跨越 goo 到 {volume_inter} 和 {volume_exit}。

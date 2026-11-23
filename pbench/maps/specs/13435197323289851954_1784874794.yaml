@@ -1,0 +1,123 @@
+schema_version: 1
+
+map_id: 13435197323289851954/1784874794
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 27
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 344
+  beam_emitter:
+    targetname: tbeam23-tbeam
+    classname: prop_tractor_beam
+    entity_index: 221
+  turret1:
+    targetname: turret13-turret
+    classname: npc_portal_turret_floor
+    entity_index: 262
+  turret2:
+    targetname: turret12-turret
+    classname: npc_portal_turret_floor
+    entity_index: 192
+  turret3:
+    targetname: turret11-turret
+    classname: npc_portal_turret_floor
+    entity_index: 31
+  turret4:
+    targetname: turret14-turret
+    classname: npc_portal_turret_floor
+    entity_index: 622
+
+geometry:
+  plane_accept_beam:
+    type: plane
+    corner: [254.89, 127.101, 511.969]
+    u_corner: [128.902, 126.185, 511.969]
+    v_corner: [256.314, 0.03125, 510.936]
+  plane_above_turrets:
+    type: plane
+    corner: [384.976, 639.015, 511.969]
+    u_corner: [513.585, 640.616, 511.969]
+    v_corner: [384.981, 129.186, 511.969]
+  plane_near_cliff:
+    type: plane
+    corner: [1023.61, 0.03125, 383.424]
+    u_corner: [896.266, 0.03125, 384.794]
+    v_corner: [1025.5, 0.03125, 258.309]
+  plane_beside_exit:
+    type: plane
+    corner: [1535.97, 510.539, 382.816]
+    u_corner: [1535.97, 385.09, 382.443]
+    v_corner: [1535.97, 511.504, 256.945]
+  volume_touching_grid:
+    type: volume
+    corner: [1025.76, 767.969, 257.795]
+    u_corner: [1026.28, 767.969, 388.162]
+    v_corner: [896.469, 767.969, 253.621]
+    w_corner: [1023.73, 0.03125, 255.794]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - beam_emitter
+  - turret1
+  - turret2
+  - turret3
+  - turret4
+  - plane_accept_beam
+  - plane_above_turrets
+  - plane_near_cliff
+  - plane_beside_exit
+
+triggers:
+  - target: plane_accept_beam
+    output: OnStartTouchPortal
+  - target: plane_above_turrets
+    output: OnStartTouchPortal
+  - target: plane_near_cliff
+    output: OnStartTouchPortal
+  - target: plane_beside_exit
+    output: OnStartTouchPortal
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (plane_accept_beam, HasPortalOn) & (plane_above_turrets, HasPortalOn)
+  - index: 3
+    predicate: (volume_touching_grid, PlayerInside)
+  - index: 4
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: 本图思路:先用tractor beam将所有Turrets杀死,再引导beam把自己牵引到{exit_door}所在平台。首先穿过{entrance_door}进入地图。杀死Turrets:在{plane_accept_beam}上放blue portal,再在{plane_above_turrets}上各turret头顶处放orange portal,beam便会依次将{turret1}等拉升;待turret升到足够高时,在别处重新放一次orange portal,原beam随即消失,高处的turret会摔落地面,如此依次杀死{turret1}、{turret2}、{turret3}、{turret4}。到达{volume_touching_grid}:先在原{turret2}所站位置头顶放orange portal,再在{plane_accept_beam}上放blue portal,然后进入从{plane_above_turrets}射出的beam逐渐升高;在即将被吸进{plane_above_turrets}上的portal之前,于{plane_beside_exit}上放orange portal,便会被其射出的beam拉到{volume_touching_grid}处,被grid挡住漂浮在空中。注意,须等自己升得足够高时才能在{plane_beside_exit}上放orange portal,这样才能被新beam吸住而不至于掉落。进入{exit_door}所在平台:保持{plane_accept_beam}上的blue portal,在{plane_near_cliff}上放orange portal,即可被新beam朝{plane_near_cliff}方向吸引。待大致被吸到缺口处时,迅速脱离beam,走上高台,注意不要被吸进portal。最后穿过{exit_door}即可通关。
+
+plan_english: 'Use the Excursion Funnel to drop all turrets from a height, then ride it to the exit. Enter through {entrance_door}. Place a blue portal on {plane_accept_beam}. For each of {turret1}, {turret2}, {turret3}, and {turret4}, place the orange portal on {plane_above_turrets} directly overhead. Let the funnel lift the turret sufficiently, then move the orange portal elsewhere so it falls and is disabled. Next reach {volume_touching_grid}: place the orange portal above the former position of {turret2}, keeping blue on {plane_accept_beam}. Enter the funnel from {plane_above_turrets} and rise. Before being drawn into the overhead portal, move the orange portal to {plane_beside_exit}. The new funnel draws you into {volume_touching_grid}, where grating stops your motion and leaves you suspended. Wait until sufficiently high before switching, or you will miss the new funnel and fall. Keep blue on {plane_accept_beam} and move orange to {plane_near_cliff}. As the new funnel draws you toward
+  the opening, leave it sideways and step onto the exit platform before entering the portal. Pass through {exit_door}.'
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+    - property_transport
+    - launch_or_force
+  constraints:
+    - resource_reconfiguration
+    - in_motion_operation
+    - lifecycle_or_hazard
+  dependency_chains:
+    - chain:
+        - property_transport
+        - launch_or_force
+      evidence: 从 {plane_accept_beam} 向各 turret 上方的 {plane_above_turrets} 路由 funnel,将 turret 提升；随后移走 portal 解除牵引,使其从高处跌落失效。
+    - chain:
+        - property_transport
+        - launch_or_force
+      evidence: 玩家从 {plane_above_turrets} 出来的 funnel 升高后,在悬浮期间把出口依次改至 {plane_beside_exit} 与 {plane_near_cliff}；每次路由改变牵引作用位置,使玩家被新 funnel 接住并运至出口缺口。

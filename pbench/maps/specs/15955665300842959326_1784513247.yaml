@@ -1,0 +1,125 @@
+schema_version: 1
+
+map_id: 15955665300842959326/1784513247
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 31
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 339
+  fizzler:
+    targetname: barrierhazard15743_brush
+    classname: trigger_portal_cleanser
+    entity_index: 12
+    active_when: '!(laser_catcher, IsPowered)'
+  laser_catcher:
+    targetname: lasercatch33208-laser_catcher
+    classname: prop_laser_catcher
+    entity_index: 223
+  laser_emitter:
+    targetname: laseremit36195-laser
+    classname: env_portal_laser
+    entity_index: 227
+
+geometry:
+  plane_face_laser:
+    type: plane
+    corner: [0.03125, 768.17, 511.675]
+    u_corner: [0.03125, 895.517, 509.577]
+    v_corner: [0.03125, 768.146, 385.705]
+  plane_face_catcher:
+    type: plane
+    corner: [0.03125, 768.061, 255.726]
+    u_corner: [0.03125, 767.166, 384.86]
+    v_corner: [0.03125, 896.721, 256.641]
+  plane_low:
+    type: plane
+    corner: [256.05, 256.031, 127.193]
+    u_corner: [127.747, 256.031, 128.34]
+    v_corner: [257.004, 256.031, 0.354855]
+  plane_near_exit:
+    type: plane
+    corner: [1023.97, 639.003, 256.644]
+    u_corner: [1023.97, 638.709, 383.092]
+    v_corner: [1023.97, 511.829, 256.857]
+  volume_inside:
+    type: volume
+    corner: [383.117, 1023.97, 1.01911]
+    u_corner: [382.673, 1023.97, 129.983]
+    v_corner: [0.287598, 1023.97, 1.67624]
+    w_corner: [383.969, 256.469, 0.262985]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - fizzler
+  - laser_catcher
+  - laser_emitter
+  - plane_face_laser
+  - plane_face_catcher
+  - plane_low
+  - plane_near_exit
+
+triggers:
+  - target: plane_face_laser
+    output: OnStartTouchPortal
+  - target: plane_face_catcher
+    output: OnStartTouchPortal
+  - target: plane_low
+    output: OnStartTouchPortal
+  - target: plane_near_exit
+    output: OnStartTouchPortal
+  - target: laser_catcher
+    output: OnPowered
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (laser_catcher, IsPowered)
+  - index: 3
+    predicate: (volume_inside, PlayerInside) & (plane_near_exit, HasPortalOn)
+  - index: 4
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本图难点在于{fizzler}的遮挡,导致无法直接在{plane_near_exit}和{plane_low}上同时shoot
+  portal构造通路,但{laser_catcher}激活时可以关闭{fizzler}。
+  流程:穿过{entrance_door}进入地图,先穿过{fizzler}进入{laser_catcher}所在房间。在{plane_face_laser}和{plane_face_catcher}上分别shoot
+  portal,让{laser_emitter}发出的laser穿过portal激活{laser_catcher},关闭{fizzler}。趁其关闭,先朝{plane_near_exit}
+  shoot blue portal(shoot后fizzler会重新激活,无碍),再朝{plane_low} shoot orange portal。穿orange
+  portal来到{exit_door}所在平台,进入{exit_door}通关。
+
+plan_english: >-
+  Use the laser to deactivate {fizzler} long enough to place the exit portal. Enter through
+  {entrance_door}, then cross {fizzler} into the room containing {laser_catcher}. Link
+  {plane_face_laser} with {plane_face_catcher}, routing the laser from {laser_emitter} into
+  {laser_catcher} and deactivating the field. While it is off, place a blue portal on
+  {plane_near_exit}. This breaks the laser route and reactivates the Fizzler, which is acceptable.
+  Place an orange portal on {plane_low}, enter it to reach the exit platform, and pass through
+  {exit_door}.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - portal_connectivity
+  - property_transport
+  constraints:
+  - state_maintenance_or_release
+  - resource_reconfiguration
+  - lifecycle_or_hazard
+  dependency_chains:
+  - chain:
+    - property_transport
+    - portal_connectivity
+    evidence: 将 laser 经 {plane_face_laser} 与 {plane_face_catcher} 路由至 {laser_catcher},关闭会阻挡 portal 射击的
+      {fizzler}；利用这段无阻挡的射线在 {plane_near_exit} 放 portal,虽随即打断激光,已放置端点仍能与 {plane_low} 组成通行路线。

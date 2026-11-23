@@ -1,0 +1,106 @@
+schema_version: 1
+
+map_id: 14645945795870810970/1769657424
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 42
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 350
+  button:
+    targetname: button24-button
+    classname: prop_floor_button
+    entity_index: 237
+  gel_dropper:
+    classname: func_clip_vphysics
+    entity_index: 216
+
+geometry:
+  plane_near_entrance:
+    type: plane
+    corner: [256.031, 640.939, 510.104]
+    u_corner: [256.031, 640.1, 387.522]
+    v_corner: [256.031, 766.596, 508.756]
+  plane_below_dropper:
+    type: plane
+    corner: [639.969, 256.116, 0.0239944]
+    u_corner: [489.876, 255.477, 0.03125]
+    v_corner: [640.18, 86.1584, 0.03125]
+    active_when: once (button, IsPressed)
+  plane_near_exit:
+    type: plane
+    corner: [895.969, 847.901, 257.052]
+    u_corner: [895.969, 611.316, 260.83]
+    v_corner: [895.969, 846.701, 3.15215]
+    active_when: (progress, IsDone, 3)
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - button
+  - gel_dropper
+  - plane_near_entrance
+  - plane_below_dropper
+  - plane_near_exit
+
+triggers:
+  - target: button
+    output: OnPressed
+  - target: plane_near_entrance
+    output: OnStartTouchPortal
+  - target: plane_below_dropper
+    output: OnStartTouchPortal
+  - target: plane_near_exit
+    output: OnStartTouchPortal
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (button, IsPressed)
+  - index: 3
+    predicate: (button, IsPressed) & (plane_near_entrance, HasPortalOn) & (plane_below_dropper, HasPortalOn)
+  - index: 4
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本图主要通过portal运输conversion gel,再改变场景拓扑。首先穿过{entrance_door}进入地图。由于{exit_door}位于grid
+  barrier内,目标是通过{plane_near_entrance}让conversion
+  gel覆盖其内部区域。进入{gel_dropper}所在房间,踩下{button},等待conversion
+  gel覆盖{plane_below_dropper}。然后在{plane_below_dropper}和{plane_near_entrance}上shoot
+  portal,再次踩下{button},等待gel穿过portal覆盖{plane_near_exit}。最后在{plane_near_exit}和{plane_below_dropper}上shoot
+  portal,穿过{plane_below_dropper}上的portal后,进入{exit_door}即可通关。
+
+plan_english: >-
+  Transport Conversion Gel through portals to create a route into the grating enclosure containing
+  {exit_door}. Enter through {entrance_door}. Use {plane_near_entrance} to deliver gel inside. Go to
+  the room containing {gel_dropper}, step on {button}, and wait for gel to coat {plane_below_dropper}.
+  Link {plane_below_dropper} with {plane_near_entrance}, then step on {button} again and wait for gel
+  to pass through and coat {plane_near_exit}. Finally link {plane_near_exit} with
+  {plane_below_dropper}, enter the portal on {plane_below_dropper}, and pass through {exit_door}.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - portal_connectivity
+  - property_transport
+  - surface_state
+  constraints:
+  - resource_reconfiguration
+  dependency_chains:
+  - chain:
+    - surface_state
+    - property_transport
+    - surface_state
+    - portal_connectivity
+    evidence: 先按 {button} 使 Conversion Gel 涂覆 {plane_below_dropper},新可放置性用于经 {plane_near_entrance} 路由下一滴
+      gel 涂覆 {plane_near_exit}；在新转换面放 portal,玩家穿过到出口。

@@ -1,0 +1,108 @@
+schema_version: 1
+
+map_id: 9614398696504312981/1769152960
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 34
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 330
+  laser_relay:
+    targetname: laserrelay7-relay
+    classname: prop_laser_relay
+    entity_index: 213
+  laser_catcher:
+    targetname: lasercatch6-laser_catcher
+    classname: prop_laser_catcher
+    entity_index: 212
+  laser_emitter:
+    targetname: laseremit5-laser
+    classname: env_portal_laser
+    entity_index: 208
+
+geometry:
+  plane_near_entrance:
+    type: plane
+    corner: [256.872, 639.969, 125.253]
+    u_corner: [256.701, 639.969, 3.22955]
+    v_corner: [381.582, 639.969, 123.632]
+  plane_opposite_laser:
+    type: plane
+    corner: [0.03125, 2.03572, 127.487]
+    u_corner: [0.1492, 1.99417, 0.03125]
+    v_corner: [0.03125, 127.836, 125.857]
+  plane_beside_exit:
+    type: plane
+    corner: [0.685387, 639.969, 383.746]
+    u_corner: [0.0312576, 638.905, 257.056]
+    v_corner: [127.18, 639.969, 382.462]
+  exit_platform:
+    type: volume
+    corner: [505.394, 637.438, 256.031]
+    u_corner: [502.29, 514.6, 256.031]
+    v_corner: [511.969, 637.829, 383.601]
+    w_corner: [1.63965, 636.578, 256.031]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - laser_relay
+  - laser_catcher
+  - laser_emitter
+  - plane_near_entrance
+  - plane_opposite_laser
+  - plane_beside_exit
+
+triggers:
+  - target: plane_near_entrance
+    output: OnStartTouchPortal
+  - target: plane_opposite_laser
+    output: OnStartTouchPortal
+  - target: plane_beside_exit
+    output: OnStartTouchPortal
+  - target: laser_relay
+    output: OnPowered
+  - target: laser_catcher
+    output: OnPowered
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (exit_platform, PlayerInside) & (plane_near_entrance, HasPortalOn)
+  - index: 3
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本图主要利用portal改变场景拓扑及laser可穿过portal的性质。首先穿过{entrance_door}进入地图。接下来需要到达{exit_platform},并确保{plane_near_entrance}上有portal。为此,在{plane_near_entrance}和{plane_beside_exit}上分别shoot
+  blue和orange
+  portal,再进入{plane_near_entrance}上的portal,到达{exit_platform}。之后,在{plane_opposite_laser}上shoot
+  orange
+  portal,使laser穿过portal,激活{laser_catcher}和{laser_relay},打开{exit_door}。注意,若两个portal的位置不合适,激光可能因传导位置偏差而无法准确激活两个装置,此时需要固定一个portal的位置,调整另一个的位置。最后穿过{exit_door}即可通关。
+
+plan_english: >-
+  Use portals for travel while preserving a laser route. Enter through {entrance_door}. First reach
+  {exit_platform} with a portal remaining on {plane_near_entrance}. Place blue and orange portals on
+  {plane_near_entrance} and {plane_beside_exit}, respectively, then enter the blue portal to reach the
+  platform. Move the orange portal to {plane_opposite_laser}, routing the laser through the pair to
+  power both {laser_catcher} and {laser_relay}. If either is missed because of portal placement, keep
+  one portal fixed and adjust the other. Once {exit_door} opens, pass through.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - portal_connectivity
+  - property_transport
+  constraints:
+  - state_maintenance_or_release
+  - resource_reconfiguration
+  dependency_chains: []

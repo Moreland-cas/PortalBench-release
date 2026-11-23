@@ -1,0 +1,126 @@
+schema_version: 1
+
+map_id: 18429891140626377327/1773729503
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 23
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 327
+  button:
+    targetname: button16-button
+    classname: prop_floor_button
+    entity_index: 218
+  laser_emitter:
+    targetname: laseremit5-laser
+    classname: env_portal_laser
+    entity_index: 197
+  turret1:
+    targetname: turret6-turret
+    classname: npc_portal_turret_floor
+    entity_index: 4
+  turret2:
+    targetname: turret17-turret
+    classname: npc_portal_turret_floor
+    entity_index: 234
+  turret3:
+    targetname: turret11-turret
+    classname: npc_portal_turret_floor
+    entity_index: 187
+  turret4:
+    targetname: turret18-turret
+    classname: npc_portal_turret_floor
+    entity_index: 319
+  turret5:
+    targetname: turret19-turret
+    classname: npc_portal_turret_floor
+    entity_index: 605
+  turret6:
+    targetname: turret21-turret
+    classname: npc_portal_turret_floor
+    entity_index: 608
+
+geometry:
+  plane_1:
+    type: plane
+    corner: [0.03125, 514.467, 125.059]
+    u_corner: [0.03125, 515.212, 1.65128]
+    v_corner: [0.03125, 636.989, 125.347]
+  plane_2:
+    type: plane
+    corner: [0.03125, 769.956, 125.645]
+    u_corner: [0.0312576, 773.206, 2.56749]
+    v_corner: [0.0312424, 892.904, 126.818]
+  plane_upper_button:
+    type: plane
+    corner: [639.969, 513.153, 510.238]
+    u_corner: [639.969, 511.382, 385.67]
+    v_corner: [639.969, 387.13, 509.13]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - button
+  - laser_emitter
+  - turret1
+  - turret2
+  - turret3
+  - turret4
+  - turret5
+  - turret6
+  - plane_1
+  - plane_2
+  - plane_upper_button
+
+triggers:
+  - target: button
+    output: OnPressed
+  - target: plane_1
+    output: OnStartTouchPortal
+  - target: plane_2
+    output: OnStartTouchPortal
+  - target: plane_upper_button
+    output: OnStartTouchPortal
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (plane_upper_button, HasPortalOn) & (plane_1, HasPortalOn)
+  - index: 3
+    predicate: (turret1, IsDestroyed) | (turret2, IsDestroyed) | (turret3, IsDestroyed) | (turret4, IsDestroyed) | (turret5, IsDestroyed) | (turret6, IsDestroyed)
+  - index: 4
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本图利用laser可穿过portal并杀死turrets的性质。首先穿过{entrance_door}进入地图,观察到通往{exit_door}的路上有6个turrets看守,其对面有可传递laser的白墙。站在glass
+  barrier后,向{plane_1}发射blue portal,向{plane_upper_button}发射orange
+  portal,再踩上{button},等待{laser_emitter}激活,使laser穿过portal杀死{turret1},{turret2}和{turret3}。随后将blue
+  portal移至{plane_2},再次踩上{button},同理杀死{turret4},{turret5}和{turret6}。最后走上楼梯,进入{exit_door}通关。
+
+plan_english: >-
+  Redirect the laser to destroy the six turrets guarding the exit route. Enter through
+  {entrance_door}. A white wall opposite the turrets can be used to redirect the laser. Stay behind
+  the glass barrier, place a blue portal on {plane_1}, and an orange portal on {plane_upper_button}.
+  Stand on {button} to activate {laser_emitter} and wait for the redirected laser to destroy
+  {turret1}, {turret2}, and {turret3}. Move the blue portal to {plane_2} and stand on {button} again
+  to destroy {turret4}, {turret5}, and {turret6}. Climb the stairs and pass through {exit_door}.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - property_transport
+  constraints:
+  - state_maintenance_or_release
+  - resource_reconfiguration
+  - lifecycle_or_hazard
+  dependency_chains: []

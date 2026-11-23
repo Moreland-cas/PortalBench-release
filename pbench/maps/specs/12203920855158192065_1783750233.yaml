@@ -1,0 +1,138 @@
+schema_version: 1
+
+map_id: 12203920855158192065/1783750233
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 28
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 362
+  laser_emitter:
+    targetname: laseremit138668-laser
+    classname: env_portal_laser
+    entity_index: 217
+  turret_low:
+    targetname: turret603073-turret
+    classname: npc_portal_turret_floor
+    entity_index: 313
+  turret_high1:
+    targetname: turret88783-turret
+    classname: npc_portal_turret_floor
+    entity_index: 216
+  turret_high2:
+    targetname: turret88500-turret
+    classname: npc_portal_turret_floor
+    entity_index: 89
+  turret_high3:
+    targetname: turret87447-turret
+    classname: npc_portal_turret_floor
+    entity_index: 13
+
+geometry:
+  plane_accept_laser:
+    type: plane
+    corner: [639.969, 772.913, 764.929]
+    u_corner: [515.999, 768.031, 764.748]
+    v_corner: [639.969, 770.253, 640.775]
+  plane_low_turret:
+    type: plane
+    corner: [0.03125, 384.401, 767.373]
+    u_corner: [0.0312805, 512.313, 767.983]
+    v_corner: [0.0312805, 382.884, 641.103]
+  plane_momentum:
+    type: plane
+    corner: [382.764, 256.193, 0.03125]
+    u_corner: [382.63, 638.893, 0.03125]
+    v_corner: [2.08973, 639.91, 0.03125]
+  plane_angled:
+    type: plane
+    corner: [767.949, 1.28305, 640.063]
+    u_corner: [767.848, 126.292, 640.125]
+    v_corner: [659.904, 1.09379, 702.443]
+  plane_high:
+    type: plane
+    corner: [1022.88, 0.03125, 1148.18]
+    u_corner: [894.877, 0.0312347, 1148.38]
+    v_corner: [1022.87, 0.03125, 1026.69]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - laser_emitter
+  - turret_low
+  - turret_high1
+  - turret_high2
+  - turret_high3
+  - plane_accept_laser
+  - plane_low_turret
+  - plane_momentum
+  - plane_angled
+  - plane_high
+
+triggers:
+  - target: plane_accept_laser
+    output: OnStartTouchPortal
+  - target: plane_low_turret
+    output: OnStartTouchPortal
+  - target: plane_momentum
+    output: OnStartTouchPortal
+  - target: plane_angled
+    output: OnStartTouchPortal
+  - target: plane_high
+    output: OnStartTouchPortal
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (turret_low, IsDestroyed)
+  - index: 3
+    predicate: (turret_high1, IsDestroyed) & (turret_high2, IsDestroyed) & (turret_high3, IsDestroyed)
+  - index: 4
+    predicate: (plane_momentum, HasPortalOn) & (plane_angled, HasPortalOn) & (progress, IsDone, 3)
+  - index: 5
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本图思路仍是穿 portal 动量守恒:从高处跳进 {plane_momentum} 获取速度,再从 {plane_angled} 飞出登上 {exit_door} 所在高台;只是须先用
+  laser 杀死沿途看守的 turrets。具体流程:穿过 {entrance_door} 进入地图后,先在 {plane_accept_laser} 和 {plane_low_turret}
+  上 shoot portal,让 laser 照到第一层的 {turret_low} 将其杀死;再来到 {plane_angled} 所在房间,改在 {plane_accept_laser}
+  和 {plane_high} 上 shoot portal,等 laser 杀死楼上的 {turret_high1}、{turret_high2} 和
+  {turret_high3}。之后构造动量:在 {plane_angled} 上 shoot blue portal,走到 {plane_momentum} 旁的悬崖跳下,并在落地前向脚底
+  shoot orange portal,便会高速从 {plane_angled} 飞出、到达 {exit_door} 所在高台(飞出后可按住 W 小幅加速),进入 {exit_door}
+  即通关。
+
+plan_english: >-
+  Use a high fall into {plane_momentum} to launch from {plane_angled} onto the exit platform, after
+  clearing the guarding turrets with a laser. Enter through {entrance_door}. Link {plane_accept_laser}
+  with {plane_low_turret} and let the laser destroy {turret_low} on the lower level. Go to the room
+  containing {plane_angled}, then link {plane_accept_laser} with {plane_high} and wait for the laser
+  to destroy {turret_high1}, {turret_high2}, and {turret_high3} upstairs. Place a blue portal on
+  {plane_angled}. Jump from the cliff beside {plane_momentum}, placing an orange portal beneath you
+  just before landing. Fall into it and fly out of {plane_angled} onto the exit platform. Holding W
+  after emerging can add a little forward speed. Pass through {exit_door}.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - momentum_transport
+  - property_transport
+  - launch_or_force
+  constraints:
+  - resource_reconfiguration
+  - in_motion_operation
+  - lifecycle_or_hazard
+  dependency_chains:
+  - chain:
+    - launch_or_force
+    - momentum_transport
+    evidence: 从 {plane_momentum} 旁高崖跳落,在落地前放 portal；下落提供速度,经 {plane_angled} 的出口重定向后飞上出口平台。

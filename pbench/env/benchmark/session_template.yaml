@@ -1,0 +1,25 @@
+# Minimal free-play lifecycle metadata; not a benchmark chamber or map-list member.
+schema_version: 1
+tick_interval: 0.1
+entities:
+  pre_entrance_door:
+    targetname: "@entrance_airlock_door"
+    classname: prop_testchamber_door
+  entrance_door:
+    targetname: "@entrance_door"
+    classname: prop_testchamber_door
+  exit_door:
+    targetname: "@exit_door"
+    classname: prop_testchamber_door
+geometry: {}
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+seen:
+  - exit_door
+triggers: []
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (exit_door, HasPlayerPassed)

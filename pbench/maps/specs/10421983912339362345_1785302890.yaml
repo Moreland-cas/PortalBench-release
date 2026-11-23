@@ -1,0 +1,108 @@
+schema_version: 1
+
+map_id: 10421983912339362345/1785302890
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 32
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 344
+  faith_plate:
+    targetname: catapult5689-trigger
+    classname: trigger_catapult
+    entity_index: 13
+  laser_field:
+    targetname: barrierhazard607046_brush
+    classname: trigger_hurt
+    entity_index: 21
+
+geometry:
+  plane_momentum:
+    type: plane
+    corner: [767.835, 383.511, 0.03125]
+    u_corner: [768.162, 257.905, 0.03125]
+    v_corner: [894.75, 383.68, 0.03125]
+  plane_high:
+    type: plane
+    corner: [512.704, 256.031, 511.055]
+    u_corner: [384.038, 256.031, 509.922]
+    v_corner: [511.393, 256.031, 636.964]
+  plane_inside:
+    type: plane
+    corner: [511.348, 768.031, 382.504]
+    u_corner: [384.518, 768.031, 382.165]
+    v_corner: [510.966, 768.031, 257.178]
+  volume_high:
+    type: volume
+    corner: [6.12422, 1145.54, 384.031]
+    u_corner: [2.81776, 1149.62, 639.969]
+    v_corner: [895.969, 1151.98, 384.946]
+    w_corner: [4.45633, 645.471, 384.031]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - faith_plate
+  - laser_field
+  - plane_momentum
+  - plane_high
+  - plane_inside
+
+triggers:
+  - target: faith_plate
+    output: OnCatapulted
+  - target: plane_momentum
+    output: OnStartTouchPortal
+  - target: plane_high
+    output: OnStartTouchPortal
+  - target: plane_inside
+    output: OnStartTouchPortal
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (volume_high, PlayerInside)
+  - index: 3
+    predicate: (plane_inside, HasPortalOn) & (plane_momentum, HasPortalOn)
+  - index: 4
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本图借{faith_plate}将人弹起,以获取下落时的高动量,并利用穿越portal动量不变的特性飞上高台。先穿过{entrance_door}进入地图,在{plane_momentum}和{plane_high}上分别shoot
+  portal,随后踩上{faith_plate}:人被弹高后落到{plane_momentum}上,随即高速从{plane_high}飞出,落在{volume_high}里。
+  此时可通过grid barrier在{plane_inside}上shoot blue portal,再来到{plane_momentum}在其上shoot orange
+  portal。穿过orange portal即越过{laser_field}抵达{exit_door}一侧,穿门即通关。
+
+plan_english: >-
+  Use {faith_plate} to gain height, then retain your speed through portals to reach the upper
+  platform. Enter through {entrance_door} and place linked portals on {plane_momentum} and
+  {plane_high}. Step onto {faith_plate}; after being launched upward, fall into the portal on
+  {plane_momentum} and fly out of {plane_high}, landing in {volume_high}. From there, shoot a blue
+  portal through the grating onto {plane_inside}. Return to {plane_momentum} and place an orange
+  portal on it. Enter the orange portal to bypass {laser_field} and reach the side containing
+  {exit_door}. Pass through the door.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - portal_connectivity
+  - momentum_transport
+  - launch_or_force
+  constraints:
+  - resource_reconfiguration
+  - lifecycle_or_hazard
+  dependency_chains:
+  - chain:
+    - launch_or_force
+    - momentum_transport
+    evidence: '{faith_plate} 将玩家弹至高处,随后落入 {plane_momentum} 的 portal,利用下落速度从 {plane_high} 飞出至 {volume_high}；发射提供动量传递需要的高度和入射速度。'

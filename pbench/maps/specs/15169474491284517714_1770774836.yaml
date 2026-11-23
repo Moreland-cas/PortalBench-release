@@ -1,0 +1,109 @@
+schema_version: 1
+
+map_id: 15169474491284517714/1770774836
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 25
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 315
+  ped_button:
+    targetname: button6-button
+    classname: prop_button
+    entity_index: 207
+  bridge_emitter:
+    targetname: bridge7-bridge
+    classname: prop_wall_projector
+    entity_index: 210
+  glass_panel:
+    targetname: angledClearPanel5-paneltop_brush
+    classname: func_brush
+    entity_index: 200
+
+geometry:
+  plane_near_entrance:
+    type: plane
+    corner: [128.405, 256.031, 255.637]
+    u_corner: [127.345, 256.031, 129.161]
+    v_corner: [2.42197, 256.031, 253.695]
+  plane_behind_panel:
+    type: plane
+    corner: [511.969, 764.417, 253.922]
+    u_corner: [511.969, 766.757, 130.177]
+    v_corner: [511.969, 642.566, 254.44]
+  plane_opposite_button:
+    type: plane
+    corner: [383.15, 384.031, 127.044]
+    u_corner: [383.461, 384.031, 1.8081]
+    v_corner: [256.972, 384.031, 125.449]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - ped_button
+  - bridge_emitter
+  - glass_panel
+  - plane_near_entrance
+  - plane_behind_panel
+  - plane_opposite_button
+
+triggers:
+  - target: ped_button
+    output: OnPressed
+  - target: plane_near_entrance
+    output: OnStartTouchPortal
+  - target: plane_behind_panel
+    output: OnStartTouchPortal
+  - target: plane_opposite_button
+    output: OnStartTouchPortal
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (ped_button, HasBeenPressed)
+  - index: 3
+    predicate: (plane_near_entrance, HasPortalOn) & (plane_behind_panel, HasPortalOn) & (progress, IsDone, 2)
+  - index: 4
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本图利用portal将light
+  bridge传导至其他位置。穿过{entrance_door}进入地图后,按下{ped_button}使{glass_panel}落下,让{bridge_emitter}发出的light
+  bridge延伸至{plane_behind_panel}。朝{plane_behind_panel} shoot blue portal,再朝{plane_opposite_button}
+  shoot orange portal,穿过orange portal登上light bridge。接着朝{plane_near_entrance} shoot orange
+  portal,使light bridge从此处延伸至{exit_door}所在平台。穿过{plane_behind_panel}上的portal,沿light
+  bridge到达平台,再穿过{exit_door}即可通关。
+
+plan_english: >-
+  Use portals to redirect the Hard Light Bridge. Enter through {entrance_door} and press {ped_button}
+  to lower {glass_panel}, allowing the bridge from {bridge_emitter} to reach {plane_behind_panel}.
+  Place a blue portal on {plane_behind_panel} and an orange portal on {plane_opposite_button}. Enter
+  the orange portal to get onto the bridge. Move the orange portal to {plane_near_entrance}, extending
+  the bridge toward the exit platform. Enter the portal on {plane_behind_panel} and follow the bridge
+  to {exit_door}. Pass through the door.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - portal_connectivity
+  - property_transport
+  - launch_or_force
+  constraints:
+  - resource_reconfiguration
+  dependency_chains:
+  - chain:
+    - property_transport
+    - launch_or_force
+    - portal_connectivity
+    evidence: 激活 bridge 并先经普通 portal 登桥后,将桥从 {plane_behind_panel} 路由至 {plane_near_entrance}。plan 接着要求玩家穿过
+      {plane_behind_panel} 的 portal,再沿桥到出口；路由建立出口侧桥面,入口侧原桥与出口侧新桥的承载使玩家能够接近、穿过 portal 并继续步行。

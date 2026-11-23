@@ -1,0 +1,146 @@
+schema_version: 1
+
+map_id: 12847588588115333725/1784871080
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 31
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 329
+  light_bridge_emitter:
+    targetname: bridge13-bridge
+    classname: prop_wall_projector
+    entity_index: 221
+  pedestal_button:
+    targetname: button7-button
+    classname: prop_button
+    entity_index: 209
+  speed_gel_dropper:
+    classname: func_clip_vphysics
+    entity_index: 204
+
+geometry:
+  vertical_plane_under_gel:
+    type: plane
+    corner: [128.108, 767.969, 126.437]
+    u_corner: [256.647, 767.969, 126.75]
+    v_corner: [129.615, 767.969, 2.30714]
+  horizontal_plane_under_gel:
+    type: plane
+    corner: [127.843, 641.554, 0.0312462]
+    u_corner: [127.323, 766.907, 0.03125]
+    v_corner: [255.483, 640.147, 0.03125]
+  plane_below_pedestal:
+    type: plane
+    corner: [895.343, 1.31908, 0.03125]
+    u_corner: [895.94, 128.242, 0.03125]
+    v_corner: [767.069, 0.139313, 0.03125]
+  plane_facing_exit:
+    type: plane
+    corner: [1023.97, 128.818, 511.477]
+    u_corner: [1023.97, 0.560562, 511.577]
+    v_corner: [1023.97, 127.854, 384.693]
+  plane_accept_bridge:
+    type: plane
+    corner: [642.046, 767.969, 509.984]
+    u_corner: [641.047, 767.969, 384.612]
+    v_corner: [767.642, 767.969, 510.102]
+  Step_on_bridge_volume:
+    type: volume
+    corner: [640.031, 763.715, 384.022]
+    u_corner: [640.031, 639.795, 381.598]
+    v_corner: [640.031, 754.438, 506.496]
+    w_corner: [765.993, 767.969, 380.459]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - speed_gel_dropper
+  - pedestal_button
+  - light_bridge_emitter
+  - vertical_plane_under_gel
+  - horizontal_plane_under_gel
+  - plane_below_pedestal
+  - plane_facing_exit
+  - plane_accept_bridge
+
+triggers:
+  - target: pedestal_button
+    output: OnPressed
+  - target: vertical_plane_under_gel
+    output: OnStartTouchPortal
+  - target: horizontal_plane_under_gel
+    output: OnStartTouchPortal
+  - target: plane_below_pedestal
+    output: OnStartTouchPortal
+  - target: plane_facing_exit
+    output: OnStartTouchPortal
+  - target: plane_accept_bridge
+    output: OnStartTouchPortal
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (vertical_plane_under_gel, HasPortalOn) & (horizontal_plane_under_gel, HasPortalOn)
+  - index: 3
+    predicate: (pedestal_button, HasBeenPressed)
+  - index: 4
+    predicate: (Step_on_bridge_volume, PlayerInside) & (pedestal_button, HasBeenPressed)
+  - index: 5
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本图思路:先按下{pedestal_button}使{light_bridge_emitter}发出light bridge,再经portal将light
+  bridge从{plane_facing_exit}射向{exit_door},随后沿light
+  bridge进入{exit_door}。首先从{entrance_door}进入地图。如何按下{pedestal_button}以激活{light_bridge_emitter}:利用{speed_gel_dropper}滴落的speed
+  gel加速,若能从{plane_below_pedestal}高速飞出,即可飞抵{pedestal_button}将其按下。具体做法:先在{horizontal_plane_under_gel}与{vertical_plane_under_gel}上放portal,speed
+  gel从前者进入、自后者射出,覆盖其前方地面;再改在{vertical_plane_under_gel}与{plane_below_pedestal}上放portal;然后从gel覆盖地面的尽头起跑,踩gel加速冲入{vertical_plane_under_gel}上的portal,即从{plane_below_pedestal}的portal飞向高处的{pedestal_button},靠近时按下便激活{light_bridge_emitter}。如何通过light
+  bridge进入exit door:需先踏上高空的light
+  bridge,先在{plane_accept_bridge}与{vertical_plane_under_gel}上放portal,从后者进入即可上桥;再改在{plane_accept_bridge}与{plane_facing_exit}上放portal,light
+  bridge便从{plane_facing_exit}射向{exit_door},沿桥行走即可进入exit door,途中注意不要掉落。
+
+plan_english: >-
+  First activate {light_bridge_emitter} with {pedestal_button}, then redirect its Hard Light Bridge
+  from {plane_facing_exit} toward {exit_door}. Enter through {entrance_door}. To reach the elevated
+  button, use Propulsion Gel from {speed_gel_dropper}. Link {horizontal_plane_under_gel} with
+  {vertical_plane_under_gel}, letting gel enter the former and emerge from the latter to coat a
+  runway. Then link {vertical_plane_under_gel} with {plane_below_pedestal}. Start at the far end of
+  the runway, accelerate into {vertical_plane_under_gel}, and fly upward from {plane_below_pedestal}.
+  Press {pedestal_button} as you approach to activate {light_bridge_emitter}. Next get onto the
+  airborne bridge: link {plane_accept_bridge} with {vertical_plane_under_gel} and enter the latter
+  portal. Once on the bridge, link {plane_accept_bridge} with {plane_facing_exit}. Follow the
+  redirected bridge toward {exit_door} and pass through, taking care not to fall.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - portal_connectivity
+  - momentum_transport
+  - property_transport
+  - surface_state
+  - launch_or_force
+  constraints:
+  - resource_reconfiguration
+  - in_motion_operation
+  dependency_chains:
+  - chain:
+    - property_transport
+    - surface_state
+    - momentum_transport
+    evidence: Propulsion Gel 从 {horizontal_plane_under_gel} 经 {vertical_plane_under_gel} 路由铺成跑道；改出口至 {plane_below_pedestal}
+      后,利用跑道加速穿 portal 飞向高处按钮。 作者确认必须在飞行中按下 {pedestal_button}。
+  - chain:
+    - property_transport
+    - launch_or_force
+    evidence: 按下 {pedestal_button} 激活 bridge 并登桥后,连 {plane_accept_bridge} 与 {plane_facing_exit} 改变 bridge
+      的作用位置；延伸的桥承载玩家走到出口。

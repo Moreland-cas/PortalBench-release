@@ -1,0 +1,165 @@
+schema_version: 1
+
+map_id: 12605096874731092872/1773180248
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 46
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 380
+  button_on_ground:
+    targetname: button5-button
+    classname: prop_floor_ball_button
+    entity_index: 219
+  pedestal_button:
+    targetname: button10-button
+    classname: prop_button
+    entity_index: 245
+  cube_dropper:
+    targetname: cubedropper7-cube_dropper_model
+    classname: prop_dynamic
+    entity_index: 226
+  cube:
+    targetname: cubedropper7-cube_dropper_box
+    classname: prop_weighted_cube
+    entity_index: 50
+  faith_plate:
+    targetname: catapult8-trigger
+    classname: trigger_catapult
+    entity_index: 19
+  faith_plate_in_goo:
+    targetname: catapult1080717-trigger
+    classname: trigger_catapult
+    entity_index: 21
+  fizzler:
+    targetname: barrierhazard1893961_brush
+    classname: trigger_portal_cleanser
+    entity_index: 22
+
+geometry:
+  plane_opposite_faith_plate:
+    type: plane
+    corner: [1150.7, 256.904, 256.031]
+    u_corner: [1027.08, 258.796, 256.031]
+    v_corner: [1150.04, 382.616, 256.031]
+  cube_room_plane:
+    type: plane
+    corner: [128.234, 767.969, 257.418]
+    u_corner: [128.606, 640.198, 256.031]
+    v_corner: [255.526, 766.033, 256.031]
+  cube_room_upper_plane:
+    type: plane
+    corner: [0.03125, 514.684, 633.387]
+    u_corner: [0.03125, 512.845, 516.717]
+    v_corner: [0.03125, 638.512, 636.215]
+  plane_opposite_exit:
+    type: plane
+    corner: [637.461, 256.031, 636.745]
+    u_corner: [637.752, 256.031, 513.045]
+    v_corner: [514.237, 256.031, 636.378]
+  exit_platform:
+    type: volume
+    corner: [516.724, 641.899, 256.031]
+    u_corner: [512.031, 640.785, 419.898]
+    v_corner: [512.044, 1023.97, 260.434]
+    w_corner: [764.519, 648.964, 256.031]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - button_on_ground
+  - pedestal_button
+  - cube_dropper
+  - cube
+  - faith_plate
+  - faith_plate_in_goo
+  - fizzler
+  - plane_opposite_faith_plate
+  - cube_room_plane
+  - cube_room_upper_plane
+  - plane_opposite_exit
+
+triggers:
+  - target: button_on_ground
+    output: OnPressed
+  - target: pedestal_button
+    output: OnPressed
+  - target: cube
+    output: OnPlayerPickup
+  - target: faith_plate
+    output: OnCatapulted
+  - target: faith_plate_in_goo
+    output: OnCatapulted
+  - target: plane_opposite_faith_plate
+    output: OnStartTouchPortal
+  - target: cube_room_plane
+    output: OnStartTouchPortal
+  - target: cube_room_upper_plane
+    output: OnStartTouchPortal
+  - target: plane_opposite_exit
+    output: OnStartTouchPortal
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (exit_platform, PlayerInside)
+  - index: 3
+    predicate: (cube_room_plane, HasPortalOn) & (cube_room_upper_plane, HasPortalOn)
+  - index: 4
+    predicate: (button_on_ground, IsPressed)
+  - index: 5
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本图较复杂,主要利用穿过portal时动量不变的性质。首先穿过{entrance_door}进入地图。观察到{exit_door}由{button_on_ground}控制,因此需要先取得{cube},而在此之前要先到达{exit_platform}。朝{plane_opposite_exit}射击blue
+  portal,再踩上{faith_plate}弹飞。即将落到{plane_opposite_faith_plate}前,朝它射击orange portal,随后加速冲入orange
+  portal,从{plane_opposite_exit}上的blue
+  portal飞出,到达{exit_platform}。穿过{fizzler}进入小隔间。每次按下{pedestal_button},{cube_dropper}都会掉落一个{cube},经{faith_plate_in_goo}弹飞后落到{cube_room_plane}上。但直接携带{cube}穿过{fizzler}会使其被销毁,因此需要另想办法将{cube}送出隔间,激活外面的{button_on_ground}。观察到{cube_room_upper_plane}及其对侧的墙面缺口,可以在{cube_room_upper_plane}和{cube_room_plane}上分别射击portal,再按下{pedestal_button},让{cube}落入{cube_room_plane}上的portal,从{cube_room_upper_plane}上的portal加速飞出,经缺口落到隔间外。(注意射击{cube_room_plane}的角度,大致需站在它与deadly
+  goo之间的位置然后瞄准射击。)之后穿过{fizzler}返回大厅,捡起{cube}压住{button_on_ground},打开{exit_door}。最后重复最初的操作,利用{faith_plate}和portal到达{exit_platform},进入{exit_door}即可通关。
+
+plan_english: >-
+  Use a high-speed portal launch to reach {exit_platform}, then retrieve {cube} to activate
+  {button_on_ground}, which controls {exit_door}. Enter through {entrance_door}. Place a blue portal
+  on {plane_opposite_exit} and step onto {faith_plate}. Before landing on
+  {plane_opposite_faith_plate}, place an orange portal there; enter it at speed and fly out of the
+  blue portal onto {exit_platform}. Cross {fizzler} into the small compartment. Each press of
+  {pedestal_button} makes {cube_dropper} release {cube}, which is launched by {faith_plate_in_goo}
+  onto {cube_room_plane}. Carrying it directly through {fizzler} would destroy it. Instead link
+  {cube_room_upper_plane} with {cube_room_plane}, then press {pedestal_button}. The cube enters
+  {cube_room_plane}, flies out of {cube_room_upper_plane}, and passes through the opening in the
+  opposite wall to land outside. To shoot {cube_room_plane}, stand roughly between it and the Deadly
+  Goo and aim carefully. Cross {fizzler} back into the main room, pick up {cube}, and place it on
+  {button_on_ground}. Repeat the original launch using {faith_plate} and the portals to return to
+  {exit_platform}, then pass through {exit_door}.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - momentum_transport
+  - launch_or_force
+  constraints:
+  - state_maintenance_or_release
+  - resource_reconfiguration
+  - in_motion_operation
+  - lifecycle_or_hazard
+  dependency_chains:
+  - chain:
+    - launch_or_force
+    - momentum_transport
+    evidence: '{faith_plate} 发射玩家,玩家在即将落向 {plane_opposite_faith_plate} 时射 portal；发射形成的运动经 portal 从 {plane_opposite_exit}
+      重定向至 {exit_platform}。开门后重复同一发射路线。'
+  - chain:
+    - launch_or_force
+    - momentum_transport
+    evidence: 按 {pedestal_button} 释放 cube,{faith_plate_in_goo} 将其弹向 {cube_room_plane} 的 portal；cube 借该入射运动从
+      {cube_room_upper_plane} 飞过墙洞落至隔间外,避免通过会销毁它的 {fizzler}。

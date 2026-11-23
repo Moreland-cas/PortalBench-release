@@ -1,0 +1,118 @@
+schema_version: 1
+
+map_id: 11946483598116694204/1769152400
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 21
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 322
+
+geometry:
+  plane_beside_exit:
+    type: plane
+    corner: [1151.97, 382.511, 1.59172]
+    u_corner: [1024.58, 382.815, 0.03125]
+    v_corner: [1150.25, 256.865, 0.0312538]
+  panel_plane:
+    type: plane
+    corner: [384.511, 640.74, 383.179]
+    u_corner: [447.008, 640.979, 274.934]
+    v_corner: [384.359, 766.415, 383.435]
+  plane_high:
+    type: plane
+    corner: [254.164, 128.633, 256.031]
+    u_corner: [255.293, 128.031, 384.504]
+    v_corner: [253.815, 254.113, 256.031]
+  plane_momentum:
+    type: plane
+    corner: [255.969, 257.781, 0.841324]
+    u_corner: [255.969, 384.32, 0.454674]
+    v_corner: [1.00226, 257.177, 0.03125]
+  volume_high:
+    type: volume
+    corner: [0.849297, 129.335, 256.031]
+    u_corner: [2.48199, 251.436, 256.031]
+    v_corner: [0.03125, 129.257, 382.723]
+    w_corner: [241.158, 128.031, 256.132]
+  volume_midair:
+    type: volume
+    corner: [1151.97, 256.605, 257.253]
+    u_corner: [1151.97, 384.021, 255.555]
+    v_corner: [1151.97, 257.327, 384.837]
+    w_corner: [1023.5, 256.031, 255.52]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - plane_beside_exit
+  - panel_plane
+  - plane_high
+  - plane_momentum
+
+triggers:
+  - target: plane_beside_exit
+    output: OnStartTouchPortal
+  - target: panel_plane
+    output: OnStartTouchPortal
+  - target: plane_high
+    output: OnStartTouchPortal
+  - target: plane_momentum
+    output: OnStartTouchPortal
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (plane_beside_exit, HasPortalOn) & (volume_high, PlayerInside)
+  - index: 3
+    predicate: (volume_midair, PlayerInside)
+  - index: 4
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本图利用portal改变场景连通性及穿越前后动量不变的性质。穿过{entrance_door}后,可见{exit_door}位于高台,需从{panel_plane}高速飞出才能到达。左侧小房间可通过从{volume_high}跳向{plane_momentum}获得速度,但无法同时在{plane_momentum}和{panel_plane}放置portal,因此需借助{plane_beside_exit}中转。
+  先在{plane_beside_exit}上shoot blue portal,在{plane_high}上shoot orange portal,再穿过blue
+  portal进入{volume_high}。从高台跳向脚下的{plane_momentum},落地前在该平面上shoot orange
+  portal,即可加速穿入,并从{plane_beside_exit}向上飞至{volume_midair}。再次落入{plane_beside_exit}上的blue
+  portal前,将orange
+  portal改打在{panel_plane}上,稍等片刻即可飞到{exit_door}所在平台。若未及时reshoot,会在{plane_beside_exit}和{plane_momentum}两个平面间反复向上飞出,等再次到达{volume_midair}时重shoot
+  orange portal即可。最后穿过{exit_door}过关。
+
+plan_english: >-
+  Use falling speed and portals to reach the elevated {exit_door}. Enter through {entrance_door}. You
+  must fly out of {panel_plane} at high speed, but cannot place portals on both {plane_momentum} and
+  {panel_plane} from the small room on the left, so use {plane_beside_exit} as an intermediate launch
+  surface. Place a blue portal on {plane_beside_exit} and an orange portal on {plane_high}. Enter the
+  blue portal to reach {volume_high}. Jump toward {plane_momentum} below and place the orange portal
+  there before landing. Fall through it and fly upward from {plane_beside_exit} into {volume_midair}.
+  Before falling back into the blue portal, move the orange portal to {panel_plane}; you will then fly
+  onto the exit platform. If you miss the timing, the pair on {plane_beside_exit} and {plane_momentum}
+  keeps launching you upward. Move the orange portal the next time you reach {volume_midair}. Pass
+  through {exit_door}.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - portal_connectivity
+  - momentum_transport
+  - launch_or_force
+  constraints:
+  - resource_reconfiguration
+  - in_motion_operation
+  dependency_chains:
+  - chain:
+    - portal_connectivity
+    - launch_or_force
+    - momentum_transport
+    evidence: 先连 {plane_beside_exit} 与 {plane_high},通过普通 portal 到 {volume_high},取得高于 {plane_momentum}
+      的下落起点。随后跳落并在落地前改射入口,利用下落速度从 {plane_beside_exit} 向上飞至 {volume_midair},再改出口为 {panel_plane} 完成第二次飞行。前次通行提供下落高度,受控下落提供后续动量传递的入射速度；前次通行与后续飞行动作不同。

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>@@PBENCH_TITLE@@</title>
+  <style>@@PBENCH_STYLE@@</style>
+</head>
+<body>
+  <header id="overview" data-nav-target>
+    <div class="wrap top">
+      <div>
+        <h1>PBench Evaluation</h1>
+        <div class="paths" id="paths"></div>
+      </div>
+      <div id="status" class="status">unknown</div>
+    </div>
+  </header>
+  <main class="wrap">
+    <div id="comparison-controls"></div>
+    <div class="summary" id="summary"></div>
+    <div id="batch-overviews" class="batch-overviews"></div>
+    <div id="context" class="context"></div>
+    <div id="alerts"></div>
+    <details class="report-notes"><summary>Report scope & accounting notes</summary><div id="notes" class="note"></div></details>
+    <div class="toolbar"><span>Charts first · expand tables for exact values</span><button id="download">Download report data (JSON)</button></div>
+    <div class="layout">
+      <nav id="nav" aria-label="Report quick navigation"></nav>
+      <div id="families"></div>
+    </div>
+  </main>
+  <script id="payload" type="application/json">@@PBENCH_PAYLOAD@@</script>
+  <script>@@PBENCH_SCRIPT@@</script>
+</body>
+</html>

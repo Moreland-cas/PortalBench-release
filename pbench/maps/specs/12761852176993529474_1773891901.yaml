@@ -1,0 +1,136 @@
+schema_version: 1
+
+map_id: 12761852176993529474/1773891901
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 34
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 346
+  laser_field:
+    targetname: barrierhazard7_brush
+    classname: trigger_hurt
+    entity_index: 12
+    active_when: '!(laser_relay, IsPowered)'
+  laser_relay:
+    targetname: laserrelay375128-relay
+    classname: prop_laser_relay
+    entity_index: 234
+  laser_emitter:
+    targetname: laseremit5-laser
+    classname: env_portal_laser
+    entity_index: 208
+  inner_laser_relay:
+    targetname: laserrelay6-relay
+    classname: prop_laser_relay
+    entity_index: 210
+
+geometry:
+  plane_opposite_laser_relay:
+    type: plane
+    corner: [381.854, 256.031, 126.121]
+    u_corner: [381.994, 256.031, 3.58093]
+    v_corner: [258.142, 256.031, 126.751]
+  plane_opposite_laser:
+    type: plane
+    corner: [1.5526, 511.969, 125.272]
+    u_corner: [2.04179, 511.969, 1.3666]
+    v_corner: [126.551, 511.969, 126.137]
+  plane_opposite_inner_relay:
+    type: plane
+    corner: [383.164, 640.031, 125.038]
+    u_corner: [382.115, 640.031, 0.4277]
+    v_corner: [256.782, 640.031, 126.168]
+  plane_upper_platform:
+    type: plane
+    corner: [126.815, 640.031, 252.638]
+    u_corner: [127.077, 640.031, 129.381]
+    v_corner: [2.27658, 640.031, 253.34]
+  volume_inside:
+    type: volume
+    corner: [767.583, 638.944, 0.03125]
+    u_corner: [641.203, 640.671, 0.0312538]
+    v_corner: [767.969, 766.953, 0.580532]
+    w_corner: [767.969, 640.376, 128.627]
+  volume_exit:
+    type: volume
+    corner: [0.03125, 1022.0, 128.805]
+    u_corner: [0.0312653, 1023.55, 255.641]
+    v_corner: [0.0312653, 894.442, 131.171]
+    w_corner: [432.63, 1023.97, 129.132]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - laser_field
+  - laser_relay
+  - laser_emitter
+  - inner_laser_relay
+  - plane_opposite_laser_relay
+  - plane_opposite_laser
+  - plane_opposite_inner_relay
+  - plane_upper_platform
+
+triggers:
+  - target: plane_opposite_laser_relay
+    output: OnStartTouchPortal
+  - target: plane_opposite_laser
+    output: OnStartTouchPortal
+  - target: plane_opposite_inner_relay
+    output: OnStartTouchPortal
+  - target: plane_upper_platform
+    output: OnStartTouchPortal
+  - target: laser_relay
+    output: OnPowered
+  - target: inner_laser_relay
+    output: OnPowered
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (volume_inside, PlayerInside)
+  - index: 3
+    predicate: (volume_exit, PlayerInside)
+  - index: 4
+    predicate: (plane_upper_platform, HasPortalOn) & (plane_opposite_laser, HasPortalOn)
+  - index: 5
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本图通过portal改变场景连通性,并利用laser可以穿过portal来解题。首先穿过{entrance_door}进入地图,第一个目标是到达{laser_field}另一侧。在{plane_opposite_laser}和{plane_opposite_laser_relay}上分别shoot
+  portal,使laser穿过portal激活{laser_relay},关闭{laser_field}。随后穿过{laser_field}进入里侧房间,在{plane_opposite_inner_relay}和{plane_upper_platform}上shoot
+  portal构造通路,穿过portal到达{volume_exit}。再透过{plane_opposite_inner_relay}墙面上方的窗口,在{plane_opposite_laser_relay}上shoot
+  portal,使{plane_opposite_laser_relay}与{plane_upper_platform}上均有portal。穿过{plane_upper_platform}上的portal回到初始房间,将{plane_opposite_laser_relay}上的同色portal转移到{plane_opposite_laser}上,再进入{plane_opposite_laser}上的portal,返回{exit_door}所在平台。最后,将{plane_upper_platform}上的同色portal转移到{plane_opposite_inner_relay},使laser穿过portal激活{inner_laser_relay},打开{exit_door}。进入{exit_door}即可过关。
+
+plan_english: >-
+  Use portals for travel and to redirect the laser. Enter through {entrance_door}. First link
+  {plane_opposite_laser} with {plane_opposite_laser_relay} to power {laser_relay} and deactivate
+  {laser_field}. Cross into the inner room, link {plane_opposite_inner_relay} with
+  {plane_upper_platform}, and pass through to {volume_exit}. Through the window above
+  {plane_opposite_inner_relay}, shoot a portal onto {plane_opposite_laser_relay}, retaining the other
+  on {plane_upper_platform}. Enter {plane_upper_platform} to return to the starting room. Move the
+  portal on {plane_opposite_laser_relay} to {plane_opposite_laser}, keeping its color, then enter
+  {plane_opposite_laser} to return to the exit platform. Finally move the portal on
+  {plane_upper_platform} to {plane_opposite_inner_relay}, keeping its color. The laser now powers
+  {inner_laser_relay}, opening {exit_door}. Pass through it.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - portal_connectivity
+  - property_transport
+  constraints:
+  - state_maintenance_or_release
+  - resource_reconfiguration
+  - lifecycle_or_hazard
+  dependency_chains: []

@@ -1,0 +1,169 @@
+schema_version: 1
+
+map_id: 13644337390937566904/1784796650
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 40
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 360
+  button_to_exit:
+    targetname: button6-button
+    classname: prop_floor_button
+    entity_index: 221
+  pedestal_button:
+    targetname: button10-button
+    classname: prop_button
+    entity_index: 230
+  cube_dropper:
+    targetname: cubedropper12-cube_dropper_model
+    classname: prop_dynamic
+    entity_index: 237
+  bridge_emitter:
+    targetname: bridge9-bridge
+    classname: prop_wall_projector
+    entity_index: 228
+  cube:
+    targetname: cubedropper12-cube_dropper_box
+    classname: prop_weighted_cube
+    entity_index: 44
+
+geometry:
+  plane_accept_bridge:
+    type: plane
+    corner: [0.0312805, 640.69, 382.175]
+    u_corner: [0.03125, 767.634, 384.596]
+    v_corner: [0.03125, 640.591, 257.694]
+  plane_low:
+    type: plane
+    corner: [1023.97, 129.524, 128.932]
+    u_corner: [1023.69, 0.03125, 128.256]
+    v_corner: [1023.97, 126.854, 0.418358]
+  plane_high:
+    type: plane
+    corner: [1023.97, 125.732, 384.996]
+    u_corner: [1023.48, 0.03125, 384.668]
+    v_corner: [1023.97, 128.596, 254.783]
+  volume_bridge:
+    type: volume
+    corner: [383.969, 765.32, 258.48]
+    u_corner: [383.969, 766.299, 385.512]
+    v_corner: [383.969, 637.513, 254.995]
+    w_corner: [0.0312576, 767.828, 255.104]
+  volume_on_button:
+    type: volume
+    corner: [513.588, 2.68397, 264.031]
+    u_corner: [512.031, 1.47975, 384.332]
+    v_corner: [638.76, 0.03125, 264.233]
+    w_corner: [512.031, 129.096, 263.014]
+  volume_near_exit:
+    type: volume
+    corner: [641.977, 767.969, 131.383]
+    u_corner: [645.295, 767.969, 255.884]
+    v_corner: [642.051, 512.294, 128.031]
+    w_corner: [1023.64, 767.969, 129.884]
+  plane_face_cube:
+    type: plane
+    corner: [128.535, 767.969, 383.694]
+    u_corner: [256.608, 767.969, 383.974]
+    v_corner: [127.992, 767.969, 254.499]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - button_to_exit
+  - pedestal_button
+  - cube_dropper
+  - bridge_emitter
+  - cube
+  - plane_accept_bridge
+  - plane_low
+  - plane_high
+  - plane_face_cube
+
+triggers:
+  - target: button_to_exit
+    output: OnPressed
+  - target: pedestal_button
+    output: OnPressed
+  - target: cube
+    output: OnPlayerPickup
+  - target: plane_accept_bridge
+    output: OnStartTouchPortal
+  - target: plane_low
+    output: OnStartTouchPortal
+  - target: plane_high
+    output: OnStartTouchPortal
+  - target: plane_face_cube
+    output: OnStartTouchPortal
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (volume_bridge, PlayerInside)
+  - index: 3
+    predicate: (pedestal_button, HasBeenPressed)
+  - index: 4
+    predicate: (plane_accept_bridge, HasPortalOn) & (plane_high, HasPortalOn) & (volume_bridge, PlayerInside) & (volume_bridge, EntityInside, cube)
+  - index: 5
+    predicate: (volume_near_exit, PlayerInside) & (volume_on_button, EntityInside, cube) & !(button_to_exit, IsPressed)
+  - index: 6
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本图思路:先用 light bridge 将 {cube} 与 {button_to_exit} 隔开,待人到达 {exit_door} 平台后再让 bridge 消失,即可延迟激活
+  {button_to_exit}。 具体流程:穿过 {entrance_door} 进入地图后,在 {plane_low} 和 {plane_accept_bridge} 上 shoot
+  portal,进入 {plane_low} 上的 portal 走上空中 light bridge,去按下 {pedestal_button} 并拿取 {cube}。接着在
+  {plane_accept_bridge} 和 {plane_face_cube} 上 shoot portal,把 light bridge 接到 {pedestal_button} 处;沿
+  bridge 走过去按下它,捡起 {cube} 扔回地面。 下一步让人和 {cube} 都进入 {volume_on_button}:先在 {plane_low} 和
+  {plane_accept_bridge} 上 shoot portal 构建通路,拿着 {cube} 走进 {volume_bridge};在 bridge 上放下
+  {cube}(小心别掉下去)后,改在 {plane_accept_bridge} 和 {plane_high} 上 shoot portal({plane_high} 的 portal
+  打在中上部,好让 light bridge 能隔开 {cube} 与 {button_to_exit}),此时 light bridge 便穿过 portal 通到
+  {volume_on_button}。拿起 bridge 上的 {cube} 进入 {volume_on_button},将其放到 {button_to_exit}
+  上——只放置、不激活,因为激活虽能打开 {exit_door},却会使通往 {exit_door} 的楼梯失效,人就上不去了。最后经楼梯走上 {exit_door} 所在平台,在
+  {plane_low} 上随便 shoot 一个 portal 让 bridge 消失,{cube} 随即压住 {button_to_exit},{exit_door} 打开,进入即通关。
+
+plan_english: >-
+  Use a Hard Light Bridge to suspend {cube} above {button_to_exit}, then remove the bridge only after
+  reaching the exit platform. Enter through {entrance_door}. Link {plane_low} with
+  {plane_accept_bridge} and enter {plane_low} to get onto the airborne bridge toward {pedestal_button}
+  and {cube}. Next link {plane_accept_bridge} with {plane_face_cube} to extend the bridge to
+  {pedestal_button}; follow it, press the button, pick up {cube}, and throw it down to the floor. Now
+  get both yourself and the cube into {volume_on_button}. Link {plane_low} with {plane_accept_bridge},
+  carry {cube} to {volume_bridge}, and set it down carefully on the bridge. Link {plane_accept_bridge}
+  with {plane_high}, placing the portal in the middle-to-upper part of {plane_high} so the bridge
+  separates the cube from {button_to_exit}. Carry the cube through to {volume_on_button} and set it
+  above the button, supported by the bridge rather than activating it. Activating the button opens
+  {exit_door} but disables the stairs needed to reach it. Climb those stairs first. From the exit
+  platform, shoot a portal onto {plane_low} to break the bridge route. The cube drops onto
+  {button_to_exit}, opening {exit_door}. Pass through.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - portal_connectivity
+  - property_transport
+  - launch_or_force
+  constraints:
+  - state_maintenance_or_release
+  - resource_reconfiguration
+  dependency_chains:
+  - chain:
+    - property_transport
+    - launch_or_force
+    evidence: 把 bridge 经 {plane_accept_bridge} 与 {plane_face_cube} 路由至 pedestal 区域；延伸出的承载面供玩家接近按钮和取 cube。
+  - chain:
+    - property_transport
+    - launch_or_force
+    evidence: 把 bridge 经 {plane_accept_bridge} 与 {plane_high} 路由到 {volume_on_button},支撑 {cube} 悬在 {button_to_exit}
+      之上,使楼梯保持可用；玩家先上出口平台后打断路由,解除承载让 cube 下落压住按钮开门。

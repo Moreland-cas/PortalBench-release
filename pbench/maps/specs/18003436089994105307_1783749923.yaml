@@ -1,0 +1,121 @@
+schema_version: 1
+
+map_id: 18003436089994105307/1783749923
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 31
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 336
+  gel_dropper:
+    classname: func_clip_vphysics
+    entity_index: 208
+  fizzler:
+    targetname: barrierhazard16_brush
+    classname: trigger_portal_cleanser
+    entity_index: 12
+  pedestal_button:
+    targetname: button9-button
+    classname: prop_button
+    entity_index: 213
+
+geometry:
+  plane_near_entrance:
+    type: plane
+    corner: [384.031, 127.357, 256.647]
+    u_corner: [385.578, 0.03125, 257.456]
+    v_corner: [384.031, 127.603, 126.177]
+  plane_near_exit:
+    type: plane
+    corner: [640.624, 895.969, 384.483]
+    u_corner: [640.94, 895.969, 511.522]
+    v_corner: [767.751, 895.969, 382.611]
+  plane_under_gel:
+    type: plane
+    corner: [384.412, 639.237, 0.0312538]
+    u_corner: [383.781, 767.969, 0.95742]
+    v_corner: [511.912, 639.01, 0.03125]
+  plane_near_pedestal:
+    type: plane
+    corner: [128.583, 511.895, 511.969]
+    u_corner: [0.03125, 511.849, 510.592]
+    v_corner: [127.076, 638.276, 511.969]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - fizzler
+  - pedestal_button
+  - gel_dropper
+  - plane_near_entrance
+  - plane_near_exit
+  - plane_under_gel
+  - plane_near_pedestal
+
+triggers:
+  - target: pedestal_button
+    output: OnPressed
+  - target: plane_near_entrance
+    output: OnStartTouchPortal
+  - target: plane_near_exit
+    output: OnStartTouchPortal
+  - target: plane_under_gel
+    output: OnStartTouchPortal
+  - target: plane_near_pedestal
+    output: OnStartTouchPortal
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (pedestal_button, HasBeenPressed)
+  - index: 3
+    predicate: (plane_under_gel, HasPortalOn) & (plane_near_entrance, HasPortalOn) & (progress, IsDone, 2)
+  - index: 4
+    predicate: (plane_near_exit, HasPortalOn) & (plane_under_gel, HasPortalOn)
+  - index: 5
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  思路是利用bounce gel跳得更高,从而在被{fizzler}挡住的{plane_near_exit}上shoot
+  portal打通通路。先在{plane_under_gel}和{plane_near_pedestal}上shoot
+  portal并穿过,按下{pedestal_button},{gel_dropper}随即开始滴落bounce
+  gel。跳下高台后,再在{plane_under_gel}和{plane_near_entrance}上shoot portal,让bounce
+  gel穿过portal覆盖到{entrance_door}对面的地面上。站上bounce
+  gel面向{plane_near_exit}的方向,同时原地开始弹跳,跳到最高点处往{plane_near_exit}上shoot blue
+  portal,然后回到{plane_under_gel}上shoot orange portal,穿过portal即可到达{exit_door}所在平台,穿过{exit_door}通关。
+
+plan_english: >-
+  Use Repulsion Gel to jump high enough to shoot past {fizzler} onto {plane_near_exit}. Link
+  {plane_under_gel} with {plane_near_pedestal}, pass through, and press {pedestal_button} to activate
+  {gel_dropper}. Jump down, then link {plane_under_gel} with {plane_near_entrance}, coating the floor
+  opposite {entrance_door}. Face {plane_near_exit} and bounce in place on the gel. At the highest
+  point, place a blue portal on {plane_near_exit}. Return to {plane_under_gel}, place an orange
+  portal, and enter it to reach the exit platform. Pass through {exit_door}.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - portal_connectivity
+  - property_transport
+  - surface_state
+  constraints:
+  - resource_reconfiguration
+  - in_motion_operation
+  - lifecycle_or_hazard
+  dependency_chains:
+  - chain:
+    - property_transport
+    - surface_state
+    - portal_connectivity
+    evidence: 把 Repulsion Gel 从 {plane_under_gel} 经 {plane_near_entrance} 路由到入口对面的地面；新弹跳面使玩家升到 {fizzler}
+      上方获得未被遮挡的射线,在最高点射 {plane_near_exit} 的 portal,再补入口形成普通通行路线。

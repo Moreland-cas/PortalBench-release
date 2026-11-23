@@ -1,0 +1,100 @@
+schema_version: 1
+
+map_id: 10704235264380779382/1770609788
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 26
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 334
+  button:
+    targetname: button8-button
+    classname: prop_floor_button
+    entity_index: 212
+  fizzler:
+    targetname: barrierhazard5_brush
+    classname: trigger_portal_cleanser
+    entity_index: 12
+    active_when: '!(button, IsPressed)'
+
+geometry:
+  plane_behind_button:
+    type: plane
+    corner: [766.289, 256.031, 254.247]
+    u_corner: [767.028, 257.391, 128.031]
+    v_corner: [642.08, 256.031, 253.489]
+  plane_behind_fizzler:
+    type: plane
+    corner: [384.031, 769.401, 255.091]
+    u_corner: [384.031, 770.021, 130.493]
+    v_corner: [384.031, 894.143, 253.314]
+  plane_near_exit:
+    type: plane
+    corner: [252.72, 896.031, 381.914]
+    u_corner: [253.608, 896.031, 259.049]
+    v_corner: [129.228, 896.031, 384.115]
+  volume_behind_fizzler:
+    type: volume
+    corner: [384.031, 768.483, 128.855]
+    u_corner: [385.702, 768.419, 383.969]
+    v_corner: [385.931, 1023.97, 129.206]
+    w_corner: [895.969, 769.932, 128.845]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - button
+  - fizzler
+  - plane_behind_button
+  - plane_behind_fizzler
+  - plane_near_exit
+
+triggers:
+  - target: button
+    output: OnPressed
+  - target: plane_behind_button
+    output: OnStartTouchPortal
+  - target: plane_behind_fizzler
+    output: OnStartTouchPortal
+  - target: plane_near_exit
+    output: OnStartTouchPortal
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (volume_behind_fizzler, PlayerInside)
+  - index: 3
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本图主要利用portal改变场景连通性,注意fizzler会阻挡portal射击。
+  穿过{entrance_door}进入地图,踩住{button}关闭{fizzler},在{plane_behind_fizzler}和{plane_behind_button}上分别shoot
+  portal,穿过portal到达{fizzler}另一侧。随后在{plane_behind_fizzler}和{plane_near_exit}上shoot
+  portal,再穿过portal并进入{exit_door}即可通关。
+
+plan_english: >-
+  Use portals to connect separated areas; remember that a Fizzler blocks portal shots. Enter through
+  {entrance_door}. Stand on {button} to deactivate {fizzler}, then place linked portals on
+  {plane_behind_fizzler} and {plane_behind_button}. Pass through to the other side of {fizzler}. Next
+  link {plane_behind_fizzler} with {plane_near_exit}, traverse the portals, and pass through
+  {exit_door}.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - portal_connectivity
+  constraints:
+  - state_maintenance_or_release
+  - resource_reconfiguration
+  - lifecycle_or_hazard
+  dependency_chains: []

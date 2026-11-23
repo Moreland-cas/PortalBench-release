@@ -1,0 +1,23 @@
+agent_model:
+  name: anthropic/claude-opus-5.5
+  base_url: https://openrouter.ai/api/v1
+  reasoning_effort: xhigh
+  temperature: null
+  max_tokens: 131072
+  # Cache only the fixed system prefix. 2026-10-24 probe: write 12048 tokens,
+  # then read 12048/12048; changing user text/images remain outside the breakpoint.
+  # A hit is conditional on provider TTL, minimum prefix size and cache availability.
+  prompt_cache:
+    type: ephemeral
+    ttl: 5m
+  response_format:
+    type: json_schema
+    strict: true
+  provider:
+    require_parameters: true
+    allow_fallbacks: false
+    only:
+    - anthropic
+  timeout_seconds: 600
+  retry_attempts: 7
+  retry_backoff_seconds: 5.0

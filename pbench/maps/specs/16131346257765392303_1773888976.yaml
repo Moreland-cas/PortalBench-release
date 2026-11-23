@@ -1,0 +1,145 @@
+schema_version: 1
+
+map_id: 16131346257765392303/1773888976
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 44
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 384
+  right_turret:
+    targetname: turret1547000-turret
+    classname: npc_portal_turret_floor
+    entity_index: 217
+  center_turret:
+    targetname: turret17-turret
+    classname: npc_portal_turret_floor
+    entity_index: 51
+  left_turret:
+    targetname: turret1549094-turret
+    classname: npc_portal_turret_floor
+    entity_index: 233
+  cube_dropper:
+    targetname: cubedropper6-cube_dropper_model
+    classname: prop_dynamic
+    entity_index: 221
+  cube_button:
+    targetname: button15-button
+    classname: prop_floor_cube_button
+    entity_index: 239
+  ped_button:
+    targetname: button16-button
+    classname: prop_button
+  cube:
+    targetname: cubedropper6-cube_dropper_box
+    classname: prop_weighted_cube
+    entity_index: 48
+  laser_field:
+    targetname: barrierhazard8_brush
+    classname: trigger_hurt
+    active_when: (cube_button, IsPressed)
+
+geometry:
+  plane_near_button:
+    type: plane
+    corner: [129.979, 1023.97, 125.622]
+    u_corner: [129.136, 1023.97, 3.28052]
+    v_corner: [253.026, 1023.97, 124.563]
+  plane_near_ped_button:
+    type: plane
+    corner: [258.358, 127.969, 253.434]
+    u_corner: [258.67, 127.969, 131.757]
+    v_corner: [382.338, 127.969, 253.651]
+  plane_near_exit:
+    type: plane
+    corner: [640.15, 1023.82, 128.031]
+    u_corner: [640.494, 1023.97, 256.066]
+    v_corner: [767.969, 1023.19, 128.37]
+  volume_inside_laser:
+    type: volume
+    corner: [8.47157, 1013.61, 0.03125]
+    u_corner: [367.644, 1016.99, 0.03125]
+    v_corner: [0.03125, 1023.85, 129.413]
+    w_corner: [5.7928, 557.901, 0.03125]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - right_turret
+  - center_turret
+  - left_turret
+  - cube_dropper
+  - cube_button
+  - ped_button
+  - cube
+  - laser_field
+  - plane_near_button
+  - plane_near_ped_button
+  - plane_near_exit
+
+triggers:
+  - target: cube_button
+    output: OnPressed
+  - target: ped_button
+    output: OnPressed
+  - target: cube
+    output: OnPlayerPickup
+  - target: plane_near_button
+    output: OnStartTouchPortal
+  - target: plane_near_ped_button
+    output: OnStartTouchPortal
+  - target: plane_near_exit
+    output: OnStartTouchPortal
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (left_turret, IsDestroyed) & (right_turret, IsDestroyed) & (center_turret, IsDestroyed)
+  - index: 3
+    predicate: (ped_button, HasBeenPressed)
+  - index: 4
+    predicate: (plane_near_exit, HasPortalOn) & (volume_inside_laser, PlayerInside) & (volume_inside_laser, EntityInside, cube)
+  - index: 5
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  这张图略有难度,本质仍是靠portal改变连通性,但对portal资源的维护有一定要求。{exit_door}受{cube_button}控制,因此第一个目标是拿到{cube};而控制{cube_dropper}的{ped_button}只能经portal到达,我们能直接进入的墙面又只有{plane_near_button},且它被三个turrets看守。
+  穿过{entrance_door}进入地图后,先走到{right_turret}、{center_turret}和{left_turret}背后,把它们逐一拿起摔死;再在{plane_near_ped_button}和{plane_near_button}上shoot
+  portal构建通路,并穿过portal来到{ped_button}处按下它,捡起掉落的{cube}。
+  注意先别急着把{cube}放上{cube_button}——那样{laser_field}会启动,我们即便从{plane_near_button}上的portal出去,也只能回到{ped_button}处。正确做法是:先把{cube}放进{volume_inside_laser}里但不上{cube_button};在{plane_near_button}上shoot
+  blue portal,绕再绕到{plane_near_exit}处在其上shoot orange
+  portal;然后人回到{volume_inside_laser}内,用{cube}激活{laser_field}。此后{exit_door}打开,穿过portal进入{exit_door}即可通关。
+
+plan_english: >-
+  Preserve the correct portal route before activating the laser field. The exit {exit_door} is
+  controlled by {cube_button}, so first obtain {cube} from {cube_dropper}. Its {ped_button} is
+  accessible only through portals, and the directly accessible entry surface {plane_near_button} is
+  guarded by three turrets. Enter through {entrance_door}, approach {right_turret}, {center_turret},
+  and {left_turret} from behind, and pick up and throw them to disable them. Link
+  {plane_near_ped_button} with {plane_near_button}, pass through, press {ped_button}, and collect
+  {cube}. Do not immediately place it on {cube_button}: that activates {laser_field}, and the existing
+  portal route would only return you to the pedestal. Instead set {cube} inside {volume_inside_laser},
+  off the button. Place a blue portal on {plane_near_button}, go around to {plane_near_exit}, and
+  place an orange portal there. Return to {volume_inside_laser} and use {cube} to activate the button
+  and {laser_field}. The exit opens; pass through the prepared portals and enter {exit_door}.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - portal_connectivity
+  - launch_or_force
+  constraints:
+  - state_maintenance_or_release
+  - resource_reconfiguration
+  - lifecycle_or_hazard
+  dependency_chains: []

@@ -1,0 +1,97 @@
+schema_version: 1
+
+map_id: 15048800491992996037/1774001059
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 21
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 324
+  bridge_emitter:
+    targetname: bridge6-bridge
+    classname: prop_wall_projector
+    entity_index: 202
+
+geometry:
+  plane_on_angled_panel:
+    type: plane
+    corner: [472.519, 383.03, 88.5562]
+    u_corner: [384.279, 383.371, 0.325657]
+    v_corner: [473.317, 257.628, 89.3571]
+  plane_near_bridge:
+    type: plane
+    corner: [639.969, 1022.29, 125.795]
+    u_corner: [639.969, 1023.03, 6.81748]
+    v_corner: [639.969, 899.102, 123.775]
+  plane_opposite_exit:
+    type: plane
+    corner: [767.969, 1023.05, 510.471]
+    u_corner: [767.969, 1022.87, 385.846]
+    v_corner: [767.969, 897.146, 509.615]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - bridge_emitter
+  - plane_on_angled_panel
+  - plane_near_bridge
+  - plane_opposite_exit
+
+triggers:
+  - target: plane_on_angled_panel
+    output: OnStartTouchPortal
+  - target: plane_near_bridge
+    output: OnStartTouchPortal
+  - target: plane_opposite_exit
+    output: OnStartTouchPortal
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (plane_on_angled_panel, HasPortalOn) & (plane_near_bridge, HasPortalOn)
+  - index: 3
+    predicate: (plane_opposite_exit, HasPortalOn)
+  - index: 4
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本关利用portal改变场景拓扑,以及light
+  bridge可穿过portal的特性。首先穿过{entrance_door}进入地图,在{plane_near_bridge}和{plane_on_angled_panel}上分别shoot
+  blue portal和orange portal,使{bridge_emitter}射出的light
+  bridge穿过portal,从{plane_on_angled_panel}向地图上方延伸。接着进入blue portal,沿light
+  bridge走到其最高点,转身朝{plane_opposite_exit}shoot orange portal。最后再次进入{plane_near_bridge}上的blue
+  portal,沿light bridge前进至{exit_door},进入即可过关。
+
+plan_english: >-
+  Use portals to extend the Hard Light Bridge. Enter through {entrance_door}. Place a blue portal on
+  {plane_near_bridge} and an orange portal on {plane_on_angled_panel}, redirecting the bridge from
+  {bridge_emitter} upward through the angled surface. Enter the blue portal and walk along the bridge
+  to its highest point. Turn and move the orange portal to {plane_opposite_exit}. Finally enter the
+  blue portal on {plane_near_bridge} again and follow the bridge toward {exit_door}. Pass through the
+  door.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - portal_connectivity
+  - property_transport
+  - launch_or_force
+  constraints:
+  - resource_reconfiguration
+  dependency_chains:
+  - chain:
+    - property_transport
+    - launch_or_force
+    - portal_connectivity
+    evidence: 把 bridge 从 {plane_near_bridge} 路由至 {plane_on_angled_panel}；玩家进入 blue portal 后落脚在出口侧桥面,沿倾斜桥升到最高点。随后改连
+      {plane_opposite_exit},玩家再次从 {plane_near_bridge} 的 blue portal 通过,并沿出口侧桥面前进。两次通行均利用路由所得桥面的承载完成出口侧落脚与继续通行。

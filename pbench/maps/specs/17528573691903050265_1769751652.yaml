@@ -1,0 +1,139 @@
+schema_version: 1
+
+map_id: 17528573691903050265/1769751652
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 37
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 356
+  laser_relay_exit:
+    targetname: laserrelay6-relay
+    classname: prop_laser_relay
+    entity_index: 213
+  laser_relay_platform:
+    targetname: laserrelay382262-relay
+    classname: prop_laser_relay
+    entity_index: 250
+  laser_emitter:
+    targetname: laseremit5-laser
+    classname: env_portal_laser
+    entity_index: 211
+  lift_platform:
+    targetname: pistonlift361659-lift_platform
+    classname: func_movelinear
+    entity_index: 240
+
+geometry:
+  plane_near_entrance:
+    type: plane
+    corner: [256.112, 511.969, 255.77]
+    u_corner: [257.138, 511.969, 129.195]
+    v_corner: [383.563, 511.969, 254.512]
+  plane_near_exit:
+    type: plane
+    corner: [895.969, 383.016, 255.079]
+    u_corner: [895.969, 382.624, 132.126]
+    v_corner: [895.969, 257.117, 253.754]
+  exit_side_volume:
+    type: volume
+    corner: [895.283, 511.969, 128.509]
+    u_corner: [640.183, 511.969, 129.099]
+    v_corner: [895.809, 130.296, 127.853]
+    w_corner: [894.228, 511.488, 639.969]
+  exit_platform:
+    type: volume
+    corner: [895.471, 1.85652, 384.031]
+    u_corner: [895.969, 128.582, 384.632]
+    v_corner: [640.031, 2.17288, 385.439]
+    w_corner: [892.111, 1.74043, 639.969]
+  volume_piston:
+    type: volume
+    corner: [895.66, 128.084, 127.96]
+    u_corner: [895.681, 128.031, 256.161]
+    v_corner: [767.33, 128.031, 129.391]
+    w_corner: [895.969, 256.326, 129.394]
+  plane_face_laser:
+    type: plane
+    corner: [127.915, 128.75, 128.031]
+    u_corner: [126.857, 128.031, 256.445]
+    v_corner: [1.0591, 128.317, 128.031]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - laser_relay_exit
+  - laser_relay_platform
+  - laser_emitter
+  - lift_platform
+  - plane_near_entrance
+  - plane_near_exit
+  - plane_face_laser
+
+triggers:
+  - target: plane_near_entrance
+    output: OnStartTouchPortal
+  - target: plane_near_exit
+    output: OnStartTouchPortal
+  - target: plane_face_laser
+    output: OnStartTouchPortal
+  - target: laser_relay_exit
+    output: OnPowered
+  - target: laser_relay_platform
+    output: OnPowered
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (exit_side_volume, PlayerInside)
+  - index: 3
+    predicate: (volume_piston, PlayerInside) & (laser_relay_platform, IsPowered)
+  - index: 4
+    predicate: (exit_platform, PlayerInside) & (plane_face_laser, HasPortalOn)
+  - index: 5
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本图要点:用 portal 位移的同时,须兼顾 laser 对 relay 的激活。 穿过 {entrance_door} 进入地图后,先在 {plane_near_entrance} 和
+  {plane_near_exit} 上 shoot portal,跨过 deadly goo 到达另一侧。这里 {laser_relay_exit} 控制 {exit_door}
+  的开启,{laser_relay_platform} 可助我们登上 {exit_door} 所在平台,但一次只能激活一个 relay,因此要先借 {laser_relay_platform}
+  登上平台,再调整 portal 激活 {laser_relay_exit}:走上 {lift_platform},在 {plane_face_laser} 和
+  {plane_near_exit} 上分别 shoot blue 和 orange portal,{laser_relay_platform} 被激活后,{lift_platform}
+  便载我们上升,之后登上 {exit_door} 所在平台;之后在 {plane_near_entrance} 上 shoot orange portal,让 laser 激活
+  {laser_relay_exit}、打开 {exit_door},进入即通关。
+
+plan_english: >-
+  Use portals for travel while redirecting the laser to two relays in sequence. Enter through
+  {entrance_door}, link {plane_near_entrance} with {plane_near_exit}, and cross the Deadly Goo. The
+  {laser_relay_exit} opens {exit_door}, while {laser_relay_platform} enables access to its platform.
+  Only one relay can be powered at a time. First board {lift_platform}, place a blue portal on
+  {plane_face_laser} and an orange portal on {plane_near_exit}, and let the laser power
+  {laser_relay_platform}. Ride the lift up and step onto the exit platform. Then move the orange
+  portal to {plane_near_entrance}, powering {laser_relay_exit}. Pass through {exit_door}.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - portal_connectivity
+  - property_transport
+  - launch_or_force
+  constraints:
+  - state_maintenance_or_release
+  - resource_reconfiguration
+  - lifecycle_or_hazard
+  dependency_chains:
+  - chain:
+    - property_transport
+    - launch_or_force
+    evidence: 站在 {lift_platform} 上,将 laser 从 {plane_face_laser} 经 {plane_near_exit} 路由至 {laser_relay_platform}；通电的平台承载玩家升至出口台,登台后才改供
+      {laser_relay_exit}。

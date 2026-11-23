@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PortalBench Live Test Panel</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <div>
+      <h1>PortalBench Live Test Panel</h1>
+      <p>当前游戏状态由你准备;每个任务结束后自动暂停游戏并归还键鼠控制。</p>
+    </div>
+    <div class="connection">
+      <label>Netconsole <input id="netconport" type="number" value="2000"></label>
+      <label>窗口标题 <input id="windowTitle" value="PORTAL 2 - Direct3D 9"></label>
+      <button id="checkStatus" class="secondary">检查连接</button>
+      <span id="windowStatus" class="badge">窗口 ?</span>
+      <span id="consoleStatus" class="badge">Console ?</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="tests-pane">
+      <div class="toolbar">
+        <span id="runStatus" class="run-status idle">空闲</span>
+        <button id="stopButton" class="danger" disabled>停止测试并归还控制权</button>
+      </div>
+      <div id="testGroups"></div>
+    </section>
+
+    <section class="console-pane">
+      <div class="console-header">
+        <div>
+          <strong>实时测试输出</strong>
+          <div id="currentCommand" class="command">尚未运行测试</div>
+        </div>
+        <button id="clearLogs" class="secondary">清空显示</button>
+      </div>
+      <div class="terminal-grid">
+        <div class="terminal-panel">
+          <div class="terminal-title">Python 输出</div>
+          <pre id="pythonTerminal"></pre>
+        </div>
+        <div class="terminal-panel">
+          <div class="terminal-title">Portal Console 输出</div>
+          <pre id="consoleTerminal"></pre>
+        </div>
+      </div>
+      <div class="result-panel">
+        <div class="visual-buttons">
+          <span>肉眼观察:</span>
+          <button data-result="passed" class="success">通过</button>
+          <button data-result="failed" class="danger">失败</button>
+          <button data-result="unclear" class="secondary">无法判断</button>
+          <strong id="visualResult">未标记</strong>
+        </div>
+      </div>
+      <section id="artifactPanel" class="artifact-panel" hidden>
+        <div class="terminal-title">生成图片预览</div>
+        <a id="artifactLink" target="_blank" rel="noopener">
+          <img id="artifactImage" alt="Live test generated image">
+        </a>
+      </section>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>

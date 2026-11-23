@@ -1,0 +1,122 @@
+schema_version: 1
+
+map_id: 11973308363555453494/1783928178
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 29
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 336
+  flip_panel:
+    targetname: flipPanel15-flipping_panel
+    classname: func_door_rotating
+    entity_index: 14
+  ped_button:
+    targetname: button14-button
+    classname: prop_button
+    entity_index: 219
+
+geometry:
+  plane_upper_ped_button:
+    type: plane
+    corner: [255.186, 125.655, 511.969]
+    u_corner: [254.611, 0.777466, 511.969]
+    v_corner: [128.204, 125.389, 511.969]
+  plane_on_ground:
+    type: plane
+    corner: [128.913, 512.047, 0.03125]
+    u_corner: [126.47, 645.782, 0.03125]
+    v_corner: [256.006, 512.625, 0.03125]
+  plane_on_angled_panel:
+    type: plane
+    corner: [897.196, 767.567, 255.615]
+    u_corner: [897.012, 680.87, 168.911]
+    v_corner: [1022.42, 767.969, 256.646]
+  plane_flipped:
+    type: plane
+    corner: [0.03125, 766.069, 385.249]
+    u_corner: [0.03125, 766.274, 511.066]
+    v_corner: [0.03125, 642.92, 385.247]
+    active_when: (ped_button, HasBeenPressed)
+  flip_panel_volume:
+    type: volume
+    corner: [9.12567, 767.969, 384.932]
+    u_corner: [14.7605, 767.804, 511.969]
+    v_corner: [0.0312424, 615.231, 383.886]
+    w_corner: [390.08, 764.969, 386.919]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - flip_panel
+  - ped_button
+  - plane_upper_ped_button
+  - plane_on_ground
+  - plane_on_angled_panel
+  - plane_flipped
+
+triggers:
+  - target: ped_button
+    output: OnPressed
+  - target: plane_upper_ped_button
+    output: OnStartTouchPortal
+  - target: plane_on_ground
+    output: OnStartTouchPortal
+  - target: plane_on_angled_panel
+    output: OnStartTouchPortal
+  - target: plane_flipped
+    output: OnStartTouchPortal
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (ped_button, HasBeenPressed)
+  - index: 3
+    predicate: (flip_panel_volume, PlayerInside)
+  - index: 4
+    predicate: (progress, IsDone, 3) & (plane_on_ground, HasPortalOn) & (plane_on_angled_panel, HasPortalOn)
+  - index: 5
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本图利用高处落体获取动量,并借助portal保持动量的特性到达不同位置。穿过{entrance_door}进入地图后,先在{plane_on_ground}和{plane_upper_ped_button}上shoot
+  portal,穿过去按下{ped_button},激活{flip_panel}露出{plane_flipped}。接着跳下高台,在{plane_flipped}和{plane_on_ground}上shoot
+  portal,进入portal到达{flip_panel_volume}。再朝{exit_door}对面的{plane_on_angled_panel}shoot blue
+  portal,随后从{flip_panel_volume}向{plane_on_ground}跳落,落地前在地面shoot orange
+  portal(也可在跳之前于高台提前shoot好)。这样便能极速掉进{plane_on_ground},然后从{plane_on_angled_panel}飞出,落至{exit_door}所在平台,穿过{exit_door}即可通关。
+
+plan_english: >-
+  Gain speed by falling from a height, then retain that speed through portals. Enter through
+  {entrance_door}. Link {plane_on_ground} with {plane_upper_ped_button}, pass through, and press
+  {ped_button} to activate {flip_panel} and expose {plane_flipped}. Jump down, link {plane_flipped}
+  with {plane_on_ground}, and pass through to {flip_panel_volume}. Place a blue portal on
+  {plane_on_angled_panel}, opposite {exit_door}. Jump from {flip_panel_volume} toward
+  {plane_on_ground}, placing an orange portal beneath you before landing; alternatively, place it from
+  the platform before jumping. Fall rapidly into {plane_on_ground}, fly out of
+  {plane_on_angled_panel}, and land on the exit platform. Pass through {exit_door}.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - portal_connectivity
+  - momentum_transport
+  - launch_or_force
+  constraints:
+  - resource_reconfiguration
+  dependency_chains:
+  - chain:
+    - portal_connectivity
+    - launch_or_force
+    - momentum_transport
+    evidence: 在 {plane_flipped} 与 {plane_on_ground} 建 portal,玩家通过后到达 {flip_panel_volume} 的高处起点。随后从该处跳向
+      {plane_on_ground},以下落速度进入 portal,从 {plane_on_angled_panel} 飞到出口平台。普通通行产生后续取速所需的高度,受控下落提供动量入射速度；通行与飞行分别发生。

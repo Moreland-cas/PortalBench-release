@@ -1,0 +1,129 @@
+schema_version: 1
+
+map_id: 11267908981869792372/1769432014
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 60
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 399
+  turret1:
+    targetname: turret153758-turret
+    classname: npc_portal_turret_floor
+    entity_index: 224
+  turret2:
+    targetname: turret10-turret
+    classname: npc_portal_turret_floor
+    entity_index: 64
+  pedestal_button:
+    targetname: button5-button
+    classname: prop_button
+    entity_index: 233
+  cube_dropper:
+    targetname: cubedropper12-cube_dropper_model
+    classname: prop_dynamic
+    entity_index: 241
+  cube:
+    targetname: cubedropper12-cube_dropper_box
+    classname: prop_weighted_cube
+    entity_index: 72
+  cube_button:
+    targetname: button23-button
+    classname: prop_floor_cube_button
+    entity_index: 285
+
+geometry:
+  plane_face_turrets:
+    type: plane
+    corner: [511.969, 1022.63, 126.357]
+    u_corner: [511.969, 895.266, 128.097]
+    v_corner: [511.969, 1023.88, 0.331783]
+  plane_high:
+    type: plane
+    corner: [0.03125, 1279.92, 383.805]
+    u_corner: [128.225, 1279.98, 383.969]
+    v_corner: [0.694931, 1279.97, 511.772]
+  plane_under_dropper:
+    type: plane
+    corner: [389.352, 640.031, 0.00858307]
+    u_corner: [387.402, 514.446, 0.0312576]
+    v_corner: [511.552, 640.578, 0.03125]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - turret1
+  - turret2
+  - pedestal_button
+  - cube_dropper
+  - cube
+  - cube_button
+  - plane_face_turrets
+  - plane_high
+  - plane_under_dropper
+
+triggers:
+  - target: pedestal_button
+    output: OnPressed
+  - target: cube
+    output: OnPlayerPickup
+  - target: cube_button
+    output: OnPressed
+  - target: plane_face_turrets
+    output: OnStartTouchPortal
+  - target: plane_high
+    output: OnStartTouchPortal
+  - target: plane_under_dropper
+    output: OnStartTouchPortal
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (plane_under_dropper, HasPortalOn) & (plane_face_turrets, HasPortalOn)
+  - index: 3
+    predicate: (plane_under_dropper, HasPortalOn) & (plane_high, HasPortalOn) & (progress, IsDone, 2)
+  - index: 4
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本图利用portal保持动量不变,并借助cube可穿过portal的特性,让高速运动的{cube}撞死turrets。穿过{entrance_door}进入地图,去往{exit_door}的路上有{turret1}和{turret2}看守,且无法直接穿过grid
+  barrier杀死它们,因此需借助{cube}完成。先在{plane_under_dropper}和{plane_face_turrets}上分别shoot
+  portal,然后按下{pedestal_button},{cube_dropper}便落下{cube},快速掉进{plane_under_dropper},再从{plane_face_turrets}飞出,撞倒两个turrets。接下来需要拿到{cube},但由于无法直接进入grid,我们可以在{plane_under_dropper}和{plane_high}上分别shoot
+  portal,并再次按下{pedestal_button}。{cube_dropper}便落下一个新的{cube},穿过portal飞落到{exit_door}附近。捡起它压住{cube_button}打开{exit_door},穿过即可通关。
+
+plan_english: >-
+  Launch the cube through portals at high speed to knock over the turrets. Enter through
+  {entrance_door}. The path to {exit_door} is guarded by {turret1} and {turret2}, which cannot be
+  reached directly through the grating. Link {plane_under_dropper} with {plane_face_turrets}, then
+  press {pedestal_button}. The {cube} released by {cube_dropper} falls into {plane_under_dropper} and
+  flies out of {plane_face_turrets}, knocking over both turrets. Next retrieve a cube without entering
+  the grating enclosure: link {plane_under_dropper} with {plane_high} and press {pedestal_button}
+  again. The new {cube} passes through and lands near {exit_door}. Pick it up, place it on
+  {cube_button}, and pass through the opened {exit_door}.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - portal_connectivity
+  - momentum_transport
+  - launch_or_force
+  constraints:
+  - state_maintenance_or_release
+  - resource_reconfiguration
+  - lifecycle_or_hazard
+  dependency_chains:
+  - chain:
+    - launch_or_force
+    - momentum_transport
+    evidence: 按 {pedestal_button} 让 {cube_dropper} 受控释放 cube,加速落入 {plane_under_dropper} 的 portal,从 {plane_face_turrets}
+      高速飞出撞倒两座 turret；下落速度用于动量投射。

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>PortalBench · Trajectory Explorer</title>
+  <link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script>
+</head>
+<body>
+  <aside id="sidebar">
+    <div class="brand"><span class="brand-icon">P<span>↗</span></span><div>PORTALBENCH<small>TRAJECTORY EXPLORER</small></div></div>
+    <div class="side-heading"><span>Trajectory index</span><button id="refresh" class="ghost" title="Rescan data">↻ Refresh</button></div>
+    <div class="filters">
+      <label class="wide">Search run / map ID<input id="run-query" type="search" placeholder="Enter ID, model, or batch…"></label>
+      <label>Setting<select id="filter-track" aria-label="Filter setting"></select></label>
+      <label>Model<select id="filter-model" aria-label="Filter model"></select></label>
+      <label>Map<select id="filter-map" aria-label="Filter map"></select></label>
+      <label>Outcome<select id="filter-status" aria-label="Filter outcome"></select></label>
+      <label>Effort<select id="filter-effort" aria-label="Filter effort"></select></label>
+      <label>Batch<select id="filter-batch_name" aria-label="Filter batch"></select></label>
+    </div>
+    <div class="list-toolbar"><span id="run-count">Loading…</span><select id="sort" aria-label="Sort order"><option value="map">Map</option><option value="progress">Progress ↓</option><option value="decisions">Decisions ↓</option><option value="time">Game time ↓</option><option value="recent">Date ↓</option></select><button id="clear-filters" class="ghost">Reset</button></div>
+    <div id="run-list" class="run-list"></div>
+    <div class="side-foot"><span class="status-dot"></span> Local archive · Read only <button id="help-open" class="ghost" title="Keyboard shortcuts and help">?</button></div>
+  </aside>
+  <main>
+    <header class="topline"><div><button id="sidebar-toggle" class="icon-button" aria-label="Toggle index">☰</button><span class="eyebrow">ANALYSIS WORKSPACE</span></div><div><span id="load-state" role="status">Building index</span><button id="copy-link">Copy state link</button></div></header>
+    <div id="notice" class="notice" hidden></div>
+    <section id="summary" class="summary"><div class="empty">Loading local trajectories…</div></section>
+    <div class="workspace-toolbar">
+      <div class="trajectory-search" role="group" aria-label="Search within trajectory"><span class="control-label">Search</span><input id="frame-query" type="search" placeholder="reasoning / memory / action  [ / ]" aria-label="Search within trajectory"><button id="search-prev" title="Previous match">↑</button><button id="search-next" title="Next match">↓</button><span id="search-count"></span></div>
+      <div class="event-nav" role="group" aria-label="Event navigation"><span class="control-label">Jump</span><select id="event-kind" aria-label="Event type"><option value="all">Key events</option><option value="milestone">Milestone</option><option value="death">Death / restart</option><option value="failure">Action failure</option><option value="error">Model error</option><option value="memory">Memory repair</option></select><button id="event-prev" title="Previous event">‹</button><button id="event-next" title="Next event">›</button></div>
+    </div>
+    <section class="workspace" id="workspace">
+      <div class="scene-column">
+        <article class="panel scene-panel">
+          <div class="panel-head"><div><span class="section-number">01</span><h2>Visual input</h2><span id="frame-ref" class="muted"></span></div><select id="image-mode" aria-label="Image display mode"><option value="raw">Archived RGB</option><option value="model">Model attachment</option><option value="overlay">Analysis overlay</option></select></div>
+          <div class="image-stage" id="image-stage"><img id="scene-image" alt="RGB input for this decision" hidden><span id="image-message">Select a trajectory to inspect</span><button id="zoom" title="Enlarge image" aria-label="Enlarge current RGB">⤢</button></div>
+          <div class="scene-foot"><span id="frame-context">—</span><label><input id="after-view" type="checkbox"> Show next archived RGB</label></div>
+        </article>
+        <article class="panel reasoning-panel"><div class="panel-head"><div><span class="section-number">02</span><h2>Model output</h2></div><span id="usage" class="muted"></span></div><div id="reasoning" class="panel-body scroll"><div class="empty">Observation · Reasoning / Notes</div></div></article>
+      </div>
+      <div class="analysis-column">
+        <article class="panel memory-panel"><div class="panel-head"><div><span class="section-number">03</span><h2>Memory</h2></div><select id="memory-mode" aria-label="Memory display mode"><option value="output">Committed</option><option value="input">Input</option><option value="diff">Changes</option></select></div><div id="memory" class="panel-body scroll"><div class="empty">Text and retained images</div></div></article>
+        <article class="panel execution-panel"><div class="panel-head"><div><span class="section-number">04</span><h2>Actions and results</h2></div><span id="execution-count" class="muted"></span></div><div id="execution" class="panel-body scroll"><div class="empty">Execution feedback and game events</div></div></article>
+      </div>
+    </section>
+    <section class="timeline panel">
+      <div class="chart-heading"><div><h2>Progress / coverage</h2><span class="legend"><i class="teal"></i>Current life <i class="orange"></i>Best prefix <i class="red"></i>Death / error</span><div class="chart-toggles" role="group" aria-label="Coverage curves"><label class="seen-series"><input id="show-seen" type="checkbox" checked><span id="seen-label">Seen</span></label><label class="trigger-series"><input id="show-trigger" type="checkbox" checked><span id="trigger-label">Trigger</span></label></div></div><div><span id="progress-label" class="muted"></span><select id="chart-axis" aria-label="Chart horizontal axis"><option value="decision">Decision position</option><option value="time">Cumulative game time</option></select></div></div>
+      <div class="chart-wrap"><svg id="chart" viewBox="0 0 1000 120" preserveAspectRatio="none" role="img" aria-label="Milestone progress; click to jump to a decision"></svg><div id="chart-tooltip" hidden></div></div>
+      <div class="transport"><div class="transport-controls" role="group" aria-label="Playback controls"><button id="first" title="First frame [Home]">|‹</button><button id="prev" title="Previous frame [←]">‹</button><button id="play" title="Play or pause [Space]">▶</button><button id="next" title="Next frame [→]">›</button><button id="last" title="Last frame [End]">›|</button></div><span class="position"><input id="step-number" type="number" min="1" value="1" aria-label="Jump to decision position"><span id="step-total">/ —</span></span><div class="scrubber"><div id="timeline-markers"></div><input id="scrub" type="range" min="0" max="0" value="0" aria-label="Trajectory position"></div><select id="speed" aria-label="Playback speed"><option value="1600">0.6 frames/s</option><option value="1000" selected>1 frame/s</option><option value="500">2 frames/s</option><option value="200">5 frames/s</option></select></div>
+    </section>
+  </main>
+  <dialog id="image-dialog"><button id="image-close" class="dialog-close" aria-label="Close image">×</button><img id="large-image" alt="Enlarged trajectory image"><p id="large-caption"></p></dialog>
+  <dialog id="help-dialog"><button id="help-close" class="dialog-close" aria-label="Close help">×</button><h2>Decision-centered trajectory playback</h2><p>← / →: previous / next frame; Shift + ← / →: jump 10 frames; Home / End: first / last frame; Space: play / pause; /: search; Esc: close image.</p><p>Each position joins an observation with its model calls, actions, and execution results. A terminal observation may have no subsequent decision. Multiple actions and retries remain attached to the same state.</p><p>Memory defaults to the notebook actually committed in the log. Switch to Input to inspect what the decision received, or Changes to compare text and images. Use a retained image’s source button to return to that observation.</p><p>Milestones follow the evaluator’s checkpoint-prefix semantics. Curves show progress after events; the summary shows progress at the input observation. Click the chart to navigate. Death resets current-life progress; best prefix is retained. Analysis overlays and private game events may contain information unavailable to the model.</p><p>Model attachments are reconstructed using the recorded policy from archived JPEGs, not the original request bytes. Missing information remains unknown; archive issues appear in notices.</p><p id="data-location" class="muted"></p></dialog>
+</body>
+</html>

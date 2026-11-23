@@ -1,0 +1,137 @@
+schema_version: 1
+
+map_id: 14349906196700827834/1784526738
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 48
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 386
+  exit_laser_catcher:
+    targetname: lasercatch8-laser_catcher
+    classname: prop_laser_catcher
+    entity_index: 243
+  laser_emitter:
+    targetname: laseremit7-laser
+    classname: env_portal_laser
+    entity_index: 239
+  second_laser_catcher:
+    targetname: lasercatch432433-laser_catcher
+    classname: prop_laser_catcher
+    entity_index: 280
+  second_cube_dropper:
+    targetname: cubedropper10-cube_dropper_model
+    classname: prop_dynamic
+    entity_index: 249
+  first_cube_dropper:
+    targetname: cubedropper6-cube_dropper_model
+    classname: prop_dynamic
+    entity_index: 226
+  first_laser_catcher:
+    targetname: lasercatch36284-laser_catcher
+    classname: prop_laser_catcher
+    entity_index: 262
+  first_cube:
+    targetname: cubedropper6-cube_dropper_box
+    classname: prop_weighted_cube
+    entity_index: 52
+  second_cube:
+    targetname: cubedropper10-cube_dropper_box
+    classname: prop_weighted_cube
+    entity_index: 58
+
+geometry:
+  plane_on_ground:
+    type: plane
+    corner: [383.969, 383.039, 127.629]
+    u_corner: [383.969, 256.368, 127.277]
+    v_corner: [383.145, 383.36, 0.03125]
+  plane_facing_first_cube:
+    type: plane
+    corner: [255.566, 0.0312195, 381.582]
+    u_corner: [129.379, 0.03125, 381.341]
+    v_corner: [255.928, 0.03125, 256.076]
+  plane_face_laser:
+    type: plane
+    corner: [0.03125, 384.722, 384.218]
+    u_corner: [0.03125, 383.942, 255.277]
+    v_corner: [0.03125, 258.548, 380.643]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - exit_laser_catcher
+  - laser_emitter
+  - second_laser_catcher
+  - second_cube_dropper
+  - first_cube_dropper
+  - first_laser_catcher
+  - first_cube
+  - second_cube
+  - plane_on_ground
+  - plane_facing_first_cube
+  - plane_face_laser
+
+triggers:
+  - target: first_cube
+    output: OnPlayerPickup
+  - target: second_cube
+    output: OnPlayerPickup
+  - target: plane_on_ground
+    output: OnStartTouchPortal
+  - target: plane_facing_first_cube
+    output: OnStartTouchPortal
+  - target: plane_face_laser
+    output: OnStartTouchPortal
+  - target: exit_laser_catcher
+    output: OnPowered
+  - target: second_laser_catcher
+    output: OnPowered
+  - target: first_laser_catcher
+    output: OnPowered
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (first_laser_catcher, IsPowered)
+  - index: 3
+    predicate: (second_laser_catcher, IsPowered)
+  - index: 4
+    predicate: (exit_laser_catcher, IsPowered)
+  - index: 5
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本图思路:先从{first_cube_dropper}和{second_cube_dropper}获取两个reflection
+  cube,再用它们将激光引入{exit_laser_catcher}以打开{exit_door}进入通关。首先穿过{entrance_door}进入地图。获取第一个cube:在{plane_face_laser}与{plane_facing_first_cube}上放portal,让{laser_emitter}的激光经portal激活{first_laser_catcher},使其控制的{first_cube_dropper}掉落{first_cube}。获取第二个cube:需让激光激活{second_cube_dropper},先在{plane_face_laser}与{plane_on_ground}上放portal,让激光贴近地面射出;再拿起{first_cube}站在{second_laser_catcher}前,将{plane_on_ground}射出的激光反射进{second_laser_catcher}使其激活,{second_cube_dropper}便掉落{second_cube}。用两个cube将激光引入{exit_laser_catcher}:因{exit_laser_catcher}在另一个房间内,需让贴地激光经两个cube反射射入。先拿{first_cube}站在{plane_on_ground}对面远处,将射出的激光反射到两房间中间的走廊(约在{entrance_door}与{exit_door}中间处);再拿{second_cube}到该中间地带,将激光进一步反射进{exit_laser_catcher}使其激活,待{exit_door}打开后进入即可通关。
+
+plan_english: >-
+  Obtain two reflection cubes from {first_cube_dropper} and {second_cube_dropper}, then use them to
+  route the laser into {exit_laser_catcher}. Enter through {entrance_door}. Link {plane_face_laser}
+  with {plane_facing_first_cube}; the laser from {laser_emitter} powers {first_laser_catcher},
+  releasing {first_cube}. Next link {plane_face_laser} with {plane_on_ground}, bringing the laser near
+  floor level. Carry {first_cube} in front of {second_laser_catcher} and reflect the emerging laser
+  into it. This activates {second_cube_dropper}, releasing {second_cube}. To reach
+  {exit_laser_catcher} in the other room, position {first_cube} far opposite {plane_on_ground},
+  reflecting its laser toward the corridor between the rooms, roughly midway between {entrance_door}
+  and {exit_door}. Position {second_cube} in that intermediate area to reflect the laser onward into
+  {exit_laser_catcher}. Wait for {exit_door} to open and pass through.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - property_transport
+  constraints:
+  - state_maintenance_or_release
+  - resource_reconfiguration
+  dependency_chains: []

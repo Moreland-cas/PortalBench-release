@@ -1,0 +1,110 @@
+schema_version: 1
+
+map_id: 18051640855666711370/1769149461
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 40
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 350
+  beam_emitter:
+    targetname: tbeam11-tbeam
+    classname: prop_tractor_beam
+    entity_index: 239
+  gel_dropper:
+    classname: func_clip_vphysics
+    entity_index: 212
+
+geometry:
+  plane_face_exit:
+    type: plane
+    corner: [127.259, 256.031, 388.785]
+    u_corner: [0.358398, 256.031, 386.996]
+    v_corner: [126.586, 256.031, 259.948]
+  plane_transfer:
+    type: plane
+    corner: [767.969, 384.734, 255.902]
+    u_corner: [767.969, 511.552, 255.144]
+    v_corner: [767.969, 382.836, 126.878]
+  plane_accept_beam:
+    type: plane
+    corner: [511.594, 256.031, 383.865]
+    u_corner: [390.109, 256.031, 381.985]
+    v_corner: [511.476, 256.031, 256.047]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - beam_emitter
+  - gel_dropper
+  - plane_face_exit
+  - plane_transfer
+  - plane_accept_beam
+
+triggers:
+  - target: plane_face_exit
+    output: OnStartTouchPortal
+  - target: plane_transfer
+    output: OnStartTouchPortal
+  - target: plane_accept_beam
+    output: OnStartTouchPortal
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: ((plane_accept_beam, HasPortalOn) & (plane_transfer, HasPortalOn)) for 1.5
+  - index: 3
+    predicate: (plane_accept_beam, HasPortalOn) & (plane_face_exit, HasPortalOn) & (progress, IsDone, 2)
+  - index: 4
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本图利用portal传递tractor beam,将bounce
+  gel运到指定位置,再借助gel跳进beam到达高处通关。首先穿过{entrance_door}进入地图。观察到beam可以通过portal从{plane_accept_beam}进入、从{plane_face_exit}射出,直通{exit_door},但问题是如何进入这段beam。由于{plane_face_exit}上方有grid
+  barrier,我们考虑从另一个隔间运出bounce gel,再借助gel跳进beam。 首先在{plane_accept_beam}和{plane_transfer}上分别shoot
+  portal,使beam从{plane_accept_beam}进入、从{plane_transfer}射出,将{gel_dropper}落下的bounce
+  gel牵引到当前房间。待足够多的gel进入当前房间后,在{plane_face_exit}上shoot一个portal,断开原有通路,使gel失去beam托举并落地。随后按最初的思路,在{plane_accept_beam}和{plane_face_exit}上shoot
+  portal,借助地上的bounce gel跳进本房间的beam,等待其将自己运到{exit_door}附近,再穿过{exit_door}即可过关。
+
+plan_english: >-
+  Use an Excursion Funnel to transport Repulsion Gel, then bounce into a redirected funnel to reach
+  the elevated exit. Enter through {entrance_door}. Routing the funnel through {plane_accept_beam} and
+  {plane_face_exit} would carry you toward {exit_door}, but entering that funnel is difficult, and
+  grating lies above {plane_face_exit}. First bring Repulsion Gel from the other compartment. Link
+  {plane_accept_beam} with {plane_transfer}, carrying gel from {gel_dropper} into the current room.
+  Once enough gel has arrived, shoot a portal onto {plane_face_exit} to break the old route;
+  unsupported gel falls onto the floor. Then link {plane_accept_beam} with {plane_face_exit}, bounce
+  from the gel into the funnel, and ride toward {exit_door}. Pass through the door.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - property_transport
+  - surface_state
+  - launch_or_force
+  constraints:
+  - state_maintenance_or_release
+  - resource_reconfiguration
+  dependency_chains:
+  - chain:
+    - property_transport
+    - launch_or_force
+    - surface_state
+    - launch_or_force
+    evidence: 先把 funnel 从 {plane_accept_beam} 路由至 {plane_transfer},牵引 Repulsion Gel 进入当前房间；打断旧路由解除托举,使
+      gel 落地形成弹跳面；玩家借该面跳入通往出口的 funnel,再由牵引运至出口。最后运送共同需要弹跳到达和出口侧 funnel 路由。
+  - chain:
+    - property_transport
+    - launch_or_force
+    evidence: 供胶落地后,把 funnel 从 {plane_accept_beam} 改路由至 {plane_face_exit},其作用位置通向出口；该牵引接住借 Repulsion Gel
+      弹入的玩家。此段与弹跳面共同使能出口运送,非前一段 gel 运输的重复子链。

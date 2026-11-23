@@ -1,0 +1,117 @@
+schema_version: 1
+
+map_id: 14767776795833104909/1784117749
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 24
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 345
+  fizzler:
+    targetname: barrierhazard5_brush
+    classname: trigger_portal_cleanser
+    entity_index: 12
+  faith_plate:
+    targetname: catapult8-trigger
+    classname: trigger_catapult
+    entity_index: 14
+
+geometry:
+  plane_momentum:
+    type: plane
+    corner: [256.995, 1278.33, 0.03125]
+    u_corner: [383.969, 1279.61, 0.634274]
+    v_corner: [256.464, 1152.12, 0.0312538]
+  plane_near_exit:
+    type: plane
+    corner: [1024.23, 639.565, 128.031]
+    u_corner: [897.142, 639.969, 128.323]
+    v_corner: [1023.6, 512.431, 128.031]
+  plane_vertical:
+    type: plane
+    corner: [384.645, 383.318, 639.969]
+    u_corner: [384.031, 256.767, 638.682]
+    v_corner: [384.031, 383.126, 514.604]
+  volume_inside_fizzler:
+    type: volume
+    corner: [1146.97, 256.031, 129.069]
+    u_corner: [1151.97, 259.372, 258.622]
+    v_corner: [960.006, 256.031, 128.774]
+    w_corner: [1151.97, 513.475, 128.26]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - fizzler
+  - faith_plate
+  - plane_momentum
+  - plane_near_exit
+  - plane_vertical
+
+triggers:
+  - target: faith_plate
+    output: OnCatapulted
+  - target: plane_momentum
+    output: OnStartTouchPortal
+  - target: plane_near_exit
+    output: OnStartTouchPortal
+  - target: plane_vertical
+    output: OnStartTouchPortal
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (volume_inside_fizzler, PlayerInside) & ((plane_momentum, HasPortalOn) | (plane_vertical, HasPortalOn))
+  - index: 3
+    predicate: (plane_momentum, HasPortalOn) & (plane_near_exit, HasPortalOn)
+  - index: 4
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本图关键是两次利用{faith_plate}弹飞获取速度:第一次借坠落速度飞过{fizzler}右侧上方的狭窄隧道,打通fizzler内侧与外侧的通路;第二次再借{faith_plate}飞上{exit_door}所在高台。
+  流程:穿过{entrance_door}进入地图,先在{plane_vertical}上shoot blue
+  portal。踩上{faith_plate}被弹飞,快落到{plane_momentum}时向其shoot orange portal;高速进入orange
+  portal后动量被保留,从{plane_vertical}飞出,落入{fizzler}内侧的{volume_inside_fizzler}。在{plane_near_exit}上shoot
+  blue portal,穿blue portal回到{faith_plate}旁;再踩{faith_plate}弹飞进orange
+  portal,从{plane_near_exit}飞出,被上方倾斜平面碰一下后落到{exit_door}所在平面,进入{exit_door}通关。
+
+plan_english: >-
+  Use {faith_plate} twice to gain launch speed. The first launch sends you through the narrow tunnel
+  above and to the right of {fizzler}, connecting its inner and outer sides; the second reaches the
+  exit platform. Enter through {entrance_door} and place a blue portal on {plane_vertical}. Step onto
+  {faith_plate} and place an orange portal on {plane_momentum} just before landing. Fall into the
+  orange portal, fly out of {plane_vertical}, and land in {volume_inside_fizzler}. Move the blue
+  portal to {plane_near_exit} and enter it to return beside {faith_plate}. Launch from the plate again
+  into the orange portal, fly out of {plane_near_exit}, and collide with the overhead sloped surface
+  to land on the exit platform. Pass through {exit_door}.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - portal_connectivity
+  - momentum_transport
+  - launch_or_force
+  constraints:
+  - resource_reconfiguration
+  - in_motion_operation
+  - lifecycle_or_hazard
+  dependency_chains:
+  - chain:
+    - launch_or_force
+    - momentum_transport
+    evidence: 第一次 {faith_plate} 发射后下落,落地前在 {plane_momentum} 射 portal；入射运动经 {plane_vertical} 出口重定向,使玩家通过
+      {fizzler} 上方窄隧道到其内侧。
+  - chain:
+    - launch_or_force
+    - momentum_transport
+    evidence: 普通 portal 返回发射板后再次借 {faith_plate} 获得速度,落入 {plane_momentum} 并从 {plane_near_exit} 飞出；经上方斜面碰撞落上出口平台。

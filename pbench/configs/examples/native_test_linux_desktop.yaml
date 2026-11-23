@@ -1,0 +1,9 @@
+# Normal authenticated Steam session; attach instead of spawning another game.
+track: main
+harness: pbench_baseline_harness
+model: close_weights/openai_6_1_sol_xhigh
+runtime_config: ../runtime/linux_desktop.yaml
+environment:
+  map_yaml: ../../maps/specs/10704235264380779382_1770609788.yaml
+run:
+  output_dir: ../../../data/run_data/vlm-linux-desktop

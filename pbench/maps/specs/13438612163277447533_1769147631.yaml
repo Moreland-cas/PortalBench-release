@@ -1,0 +1,120 @@
+schema_version: 1
+
+map_id: 13438612163277447533/1769147631
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 31
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 333
+  gel_dropper:
+    classname: func_clip_vphysics
+    entity_index: 211
+  laser_catcher:
+    targetname: lasercatch6-laser_catcher
+    classname: prop_laser_catcher
+    entity_index: 210
+  laser_emitter:
+    targetname: laseremit5-laser
+    classname: env_portal_laser
+    entity_index: 206
+
+geometry:
+  plane_opposite_catcher:
+    type: plane
+    corner: [3.00349, 1023.97, 124.628]
+    u_corner: [0.179001, 1023.97, 3.70187]
+    v_corner: [125.113, 1023.97, 124.397]
+  plane_below_gel:
+    type: plane
+    corner: [1.13995, 1019.58, 0.03125]
+    u_corner: [0.03125, 898.55, 1.04797]
+    v_corner: [123.098, 1022.9, 0.03125]
+  upper_plane:
+    type: plane
+    corner: [0.03125, 514.057, 508.111]
+    u_corner: [0.03125, 515.299, 386.033]
+    v_corner: [0.03125, 767.318, 510.708]
+  plane_opposite_laser:
+    type: plane
+    corner: [512.031, 1023.45, 381.388]
+    u_corner: [513.368, 1023.33, 256.031]
+    v_corner: [512.031, 770.537, 382.965]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - gel_dropper
+  - laser_catcher
+  - laser_emitter
+  - plane_opposite_catcher
+  - plane_below_gel
+  - upper_plane
+  - plane_opposite_laser
+
+triggers:
+  - target: plane_opposite_catcher
+    output: OnStartTouchPortal
+  - target: plane_below_gel
+    output: OnStartTouchPortal
+  - target: upper_plane
+    output: OnStartTouchPortal
+  - target: plane_opposite_laser
+    output: OnStartTouchPortal
+  - target: laser_catcher
+    output: OnPowered
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (plane_below_gel, HasPortalOn) & (plane_opposite_catcher, HasPortalOn)
+  - index: 3
+    predicate: (upper_plane, HasPortalOn) & (plane_opposite_catcher, HasPortalOn) & (progress, IsDone, 2)
+  - index: 4
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本图主要利用speed
+  gel加速、穿越portal时动量不变,以及portal可传导laser的性质。首先穿过{entrance_door}进入地图,接下来需要到达{exit_door}所在高台:在{plane_below_gel}和{plane_opposite_catcher}上shoot
+  portal,使speed
+  gel落入{plane_below_gel}上的portal,从{plane_opposite_catcher}飞出并覆盖其前方平面。随后在{plane_opposite_catcher}和{upper_plane}上构造portal对,踩着speed
+  gel加速冲进{plane_opposite_catcher}上的portal,从{upper_plane}飞出到达高台。到达后,在{laser_emitter}发出的laser照射到{plane_opposite_laser}上的位置shoot
+  blue portal,再朝{plane_opposite_catcher}上shoot orange
+  portal,使laser穿过portal激活{laser_catcher}。此时{exit_door}打开,进入即可通关。
+
+plan_english: >-
+  Use Propulsion Gel to build speed, retain it through portals, and then redirect the laser to open
+  the exit. Enter through {entrance_door}. Link {plane_below_gel} with {plane_opposite_catcher}; gel
+  enters {plane_below_gel}, emerges from {plane_opposite_catcher}, and coats the floor in front of it.
+  Next link {plane_opposite_catcher} with {upper_plane}. Accelerate along the gel into
+  {plane_opposite_catcher} and fly out of {upper_plane} onto the exit platform. From there, place a
+  blue portal where the laser from {laser_emitter} strikes {plane_opposite_laser}, then an orange
+  portal on {plane_opposite_catcher}. The redirected laser powers {laser_catcher}. Pass through the
+  opened {exit_door}.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - momentum_transport
+  - property_transport
+  - surface_state
+  constraints:
+  - state_maintenance_or_release
+  - resource_reconfiguration
+  dependency_chains:
+  - chain:
+    - property_transport
+    - surface_state
+    - momentum_transport
+    evidence: 将 Propulsion Gel 从 {plane_below_gel} 路由至 {plane_opposite_catcher} 前形成跑道,改连 {upper_plane}
+      后用该表面加速进入 portal,从高处出口飞上平台。

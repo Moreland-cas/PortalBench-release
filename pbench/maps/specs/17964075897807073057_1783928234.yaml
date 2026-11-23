@@ -1,0 +1,107 @@
+schema_version: 1
+
+map_id: 17964075897807073057/1783928234
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 19
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 312
+  gel_dropper:
+    classname: func_clip_vphysics
+    entity_index: 210
+
+geometry:
+  plane_opposite_dropper:
+    type: plane
+    corner: [255.01, 0.03125, 126.567]
+    u_corner: [256.171, 0.0312347, 2.01911]
+    v_corner: [127.613, 0.03125, 126.667]
+  plane_near_dropper:
+    type: plane
+    corner: [254.247, 767.611, 511.969]
+    u_corner: [129.131, 765.748, 511.969]
+    v_corner: [255.344, 640.786, 511.969]
+  plane_near_exit:
+    type: plane
+    corner: [770.339, 258.264, 511.969]
+    u_corner: [769.345, 381.414, 511.969]
+    v_corner: [894.706, 257.984, 511.969]
+  dropper_volume:
+    type: volume
+    corner: [0.03125, 766.613, 258.182]
+    u_corner: [0.0312347, 511.755, 257.386]
+    v_corner: [380.453, 764.514, 256.031]
+    w_corner: [0.03125, 767.791, 386.233]
+  plane_below_dropper:
+    type: plane
+    corner: [128.127, 639.896, 256.031]
+    u_corner: [2.88396, 640.76, 256.031]
+    v_corner: [127.633, 764.882, 256.031]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - gel_dropper
+  - plane_opposite_dropper
+  - plane_near_dropper
+  - plane_near_exit
+  - plane_below_dropper
+
+triggers:
+  - target: plane_opposite_dropper
+    output: OnStartTouchPortal
+  - target: plane_near_dropper
+    output: OnStartTouchPortal
+  - target: plane_near_exit
+    output: OnStartTouchPortal
+  - target: plane_below_dropper
+    output: OnStartTouchPortal
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (dropper_volume, PlayerInside)
+  - index: 3
+    predicate: (plane_near_exit, HasPortalOn) & (plane_below_dropper, HasPortalOn)
+  - index: 4
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本图相对容易,主要利用portal转移bounce gel,并借助其增强弹跳到达更高处。穿过{entrance_door}进入地图后,思路是让bounce
+  gel覆盖{plane_near_exit}下方的地面,再借gel弹上{exit_door}所在平台:先在{plane_near_dropper}和{plane_opposite_dropper}上shoot
+  portal,穿过portal到达{dropper_volume};在{plane_below_dropper}上shoot blue
+  portal,再到{plane_near_exit}下方朝其shoot orange portal,bounce gel便会经portal落下覆盖地面;最后利用bounce
+  gel,即可到达{exit_door}所在高台,穿过{exit_door}过关。
+
+plan_english: >-
+  Transport Repulsion Gel to the floor below {plane_near_exit}, then bounce onto the exit platform.
+  Enter through {entrance_door}. Link {plane_near_dropper} with {plane_opposite_dropper} and pass
+  through to {dropper_volume}. Place a blue portal on {plane_below_dropper}, then go beneath
+  {plane_near_exit} and place an orange portal on it. Gel passes through and coats the floor below.
+  Bounce from that patch onto the exit platform and pass through {exit_door}.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - portal_connectivity
+  - property_transport
+  - surface_state
+  constraints:
+  - resource_reconfiguration
+  dependency_chains:
+  - chain:
+    - property_transport
+    - surface_state
+    evidence: 先普通 portal 到 {dropper_volume},再把 Repulsion Gel 从 {plane_below_dropper} 经 {plane_near_exit}
+      路由至出口下方地面；玩家借新弹跳面登台。

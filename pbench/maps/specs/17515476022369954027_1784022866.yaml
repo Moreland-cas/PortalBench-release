@@ -1,0 +1,145 @@
+schema_version: 1
+
+map_id: 17515476022369954027/1784022866
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 36
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 379
+  relay_to_exit:
+    targetname: laserrelay145195-relay
+    classname: prop_laser_relay
+    entity_index: 209
+  fizzler:
+    targetname: barrierhazard162243_brush
+    classname: trigger_portal_cleanser
+    entity_index: 12
+  relay_to_lift:
+    targetname: laserrelay226480-relay
+    classname: prop_laser_relay
+    entity_index: 242
+  lift_platform:
+    targetname: pistonlift196488-lift_platform
+    classname: func_movelinear
+    entity_index: 228
+  laser_emitter:
+    targetname: laseremit216582-laser
+    classname: env_portal_laser
+    entity_index: 240
+
+geometry:
+  plane_face_exit:
+    type: plane
+    corner: [897.071, 0.0312347, 128.285]
+    u_corner: [769.809, 0.03125, 125.908]
+    v_corner: [894.155, 0.03125, 1.19183]
+  plane_above_exit:
+    type: plane
+    corner: [767.515, 513.288, 511.969]
+    u_corner: [896.654, 512.818, 511.969]
+    v_corner: [767.437, 641.594, 511.969]
+  plane_accept_laser:
+    type: plane
+    corner: [128.85, 0.03125, 127.232]
+    u_corner: [127.146, 0.0312347, 0.445316]
+    v_corner: [0.789627, 0.03125, 126.84]
+  plane_face_lift:
+    type: plane
+    corner: [512.568, 0.268829, 255.969]
+    u_corner: [384.194, 0.03125, 254.44]
+    v_corner: [510.582, 0.03125, 130.128]
+  volume_up:
+    type: volume
+    corner: [509.617, 386.513, 384.031]
+    u_corner: [511.969, 385.259, 511.641]
+    v_corner: [386.917, 385.673, 384.031]
+    w_corner: [509.878, 650.247, 384.031]
+  volume_near_exit:
+    type: volume
+    corner: [642.646, 386.315, 0.03125]
+    u_corner: [645.545, 765.673, 0.03125]
+    v_corner: [1023.97, 401.753, 0.823364]
+    w_corner: [640.031, 389.428, 184.132]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - relay_to_exit
+  - fizzler
+  - relay_to_lift
+  - lift_platform
+  - laser_emitter
+  - plane_face_exit
+  - plane_above_exit
+  - plane_accept_laser
+  - plane_face_lift
+
+triggers:
+  - target: plane_face_exit
+    output: OnStartTouchPortal
+  - target: plane_above_exit
+    output: OnStartTouchPortal
+  - target: plane_accept_laser
+    output: OnStartTouchPortal
+  - target: plane_face_lift
+    output: OnStartTouchPortal
+  - target: relay_to_exit
+    output: OnPowered
+  - target: relay_to_lift
+    output: OnPowered
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (volume_up, PlayerInside)
+  - index: 3
+    predicate: (volume_near_exit, PlayerInside) & (plane_accept_laser, HasPortalOn)
+  - index: 4
+    predicate: (plane_face_exit, HasPortalOn) & (plane_accept_laser, HasPortalOn)
+  - index: 5
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本图思路:用portal将laser从{plane_accept_laser}转移到{plane_face_exit}以激活{relay_to_exit}。难点在于在{plane_accept_laser}放好portal后,穿过fizzler去{plane_face_exit}时已放的portal会消失;解决方案是先到{volume_up}处,借那里的grid
+  barrier在不被fizzler阻挡的情况下把portal放到另一房间。首先穿过{entrance_door}进入地图,走上{lift_platform},在{plane_face_lift}与{plane_accept_laser}上放portal,使laser经portal激活{relay_to_lift},{lift_platform}便将你抬升到{volume_up}。走到grid跟前,在{plane_above_exit}上放blue
+  portal,再在{plane_accept_laser}上放orange portal并穿过,到达{volume_near_exit};随后在{plane_face_exit}上放blue
+  portal激活{relay_to_exit},{exit_door}打开,穿过即可通关。
+
+plan_english: >-
+  Redirect the laser from {plane_accept_laser} to {plane_face_exit} to power {relay_to_exit}. Crossing
+  the Fizzler between the rooms would erase an already placed portal, so first reach {volume_up} and
+  shoot through its grating instead. Enter through {entrance_door} and board {lift_platform}. Link
+  {plane_face_lift} with {plane_accept_laser}, powering {relay_to_lift} so the lift raises you to
+  {volume_up}. Approach the grating, place a blue portal on {plane_above_exit}, and an orange portal
+  on {plane_accept_laser}. Pass through to {volume_near_exit}. Move the blue portal to
+  {plane_face_exit}, powering {relay_to_exit}. Pass through the opened {exit_door}.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - portal_connectivity
+  - property_transport
+  - launch_or_force
+  constraints:
+  - state_maintenance_or_release
+  - resource_reconfiguration
+  - lifecycle_or_hazard
+  dependency_chains:
+  - chain:
+    - property_transport
+    - launch_or_force
+    - portal_connectivity
+    evidence: 将 laser 经 {plane_accept_laser} 与 {plane_face_lift} 路由激活 {relay_to_lift},使 {lift_platform}
+      承载玩家升至 {volume_up}。该高度提供透过 grid 向另一房间 {plane_above_exit} 放 portal 的射线通路,不必穿过会清除 portal 的 {fizzler}；随后与
+      {plane_accept_laser} 建立通路并进入 {volume_near_exit}。升高提供的是建立且保留该通路所需的可见性与可达条件。

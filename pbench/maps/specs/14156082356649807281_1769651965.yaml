@@ -1,0 +1,133 @@
+schema_version: 1
+
+map_id: 14156082356649807281/1769651965
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 45
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 394
+  speed_gel_dropper:
+    classname: func_clip_vphysics
+    entity_index: 223
+  bounce_gel_dropper:
+    classname: func_clip_vphysics
+    entity_index: 227
+
+geometry:
+  plane_below_speed_gel_dropper:
+    type: plane
+    corner: [130.643, 639.969, 258.731]
+    u_corner: [130.074, 518.461, 256.031]
+    v_corner: [252.643, 639.969, 256.989]
+  plane_below_bounce_gel_dropper:
+    type: plane
+    corner: [1154.53, 639.969, 259.644]
+    u_corner: [1152.03, 512.225, 258.976]
+    v_corner: [1278.95, 639.969, 257.395]
+  plane_opposite_exit:
+    type: plane
+    corner: [1023.97, 1533.33, 381.955]
+    u_corner: [1023.97, 1534.35, 256.557]
+    v_corner: [1023.97, 1409.02, 379.657]
+  plane_angled:
+    type: plane
+    corner: [640.558, 256.031, 383.689]
+    u_corner: [766.137, 256.418, 384.668]
+    v_corner: [641.037, 319.554, 494.012]
+  plane_under:
+    type: plane
+    corner: [1023.97, 1151.05, 129.44]
+    u_corner: [1023.97, 1147.98, 254.343]
+    v_corner: [1023.97, 770.482, 131.784]
+  volume_exit:
+    type: volume
+    corner: [384.031, 1153.66, 256.327]
+    u_corner: [384.031, 1533.66, 257.254]
+    v_corner: [384.031, 1153.21, 384.914]
+    w_corner: [1023.97, 1153.82, 257.151]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - speed_gel_dropper
+  - bounce_gel_dropper
+  - plane_below_speed_gel_dropper
+  - plane_below_bounce_gel_dropper
+  - plane_opposite_exit
+  - plane_angled
+
+triggers:
+  - target: plane_below_speed_gel_dropper
+    output: OnStartTouchPortal
+  - target: plane_below_bounce_gel_dropper
+    output: OnStartTouchPortal
+  - target: plane_opposite_exit
+    output: OnStartTouchPortal
+  - target: plane_angled
+    output: OnStartTouchPortal
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (plane_below_speed_gel_dropper, HasPortalOn) & (plane_angled, HasPortalOn)
+  - index: 3
+    predicate: (volume_exit, PlayerInside)
+  - index: 4
+    predicate: (plane_below_bounce_gel_dropper, HasPortalOn) & (plane_opposite_exit, HasPortalOn)
+  - index: 5
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本图利用speed gel加速、bounce gel增强弹跳,以及gel和人可穿过portal的特性。先穿过{entrance_door}进入地图,第一个目标是借助speed
+  gel飞到{volume_exit}。来到{speed_gel_dropper}所在隔间,朝{plane_below_speed_gel_dropper} shoot blue
+  portal,再朝{plane_angled}shoot orange portal,让speed gel覆盖{plane_angled}前方的地面。随后借助speed
+  gel加速冲上指向{volume_exit}的斜坡,飞入{volume_exit}。观察到{exit_door}位于高台上,因此计划让bounce
+  gel穿过{plane_opposite_exit},覆盖出口前方的地面,再弹跳上{exit_door}所在的平台。此时{plane_angled}上应仍有orange
+  portal。朝{plane_opposite_exit}shoot blue portal,穿过blue
+  portal回到{plane_angled}下方。接着进入{bounce_gel_dropper}所在房间,朝{plane_below_bounce_gel_dropper}shoot
+  orange portal,让bounce gel穿过portal,覆盖{exit_door}前方的地面。再次借助最初的speed gel到达{volume_exit},再通过bounce
+  gel跳上{exit_door}所在的平台,进入{exit_door}即可通关。
+
+plan_english: >-
+  Use Propulsion Gel for speed, Repulsion Gel for height, and portals to transport gel and travel.
+  Enter through {entrance_door}. First reach {volume_exit}: go to the compartment holding
+  {speed_gel_dropper}, place a blue portal on {plane_below_speed_gel_dropper}, and an orange portal on
+  {plane_angled}. Let Propulsion Gel coat the floor before {plane_angled}. Accelerate along it and up
+  the ramp toward {volume_exit}, launching into that region. The exit {exit_door} is elevated, so next
+  send Repulsion Gel through {plane_opposite_exit} to coat the ground below. Keep the orange portal on
+  {plane_angled}, place a blue portal on {plane_opposite_exit}, and enter the blue portal to return
+  beneath {plane_angled}. Go to the room holding {bounce_gel_dropper} and move the orange portal to
+  {plane_below_bounce_gel_dropper}, sending Repulsion Gel to the exit area. Use the original
+  Propulsion Gel route to reach {volume_exit} again, then bounce onto the exit platform and pass
+  through {exit_door}.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - portal_connectivity
+  - property_transport
+  - surface_state
+  constraints:
+  - resource_reconfiguration
+  dependency_chains:
+  - chain:
+    - property_transport
+    - surface_state
+    evidence: 将 Propulsion Gel 经 {plane_below_speed_gel_dropper} 与 {plane_angled} 路由形成跑道,玩家利用加速表面冲上斜坡飞到
+      {volume_exit}；该飞行动作没有穿 portal。
+  - chain:
+    - property_transport
+    - surface_state
+    evidence: 通过普通 portal 返回后,把 Repulsion Gel 经 {plane_below_bounce_gel_dropper} 与 {plane_opposite_exit}
+      路由到出口前地面,玩家用新弹跳面上出口高台。

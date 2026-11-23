@@ -1,0 +1,129 @@
+schema_version: 1
+
+map_id: 13851388393523449602/1770777073
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 32
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 331
+  laser_emitter:
+    targetname: laseremit6-laser
+    classname: env_portal_laser
+    entity_index: 209
+  laser_catcher_platform:
+    targetname: lasercatch470558-laser_catcher
+    classname: prop_laser_catcher
+    entity_index: 229
+  piston_platform:
+    targetname: raillift318251-track_lift_movelinear
+    classname: func_movelinear
+    entity_index: 221
+  laser_catcher_exit:
+    targetname: lasercatch5-laser_catcher
+    classname: prop_laser_catcher
+    entity_index: 206
+
+geometry:
+  plane_opposite_laser:
+    type: plane
+    corner: [259.541, 0.03125, 125.517]
+    u_corner: [256.035, 0.03125, 2.62297]
+    v_corner: [256.031, 125.073, 126.734]
+  plane_opposite_lower_catcher:
+    type: plane
+    corner: [639.969, 510.559, 125.813]
+    u_corner: [639.969, 511.349, 2.00864]
+    v_corner: [639.969, 385.517, 124.892]
+  plane_opposite_upper_catcher:
+    type: plane
+    corner: [511.085, 0.03125, 382.168]
+    u_corner: [511.534, 0.03125, 257.255]
+    v_corner: [385.308, 0.03125, 382.443]
+  platform_upper_emitter:
+    type: volume
+    corner: [639.199, 0.03125, 256.045]
+    u_corner: [639.134, 0.03125, 383.921]
+    v_corner: [638.649, 126.745, 256.031]
+    w_corner: [385.256, 1.52784, 256.031]
+  platform_near_exit:
+    type: volume
+    corner: [639.969, 764.243, 258.271]
+    u_corner: [639.969, 507.857, 256.81]
+    v_corner: [639.969, 764.897, 388.235]
+    w_corner: [257.882, 767.969, 258.553]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - laser_emitter
+  - laser_catcher_platform
+  - piston_platform
+  - laser_catcher_exit
+  - plane_opposite_laser
+  - plane_opposite_lower_catcher
+  - plane_opposite_upper_catcher
+
+triggers:
+  - target: plane_opposite_laser
+    output: OnStartTouchPortal
+  - target: plane_opposite_lower_catcher
+    output: OnStartTouchPortal
+  - target: plane_opposite_upper_catcher
+    output: OnStartTouchPortal
+  - target: laser_catcher_platform
+    output: OnPowered
+  - target: laser_catcher_exit
+    output: OnPowered
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (platform_upper_emitter, PlayerInside)
+  - index: 3
+    predicate: (platform_near_exit, PlayerInside)
+  - index: 4
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本图通过portal引导laser激活开关,并借助移动platform抵达不同区域,考察实时控制能力。
+  穿过{entrance_door}进入地图,在{plane_opposite_laser}和{plane_opposite_upper_catcher}上分别shoot
+  portal,穿过portal到达{platform_upper_emitter}。随后站在高台上,再次朝{plane_opposite_laser}和{plane_opposite_upper_catcher}
+  shoot portal,使laser穿过portal照入{laser_catcher_platform},激活{piston_platform}。
+  等{piston_platform}靠近时登上去,抵达{exit_door}所在平台时跳上该平台。最后在{plane_opposite_laser}和{plane_opposite_lower_catcher}上shoot
+  portal,引导laser激活{laser_catcher_exit},打开{exit_door},穿过{exit_door}即可通关。
+
+plan_english: >-
+  Redirect the laser to activate a moving platform, timing your transfers carefully. Enter through
+  {entrance_door}, link {plane_opposite_laser} with {plane_opposite_upper_catcher}, and pass through
+  to {platform_upper_emitter}. From the elevated position, adjust the portals on those same surfaces
+  so the laser powers {laser_catcher_platform}, activating {piston_platform}. Board it when it
+  approaches, then jump off onto the exit platform when aligned. Finally link {plane_opposite_laser}
+  with {plane_opposite_lower_catcher} to power {laser_catcher_exit}. Pass through the opened
+  {exit_door}.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - portal_connectivity
+  - property_transport
+  - launch_or_force
+  constraints:
+  - state_maintenance_or_release
+  - resource_reconfiguration
+  dependency_chains:
+  - chain:
+    - property_transport
+    - launch_or_force
+    evidence: 从高台调整 {plane_opposite_laser} 与 {plane_opposite_upper_catcher} 的 portal,将 laser 路由到 {laser_catcher_platform}
+      激活 {piston_platform}；平台随后承载玩家到出口平台。

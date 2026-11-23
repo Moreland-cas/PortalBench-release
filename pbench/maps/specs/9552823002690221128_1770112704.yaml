@@ -1,0 +1,108 @@
+schema_version: 1
+
+map_id: 9552823002690221128/1770112704
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 36
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 337
+  gel_dropper:
+    classname: func_clip_vphysics
+    entity_index: 217
+  laser_catcher:
+    targetname: lasercatch6-laser_catcher
+    classname: prop_laser_catcher
+    entity_index: 214
+  button:
+    targetname: button9-button
+    classname: prop_floor_button
+    entity_index: 221
+  laser_emitter:
+    targetname: laseremit5-laser
+    classname: env_portal_laser
+    entity_index: 211
+
+geometry:
+  plane_near_exit:
+    type: plane
+    corner: [384.031, 640.231, 250.263]
+    u_corner: [384.031, 641.867, 132.333]
+    v_corner: [384.031, 765.143, 256.749]
+  plane_opposite_laser:
+    type: plane
+    corner: [127.866, 128.031, 127.007]
+    u_corner: [127.177, 128.031, 2.86086]
+    v_corner: [0.924194, 128.031, 125.433]
+  exit_volume:
+    type: volume
+    corner: [384.031, 897.708, 129.227]
+    u_corner: [384.031, 1150.14, 128.649]
+    v_corner: [384.031, 896.429, 382.557]
+    w_corner: [895.969, 898.111, 128.599]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - gel_dropper
+  - laser_catcher
+  - button
+  - laser_emitter
+  - plane_near_exit
+  - plane_opposite_laser
+
+triggers:
+  - target: button
+    output: OnPressed
+  - target: plane_near_exit
+    output: OnStartTouchPortal
+  - target: plane_opposite_laser
+    output: OnStartTouchPortal
+  - target: laser_catcher
+    output: OnPowered
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (plane_opposite_laser, HasPortalOn) & (plane_near_exit, HasPortalOn) & (button, IsPressed)
+  - index: 3
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本图利用laser可穿过portal及bounce gel可增加弹跳的性质,先激活{gel_dropper},再借助落下的bounce
+  gel跳上{exit_door}所在平台。首先穿过{entrance_door}进入地图,来到{laser_emitter}所在小隔间,向{plane_opposite_laser}射击blue
+  portal,再返回大厅向{plane_near_exit}射击orange
+  portal。随后站上{button}激活{laser_emitter},使laser穿过portal激活{laser_catcher},此时{gel_dropper}落下一滴bounce
+  gel覆盖地面。借助bounce gel弹跳至{exit_door}所在平台,再穿过{exit_door}即可通关。
+
+plan_english: >-
+  Route the laser through portals to activate {gel_dropper}, then use Repulsion Gel to bounce onto the
+  exit platform. Enter through {entrance_door}. Go to the small compartment containing {laser_emitter}
+  and place a blue portal on {plane_opposite_laser}. Return to the main room and place an orange
+  portal on {plane_near_exit}. Stand on {button} to activate {laser_emitter}; the laser passes through
+  and powers {laser_catcher}, making {gel_dropper} release a blob of Repulsion Gel onto the floor.
+  Bounce from the coated patch onto the exit platform and pass through {exit_door}.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - property_transport
+  - surface_state
+  constraints:
+  - state_maintenance_or_release
+  dependency_chains:
+  - chain:
+    - property_transport
+    - surface_state
+    evidence: 站在 {button} 激活激光,经 {plane_opposite_laser} 与 {plane_near_exit} 路由后照到 {laser_catcher},使 {gel_dropper}
+      释放 Repulsion Gel 涂覆地面；随后利用该弹跳面跳上出口平台。接收器触发供胶连接了激光路由和表面属性。

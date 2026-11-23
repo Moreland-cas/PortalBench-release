@@ -1,0 +1,139 @@
+schema_version: 1
+
+map_id: 16488832208559852072/1770774345
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 31
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 356
+  flipPanel:
+    targetname: flipPanel5-flipping_panel
+    classname: func_door_rotating
+    entity_index: 12
+  faith_plate:
+    targetname: catapult6-trigger
+    classname: trigger_catapult
+    entity_index: 14
+  ped_button:
+    targetname: button8-button
+    classname: prop_button
+    entity_index: 214
+
+geometry:
+  plane_low:
+    type: plane
+    corner: [257.155, 257.276, 0.03125]
+    u_corner: [256.279, 256.031, 126.273]
+    v_corner: [256.031, 381.929, 0.984467]
+  plane_face_ped:
+    type: plane
+    corner: [0.03125, 256.639, 128.384]
+    u_corner: [0.03125, 256.118, 256.446]
+    v_corner: [0.0312347, 383.129, 130.827]
+  plane_panel:
+    type: plane
+    corner: [384.78, 510.486, 0.0312653]
+    u_corner: [509.779, 511.196, 0.03125]
+    v_corner: [383.37, 385.71, 0.0312653]
+    active_when: once (ped_button, IsPressed)
+  plane_high:
+    type: plane
+    corner: [127.124, 640.031, 383.181]
+    u_corner: [127.534, 640.042, 511.969]
+    v_corner: [0.865326, 640.031, 385.129]
+  volume_mid:
+    type: volume
+    corner: [0.0312347, 1149.66, 129.227]
+    u_corner: [0.03125, 1148.93, 256.448]
+    v_corner: [0.0312424, 896.852, 129.549]
+    w_corner: [511.038, 1150.99, 128.031]
+  plane_exit:
+    type: plane
+    corner: [768.632, 639.433, 0.03125]
+    u_corner: [768.233, 513.617, 0.0312538]
+    v_corner: [894.717, 640.857, 0.0312538]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - flipPanel
+  - faith_plate
+  - ped_button
+  - plane_low
+  - plane_face_ped
+  - plane_panel
+  - plane_high
+  - plane_exit
+
+triggers:
+  - target: faith_plate
+    output: OnCatapulted
+  - target: ped_button
+    output: OnPressed
+  - target: plane_low
+    output: OnStartTouchPortal
+  - target: plane_face_ped
+    output: OnStartTouchPortal
+  - target: plane_panel
+    output: OnStartTouchPortal
+  - target: plane_high
+    output: OnStartTouchPortal
+  - target: plane_exit
+    output: OnStartTouchPortal
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (ped_button, HasBeenPressed)
+  - index: 3
+    predicate: (volume_mid, PlayerInside)
+  - index: 4
+    predicate: (plane_exit, HasPortalOn) & (plane_panel, HasPortalOn)
+  - index: 5
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本图主要利用portal保持动量和改变场景连通性的特性。穿过{entrance_door}进入地图后,在{plane_low}和{plane_face_ped}上分别shoot
+  portal,穿过portal到达{ped_button}旁并按下,激活{flipPanel},使{plane_panel}翻转,露出shootable的{plane_panel}。随后在{plane_panel}和{plane_high}上分别shoot
+  portal,踩上{faith_plate}被弹飞,高速落入{plane_panel}上的portal,从{plane_high}飞出并落入{volume_mid},经此到达{exit_door}所在房间。在{plane_exit}上shoot
+  blue portal,再回到{plane_panel}旁shoot orange
+  portal,再次踩上{faith_plate},高速落入{plane_panel}上的portal,从{plane_exit}上的portal向上飞出,碰撞斜面后到达{exit_door}所在平台,进入{exit_door}即可通关。
+
+plan_english: >-
+  Use portals for travel and retain your launch speed through them. Enter through {entrance_door},
+  link {plane_low} with {plane_face_ped}, and pass through to {ped_button}. Press it to activate
+  {flipPanel}, exposing the portal-compatible face of {plane_panel}. Link {plane_panel} with
+  {plane_high}, then step onto {faith_plate}. Fall rapidly into {plane_panel}, fly out of
+  {plane_high}, and land in {volume_mid}, reaching the exit room. Place a blue portal on {plane_exit},
+  return beside {plane_panel}, and place an orange portal there. Use {faith_plate} again, fall into
+  {plane_panel}, and fly upward from {plane_exit}. The overhead slope redirects you onto the exit
+  platform. Pass through {exit_door}.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - portal_connectivity
+  - momentum_transport
+  - launch_or_force
+  constraints:
+  - resource_reconfiguration
+  dependency_chains:
+  - chain:
+    - launch_or_force
+    - momentum_transport
+    evidence: '{faith_plate} 将玩家弹高,玩家高速落入 {plane_panel} 的 portal,从 {plane_high} 飞出并落在 {volume_mid}。'
+  - chain:
+    - launch_or_force
+    - momentum_transport
+    evidence: 把出口改至 {plane_exit} 后再次踩 {faith_plate},利用发射后的下落速度穿 portal 向上飞出,经斜面碰撞落上出口平台。

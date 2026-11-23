@@ -1,0 +1,139 @@
+schema_version: 1
+
+map_id: 14463160878010906227/1784534069
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 45
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 368
+  cube_dropper:
+    targetname: cubedropper64056-cube_dropper_model
+    classname: prop_dynamic
+    entity_index: 253
+  button_to_laser:
+    targetname: button51355-button
+    classname: prop_floor_button
+    entity_index: 246
+  pedestal_button:
+    targetname: button75862-button
+    classname: prop_button
+    entity_index: 265
+  cube:
+    targetname: cubedropper64056-cube_dropper_box
+    classname: prop_weighted_cube
+    entity_index: 49
+  button_to_exit:
+    targetname: button326426-button
+    classname: prop_floor_button
+    entity_index: 267
+  laser_field:
+    targetname: barrierhazard47468_brush
+    classname: trigger_hurt
+    entity_index: 12
+    active_when: '!(button_to_laser, IsPressed)'
+
+geometry:
+  plane_low:
+    type: plane
+    corner: [383.969, 768.776, 127.121]
+    u_corner: [383.969, 639.704, 128.146]
+    v_corner: [382.312, 768.224, 0.03125]
+  plane_high:
+    type: plane
+    corner: [382.762, 511.049, 128.031]
+    u_corner: [383.969, 511.816, 255.636]
+    v_corner: [380.203, 636.829, 128.031]
+  plane_low_inside:
+    type: plane
+    corner: [644.023, 514.876, 0.03125]
+    u_corner: [640.031, 639.92, 0.128784]
+    v_corner: [640.031, 511.406, 128.302]
+  plane_high_inside:
+    type: plane
+    corner: [640.99, 383.152, 128.031]
+    u_corner: [640.031, 384.339, 256.597]
+    v_corner: [640.031, 513.369, 127.572]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - cube_dropper
+  - button_to_laser
+  - pedestal_button
+  - cube
+  - button_to_exit
+  - laser_field
+  - plane_low
+  - plane_high
+  - plane_low_inside
+  - plane_high_inside
+
+triggers:
+  - target: button_to_laser
+    output: OnPressed
+  - target: pedestal_button
+    output: OnPressed
+  - target: cube
+    output: OnPlayerPickup
+  - target: button_to_exit
+    output: OnPressed
+  - target: plane_low
+    output: OnStartTouchPortal
+  - target: plane_high
+    output: OnStartTouchPortal
+  - target: plane_low_inside
+    output: OnStartTouchPortal
+  - target: plane_high_inside
+    output: OnStartTouchPortal
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (pedestal_button, HasBeenPressed)
+  - index: 3
+    predicate: (cube, IsOnButton, button_to_laser)
+  - index: 4
+    predicate: (plane_low, HasPortalOn) & ((plane_low_inside, HasPortalOn) | (plane_high_inside, HasPortalOn))
+  - index: 5
+    predicate: (cube, IsOnButton, button_to_exit)
+  - index: 6
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  思路仍是借助portal改变场景连通性,经{laser_field}到达{exit_door}。穿过{entrance_door}进入地图后,先在{plane_low}和{plane_high}上shoot
+  portal,穿过portal按下{pedestal_button},捡起掉落的{cube}压住{button_to_laser},{laser_field}关闭后即可进入{exit_door}所在房间。发现{exit_door}仅在{button_to_exit}被压住时才打开,而抱着{cube}直接返回会重新触发{laser_field}阻路,因此在{plane_low_inside}上shoot
+  orange portal(若此时{plane_low}上是blue
+  portal),打通两房间通路;随后经该portal回到初始房间,取回{button_to_laser}上的{cube},再穿过{plane_low}进入{exit_door}所在房间,用{cube}压住{button_to_exit}打开{exit_door};最后在{plane_low_inside}和{plane_high_inside}上shoot
+  portal构造通路,穿过portal进入{exit_door}即可通关。
+
+plan_english: >-
+  Use portals to bypass {laser_field} and carry the cube between rooms. Enter through {entrance_door}.
+  Link {plane_low} with {plane_high}, pass through, and press {pedestal_button}. Place the released
+  {cube} on {button_to_laser}, deactivating {laser_field}, then enter the exit room. The exit
+  {exit_door} opens only while {button_to_exit} is held down, but taking the cube directly back
+  through the field would reactivate it and block the route. Instead place an orange portal on
+  {plane_low_inside}, assuming the blue portal remains on {plane_low}. Return through it to the first
+  room, retrieve {cube} from {button_to_laser}, and enter {plane_low} to bring it to the exit room.
+  Place it on {button_to_exit}. Finally link {plane_low_inside} with {plane_high_inside}, pass
+  through, and enter {exit_door}.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - portal_connectivity
+  constraints:
+  - state_maintenance_or_release
+  - resource_reconfiguration
+  - lifecycle_or_hazard
+  dependency_chains: []

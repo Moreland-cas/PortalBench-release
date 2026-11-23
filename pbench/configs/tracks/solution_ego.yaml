@@ -1,0 +1,20 @@
+initial_prompt: Open the exit and complete the current chamber.
+agent_input:
+  perception: true
+  geometry_3d: true
+  layout_3d: true
+  event_feedback: true
+  execution_feedback: true
+  solution_plan: true
+  solution_language: en
+  obs_image_size:
+  - 852
+  - 480
+agent_output:
+  grounded_control: false
+  max_actions_per_decision: 5
+run:
+  count_agent_time: false
+budget:
+  game_time_seconds: 300
+  max_interactions: 300

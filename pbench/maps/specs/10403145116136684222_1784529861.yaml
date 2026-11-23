@@ -1,0 +1,115 @@
+schema_version: 1
+
+map_id: 10403145116136684222/1784529861
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 21
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 329
+  faith_plate:
+    targetname: catapult435738-trigger
+    classname: trigger_catapult
+    entity_index: 13
+  beam_emitter:
+    targetname: tbeam378833-tbeam
+    classname: prop_tractor_beam
+    entity_index: 197
+
+geometry:
+  plane_face_beam:
+    type: plane
+    corner: [1535.97, 255.643, 513.502]
+    u_corner: [1535.97, 127.11, 511.81]
+    v_corner: [1535.97, 255.778, 638.001]
+  plane_face_entrance:
+    type: plane
+    corner: [1279.17, 512.181, 639.969]
+    u_corner: [1151.35, 512.781, 639.969]
+    v_corner: [1277.8, 512.031, 516.523]
+  plane_near_exit:
+    type: plane
+    corner: [258.252, 383.345, 639.969]
+    u_corner: [256.996, 512.334, 639.969]
+    v_corner: [125.544, 383.249, 639.969]
+  volume_exit:
+    type: volume
+    corner: [1.35664, 511.969, 129.191]
+    u_corner: [2.88225, 508.731, 639.969]
+    v_corner: [381.667, 511.566, 128.031]
+    w_corner: [0.927948, 0.03125, 129.116]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - faith_plate
+  - beam_emitter
+  - plane_face_beam
+  - plane_face_entrance
+  - plane_near_exit
+
+triggers:
+  - target: faith_plate
+    output: OnCatapulted
+  - target: plane_face_beam
+    output: OnStartTouchPortal
+  - target: plane_face_entrance
+    output: OnStartTouchPortal
+  - target: plane_near_exit
+    output: OnStartTouchPortal
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (plane_face_entrance, HasPortalOn) & (plane_face_beam, HasPortalOn)
+  - index: 3
+    predicate: (volume_exit, PlayerInside)
+  - index: 4
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本图的思路是先到达{volume_exit},然后通过beam牵引到达{exit_door}所在平台。 首先穿过{entrance_door}进入地图。
+  到达{volume_exit}:可以在{plane_face_beam}和{plane_face_entrance}上分别shoot blue/orange
+  portal,此时beam会穿过portal到达{faith_plate}的上空。之后踩到{faith_plate}上,等待自己被弹飞进入上空的beam。然后一直等待beam将你牵引到{beam_emitter}附近,挣脱出beam便可落到{volume_exit}内部。
+  然后到达{exit_door}所在平台:在{plane_near_exit}和{plane_face_beam}上分别shoot blue/orange portal,此时tractor
+  beam会穿过{plane_face_beam}从{plane_near_exit}出来,我们只要进入该beam就会被牵引的越来越高。当我们的高度高过{exit_door}所在平台高度的时候,朝着{exit_door}的方向挣脱出beam即可到达终点高台。(注意这一步不要太慢,否则会被吸入{plane_near_exit}的portal内)
+  最后进入{exit_door}通关。
+
+plan_english: >-
+  First reach {volume_exit}, then use the Excursion Funnel to reach the platform holding {exit_door}.
+  Enter through {entrance_door}. Place blue and orange portals on {plane_face_beam} and
+  {plane_face_entrance}, respectively, redirecting the funnel above {faith_plate}. Step onto
+  {faith_plate} to launch into the funnel. Wait until it carries you close to {beam_emitter}, then
+  move sideways out of it and land inside {volume_exit}. Next place blue and orange portals on
+  {plane_near_exit} and {plane_face_beam}, respectively. The funnel now enters {plane_face_beam} and
+  emerges from {plane_near_exit}. Enter it and let it lift you. Once higher than the exit platform,
+  move sideways toward {exit_door} to land on the platform. Do this before the funnel draws you into
+  the portal on {plane_near_exit}. Pass through {exit_door} to finish.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - property_transport
+  - launch_or_force
+  constraints:
+  - resource_reconfiguration
+  dependency_chains:
+  - chain:
+    - property_transport
+    - launch_or_force
+    evidence: 在 {plane_face_beam} 与 {plane_face_entrance} 建立 portal 路由,将 funnel 引至 {faith_plate} 上方；发射板将玩家送入该牵引区域,funnel
+      再运送玩家到 {volume_exit}。路由使外力作用在接住玩家的位置。
+  - chain:
+    - property_transport
+    - launch_or_force
+    evidence: 到达 {volume_exit} 后改用 {plane_near_exit} 与 {plane_face_beam} 路由 funnel；出口位置的牵引将玩家抬高至出口平台以上,玩家侧向离开并落台。

@@ -1,0 +1,97 @@
+schema_version: 1
+
+map_id: 9868442510565825171/1784025317
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 22
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 342
+  faith_plate:
+    targetname: catapult247617-trigger
+    classname: trigger_catapult
+    entity_index: 13
+  turret1:
+    targetname: turret67504-turret
+    classname: npc_portal_turret_floor
+    entity_index: 615
+  turret2:
+    targetname: turret62113-turret
+    classname: npc_portal_turret_floor
+    entity_index: 4
+  turret3:
+    targetname: turret65866-turret
+    classname: npc_portal_turret_floor
+    entity_index: 186
+  turret4:
+    targetname: turret66775-turret
+    classname: npc_portal_turret_floor
+    entity_index: 260
+
+geometry:
+  plane_near_plate:
+    type: plane
+    corner: [255.473, 0.03125, 127.898]
+    u_corner: [129.516, 0.0312195, 129.385]
+    v_corner: [257.031, 0.0312805, 0.473789]
+  plane_near_entrance:
+    type: plane
+    corner: [254.162, 767.969, 127.401]
+    u_corner: [256.169, 767.969, 0.912342]
+    v_corner: [131.128, 767.969, 129.618]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - faith_plate
+  - turret1
+  - turret2
+  - turret3
+  - turret4
+  - plane_near_plate
+  - plane_near_entrance
+
+triggers:
+  - target: faith_plate
+    output: OnCatapulted
+  - target: plane_near_plate
+    output: OnStartTouchPortal
+  - target: plane_near_entrance
+    output: OnStartTouchPortal
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (plane_near_plate, HasPortalOn) & (plane_near_entrance, HasPortalOn)
+  - index: 3
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  难点:去往{exit_door}的路上有很多turrets看守,直接走过去会被射死,也没有好办法消灭它们。但turrets开火前有短暂瞄准时间,只要快速抵达{faith_plate}被弹飞,即可躲过攻击。直接走向{faith_plate}同样会被turrets瞄准,因此要借助其旁的{plane_near_plate}。流程:穿过{entrance_door}进入地图,在{plane_near_entrance}和{plane_near_plate}上shoot portal构造通路,快速穿过portal踩上{faith_plate},被弹飞落到{exit_door}附近,进入{exit_door}通关。
+
+plan_english: >-
+  The route to {exit_door} is guarded by many turrets that cannot easily be disabled. They need a
+  brief moment to aim before firing, so reach {faith_plate} quickly enough to be launched away.
+  Approaching the plate directly also exposes you, so use {plane_near_plate}. Enter through
+  {entrance_door}, link {plane_near_entrance} with {plane_near_plate}, quickly pass through, and step
+  onto {faith_plate}. It launches you near {exit_door}; pass through the door.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - portal_connectivity
+  - launch_or_force
+  constraints:
+  - time_window
+  - lifecycle_or_hazard
+  dependency_chains: []

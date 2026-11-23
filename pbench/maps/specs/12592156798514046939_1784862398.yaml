@@ -1,0 +1,183 @@
+schema_version: 1
+
+map_id: 12592156798514046939/1784862398
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 27
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 328
+  laser_emitter:
+    targetname: laseremit119022-laser
+    classname: env_portal_laser
+    entity_index: 208
+  button_to_laser:
+    targetname: button347079-button
+    classname: prop_floor_button
+    entity_index: 234
+  turret1:
+    targetname: turret96392-turret
+    classname: npc_portal_turret_floor
+    entity_index: 245
+  turret2:
+    targetname: turret109521-turret
+    classname: npc_portal_turret_floor
+    entity_index: 320
+  turret3:
+    targetname: turret67026-turret
+    classname: npc_portal_turret_floor
+    entity_index: 31
+  turret4:
+    targetname: turret81487-turret
+    classname: npc_portal_turret_floor
+    entity_index: 192
+  beam_emitter:
+    targetname: tbeam179587-tbeam
+    classname: prop_tractor_beam
+    entity_index: 213
+
+geometry:
+  plane_face_laser:
+    type: plane
+    corner: [511.969, 1.20599, 126.665]
+    u_corner: [382.288, 0.03125, 126.222]
+    v_corner: [510.496, 0.803864, 0.03125]
+  plane_face_turrets:
+    type: plane
+    corner: [256.499, 1151.97, 130.064]
+    u_corner: [511.969, 1148.95, 127.123]
+    v_corner: [253.198, 1144.87, 0.03125]
+  plane_accept_beam:
+    type: plane
+    corner: [765.654, 765.258, 0.03125]
+    u_corner: [764.349, 640.031, 1.8924]
+    v_corner: [640.031, 766.292, 2.46711]
+  plane_upward:
+    type: plane
+    corner: [1022.55, 1150.72, 0.03125]
+    u_corner: [1151.83, 1151.97, 1.2756]
+    v_corner: [1023.74, 1024.2, 0.03125]
+  plane_connect:
+    type: plane
+    corner: [1024.19, 1151.97, 382.727]
+    u_corner: [1022.95, 1150.69, 511.969]
+    v_corner: [1151.77, 1151.97, 381.075]
+  volume_high:
+    type: volume
+    corner: [1149.46, 1150.08, 511.969]
+    u_corner: [1023.65, 1151.97, 511.62]
+    v_corner: [1151.06, 1024.03, 510.328]
+    w_corner: [1151.97, 1151.67, 380.932]
+  volume_window:
+    type: volume
+    corner: [1151.97, 641.528, 385.807]
+    u_corner: [1143.68, 766.854, 384.031]
+    v_corner: [1151.97, 643.969, 510.902]
+    w_corner: [901.881, 641.819, 384.031]
+  plane_near_exit:
+    type: plane
+    corner: [1025.18, 124.12, 0.03125]
+    u_corner: [1022.72, 256.057, 0.03125]
+    v_corner: [896.228, 127.594, 0.0312805]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - laser_emitter
+  - button_to_laser
+  - turret1
+  - turret2
+  - turret3
+  - turret4
+  - beam_emitter
+  - plane_face_laser
+  - plane_face_turrets
+  - plane_accept_beam
+  - plane_upward
+  - plane_connect
+  - plane_near_exit
+
+triggers:
+  - target: button_to_laser
+    output: OnPressed
+  - target: plane_face_laser
+    output: OnStartTouchPortal
+  - target: plane_face_turrets
+    output: OnStartTouchPortal
+  - target: plane_accept_beam
+    output: OnStartTouchPortal
+  - target: plane_upward
+    output: OnStartTouchPortal
+  - target: plane_connect
+    output: OnStartTouchPortal
+  - target: plane_near_exit
+    output: OnStartTouchPortal
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (button_to_laser, IsPressed) & (plane_face_laser, HasPortalOn) & (plane_face_turrets, HasPortalOn)
+  - index: 3
+    predicate: (turret1, IsDestroyed) & (turret2, IsDestroyed) & (turret3, IsDestroyed) & (turret4, IsDestroyed)
+  - index: 4
+    predicate: (volume_high, PlayerInside) & (plane_upward, HasPortalOn) & (plane_accept_beam, HasPortalOn)
+  - index: 5
+    predicate: (volume_window, PlayerInside)
+  - index: 6
+    predicate: (plane_near_exit, HasPortalOn) & (plane_accept_beam, HasPortalOn)
+  - index: 7
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本图由若干小房间构成,难度都不大,依次通关即可。首先穿过{entrance_door}进入地图。踩下{button_to_laser}时{laser_emitter}会射出激光,可用于杀死第二个房间里的Turrets:先在{plane_face_laser}中央放blue
+  portal,再在{plane_face_turrets}的不同位置放orange
+  portal,每次建好通路后站上{button_to_laser}激活激光,激光便穿过portal杀死turrets。待{turret1}、{turret2}、{turret3}、{turret4}全部死亡后进入第三个房间,这一间主要靠tractor
+  beam位移:在{plane_accept_beam}上放blue portal、在{plane_upward}上放orange portal,进入orange
+  portal射出的beam,被送到{volume_high}所在高处;再在{plane_connect}上放orange
+  portal,待beam将你送到{volume_window}(第三、四房间的接口处)后挣脱beam(注意不要掉进第四个房间),站在高处朝{plane_near_exit}射击orange
+  portal。此时便可跳进第四个房间,进入向上的beam到达{exit_door}所在平台,穿门即可通关。若不小心掉进第四个房间,只要第三个房间里还有portal,就总能通过{plane_near_exit}回去;但若掉进去后把blue和orange两个portal都射在{plane_near_exit}上,就会卡死在第四个房间里。
+
+plan_english: >-
+  Complete the small rooms in sequence. Enter through {entrance_door}. First use {laser_emitter},
+  activated by {button_to_laser}, to destroy the turrets in the second room. Place a blue portal at
+  the center of {plane_face_laser}; place the orange portal at different positions on
+  {plane_face_turrets}, standing on {button_to_laser} after each adjustment to fire the redirected
+  laser. Once {turret1}, {turret2}, {turret3}, and {turret4} are destroyed, enter the third room.
+  Place a blue portal on {plane_accept_beam} and an orange portal on {plane_upward}. Enter the
+  emerging Excursion Funnel to reach {volume_high}. Move the orange portal to {plane_connect}, ride to
+  {volume_window} between rooms three and four, and leave the funnel without falling into room four.
+  From that height, place the orange portal on {plane_near_exit}. Now jump into room four and enter
+  the upward funnel to reach the exit platform. Pass through {exit_door}. If you fall into room four
+  early, you can return through {plane_near_exit} while a portal remains in room three. Placing both
+  portals on {plane_near_exit} after falling leaves you trapped.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - property_transport
+  - launch_or_force
+  constraints:
+  - state_maintenance_or_release
+  - resource_reconfiguration
+  - in_motion_operation
+  - lifecycle_or_hazard
+  dependency_chains:
+  - chain:
+    - property_transport
+    - launch_or_force
+    evidence: 在第三房间把 funnel 从 {plane_accept_beam} 路由至 {plane_upward},使玩家升到 {volume_high}；再改至 {plane_connect},新位置的牵引把悬浮玩家送至
+      {volume_window}。
+  - chain:
+    - property_transport
+    - launch_or_force
+    evidence: 从窗口高处将 funnel 的出口改至 {plane_near_exit},在第四房间进入该向上 funnel；被重新定位的牵引将玩家送到出口平台。

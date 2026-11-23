@@ -1,0 +1,140 @@
+schema_version: 1
+
+map_id: 15541745750311216881/1784799106
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 43
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 387
+  fizzler_exit:
+    targetname: barrierhazard257216_brush
+    classname: trigger_portal_cleanser
+    entity_index: 12
+  fizzler_connect:
+    targetname: barrierhazard994884_brush
+    classname: trigger_portal_cleanser
+    entity_index: 14
+  floor_button:
+    targetname: button41343-button
+    classname: prop_floor_button
+    entity_index: 221
+  gel_dropper:
+    classname: func_clip_vphysics
+    entity_index: 217
+
+geometry:
+  plane_face_grid:
+    type: plane
+    corner: [511.969, 767.763, 384.469]
+    u_corner: [511.969, 639.213, 382.932]
+    v_corner: [511.969, 768.081, 508.897]
+  plane_under_gel:
+    type: plane
+    corner: [223.577, 672.292, 0.03125]
+    u_corner: [414.726, 671.829, 0.0312538]
+    v_corner: [223.181, 481.169, 0.03125]
+    active_when: once (floor_button, IsPressed)
+  plane_inside_grid:
+    type: plane
+    corner: [0.0312424, 843.294, 258.08]
+    u_corner: [0.03125, 850.781, 437.789]
+    v_corner: [0.03125, 565.363, 258.13]
+    active_when: (progress, IsDone, 3)
+  plane_above_exit:
+    type: plane
+    corner: [896.273, 895.969, 384.023]
+    u_corner: [1023.83, 895.969, 384.56]
+    v_corner: [895.782, 895.969, 256.393]
+  volume_inside_grid:
+    type: volume
+    corner: [4.39132, 895.969, 256.733]
+    u_corner: [4.39101, 895.969, 506.826]
+    v_corner: [123.642, 893.456, 256.031]
+    w_corner: [0.03125, 510.825, 257.194]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - fizzler_exit
+  - fizzler_connect
+  - floor_button
+  - gel_dropper
+  - plane_face_grid
+  - plane_under_gel
+  - plane_inside_grid
+  - plane_above_exit
+
+triggers:
+  - target: floor_button
+    output: OnPressed
+  - target: plane_face_grid
+    output: OnStartTouchPortal
+  - target: plane_under_gel
+    output: OnStartTouchPortal
+  - target: plane_inside_grid
+    output: OnStartTouchPortal
+  - target: plane_above_exit
+    output: OnStartTouchPortal
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (floor_button, IsPressed)
+  - index: 3
+    predicate: (floor_button, IsPressed) & (plane_under_gel, HasPortalOn) & (plane_face_grid, HasPortalOn)
+  - index: 4
+    predicate: (volume_inside_grid, PlayerInside)
+  - index: 5
+    predicate: (plane_above_exit, HasPortalOn)
+  - index: 6
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本图主要依靠portal将conversion gel覆盖到目标区域的墙面,再通过portal改变环境连通性到达该区域。穿过{entrance_door}进入地图后,第一个小目标是穿过grid
+  barrier到达{volume_inside_grid}:先踩一下{floor_button},让{gel_dropper}滴落conversion
+  gel覆盖{plane_under_gel}的地面;再在{plane_under_gel}和{plane_face_grid}上shoot
+  portal并踩住{floor_button},等conversion
+  gel落进{plane_under_gel}上的portal,从{plane_face_grid}的portal飞出,将gel覆盖到{plane_inside_grid};随后在{plane_under_gel}和{plane_inside_grid}上shoot
+  portal,穿过portal即达{volume_inside_grid}。登上高层平台后,向里走再折回{exit_door}所在房间,找到视线不被{fizzler_exit}遮挡的角度在{plane_above_exit}上shoot
+  blue portal;再回到{plane_inside_grid}处shoot orange
+  portal,进入portal即达{exit_door}所在平台,穿过{exit_door}通关。
+
+plan_english: >-
+  Transport Conversion Gel onto new surfaces, then use them for portal travel. Enter through
+  {entrance_door}. First reach {volume_inside_grid} inside the grating enclosure. Step on
+  {floor_button} so {gel_dropper} coats {plane_under_gel}. Link {plane_under_gel} with
+  {plane_face_grid} and hold down {floor_button}; gel passes through and coats {plane_inside_grid}.
+  Link {plane_under_gel} with {plane_inside_grid} and pass through into the enclosure. Climb to the
+  upper platform, go farther inward, then turn back into the exit room. Find an angle not blocked by
+  {fizzler_exit} and place a blue portal on {plane_above_exit}. Return to {plane_inside_grid}, place
+  an orange portal, and enter it to reach the exit platform. Pass through {exit_door}.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - portal_connectivity
+  - property_transport
+  - surface_state
+  constraints:
+  - state_maintenance_or_release
+  - resource_reconfiguration
+  - lifecycle_or_hazard
+  dependency_chains:
+  - chain:
+    - surface_state
+    - property_transport
+    - surface_state
+    - portal_connectivity
+    evidence: 先按 {floor_button} 涂覆 {plane_under_gel} 使其可放 portal,再踩住按钮经 {plane_face_grid} 路由 Conversion
+      Gel 涂覆 {plane_inside_grid}；利用新表面建立普通通路进入 enclosure。

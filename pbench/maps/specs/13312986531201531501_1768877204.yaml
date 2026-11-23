@@ -1,0 +1,107 @@
+schema_version: 1
+
+map_id: 13312986531201531501/1768877204
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 26
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 328
+  gel_button:
+    targetname: button5-button
+    classname: prop_floor_button
+    entity_index: 199
+  gel_sprayer:
+    classname: func_clip_vphysics
+    entity_index: 201
+
+geometry:
+  below_gel_plane:
+    type: plane
+    corner: [265.952, 380.104, 0.03125]
+    u_corner: [255.136, 512.655, 0.03125]
+    v_corner: [142.367, 388.849, 0.03125]
+    active_when: once (gel_button, IsPressed)
+  upper_door_plane:
+    type: plane
+    corner: [639.784, 767.907, 639.969]
+    u_corner: [640.136, 767.969, 511.21]
+    v_corner: [767.477, 767.969, 636.914]
+  opposite_door_plane:
+    type: plane
+    corner: [799.266, 0.03125, 129.928]
+    u_corner: [608.001, 0.0312462, 128.75]
+    v_corner: [800.932, 0.03125, 379.421]
+    active_when: (progress, IsDone, 3)
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - gel_button
+  - gel_sprayer
+  - below_gel_plane
+  - upper_door_plane
+  - opposite_door_plane
+
+triggers:
+  - target: gel_button
+    output: OnPressed
+  - target: below_gel_plane
+    output: OnStartTouchPortal
+  - target: upper_door_plane
+    output: OnStartTouchPortal
+  - target: opposite_door_plane
+    output: OnStartTouchPortal
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (gel_button, IsPressed)
+  - index: 3
+    predicate: (upper_door_plane, HasPortalOn) & (below_gel_plane, HasPortalOn) & (gel_button, IsPressed)
+  - index: 4
+    predicate: (below_gel_plane, HasPortalOn) & (opposite_door_plane, HasPortalOn)
+  - index: 5
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本图利用portal转移conversion
+  gel,再在其覆盖区域shoot新的portal,改变场景连通性。首先穿过{entrance_door}进入地图,来到右侧小房间,踩下{gel_button},使{gel_sprayer}喷出的conversion
+  gel覆盖{below_gel_plane}。随后在{below_gel_plane}和{upper_door_plane}上分别shoot
+  portal,再踩下{gel_button},使一滴gel落入{below_gel_plane}上的portal,从{upper_door_plane}飞出并覆盖{opposite_door_plane}。接着在{opposite_door_plane}和{below_gel_plane}上分别shoot
+  portal,进入{below_gel_plane}上的portal,到达{exit_door}所在平台,最后进入{exit_door}即可过关。
+
+plan_english: >-
+  Use portals to transport Conversion Gel and create new travel surfaces. Enter through
+  {entrance_door}, go into the small room on the right, and step on {gel_button} so {gel_sprayer}
+  coats {below_gel_plane}. Link {below_gel_plane} with {upper_door_plane}, then step on {gel_button}
+  again. A gel blob passes through and coats {opposite_door_plane}. Next link {opposite_door_plane}
+  with {below_gel_plane}, enter the portal on {below_gel_plane}, and reach the exit platform. Pass
+  through {exit_door}.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - portal_connectivity
+  - property_transport
+  - surface_state
+  constraints:
+  - resource_reconfiguration
+  dependency_chains:
+  - chain:
+    - surface_state
+    - property_transport
+    - surface_state
+    - portal_connectivity
+    evidence: 先踩 {gel_button} 直接涂覆 {below_gel_plane} 得到可放 portal 的表面；经该表面与 {upper_door_plane} 路由下一滴 Conversion
+      Gel,涂覆 {opposite_door_plane}；新表面用于和 {below_gel_plane} 建立普通通路到出口。

@@ -1,0 +1,113 @@
+schema_version: 1
+
+map_id: 9252084225881196836/1784119400
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 48
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 373
+  pedestal_button:
+    targetname: button123678-button
+    classname: prop_button
+    entity_index: 236
+  gel_dropper:
+    classname: func_clip_vphysics
+    entity_index: 219
+  cube_dropper:
+    targetname: cubedropper139535-cube_dropper_model
+    classname: prop_dynamic
+    entity_index: 243
+  floor_button:
+    targetname: button666525-button
+    classname: prop_floor_button
+    entity_index: 263
+  cube_button:
+    targetname: button42375-button
+    classname: prop_floor_cube_button
+    entity_index: 224
+  cube:
+    targetname: cubedropper139535-cube_dropper_box
+    classname: prop_weighted_cube
+    entity_index: 4
+
+geometry:
+  plane_under_gel:
+    type: plane
+    corner: [128.031, 1023.45, 1.3608]
+    u_corner: [128.031, 900.096, 1.35187]
+    v_corner: [254.329, 1023.97, 3.68523]
+  plane_ceiling:
+    type: plane
+    corner: [257.08, 511.606, 511.969]
+    u_corner: [255.39, 384.395, 511.969]
+    v_corner: [383.362, 512.117, 511.969]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - pedestal_button
+  - gel_dropper
+  - cube_dropper
+  - floor_button
+  - cube_button
+  - cube
+  - plane_under_gel
+  - plane_ceiling
+
+triggers:
+  - target: pedestal_button
+    output: OnPressed
+  - target: floor_button
+    output: OnPressed
+  - target: cube_button
+    output: OnPressed
+  - target: cube
+    output: OnPlayerPickup
+  - target: plane_under_gel
+    output: OnStartTouchPortal
+  - target: plane_ceiling
+    output: OnStartTouchPortal
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (floor_button, IsPressed) & (plane_under_gel, HasPortalOn) & (plane_ceiling, HasPortalOn)
+  - index: 3
+    predicate: (cube, IsOnButton, cube_button)
+  - index: 4
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本图的关键是借助portal把bounce gel传到别处,再利用它增强弹跳到达高台。 流程:穿过{entrance_door}进入地图,踩上{floor_button}让{gel_dropper}不断滴下bounce gel。在{plane_under_gel}和{plane_ceiling}上分别shoot portal,gel便穿过portal覆盖在{plane_ceiling}下方地面。借助bounce gel跳到{pedestal_button}所在平台,按下{pedestal_button};捡起掉落的{cube},再靠bounce gel跳上高台,把{cube}放到{cube_button}上。{exit_door}打开后穿过通关。
+
+plan_english: >-
+  Transport Repulsion Gel through portals and bounce up to the higher platforms. Enter through
+  {entrance_door}. Stand on {floor_button} so {gel_dropper} continuously releases gel. Link
+  {plane_under_gel} with {plane_ceiling}, coating the floor below {plane_ceiling}. Bounce onto the
+  platform holding {pedestal_button} and press it. Pick up the released {cube}, bounce up to the
+  higher platform, and place the cube on {cube_button}. Pass through the opened {exit_door}.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - property_transport
+  - surface_state
+  constraints:
+  - state_maintenance_or_release
+  dependency_chains:
+  - chain:
+    - property_transport
+    - surface_state
+    evidence: 踩住 {floor_button} 持续供给 Repulsion Gel,经 {plane_under_gel} 与 {plane_ceiling} 路由涂覆地面；该弹跳面用于登
+      pedestal 平台以及带 cube 上高台。

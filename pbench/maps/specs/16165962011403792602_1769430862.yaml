@@ -1,0 +1,136 @@
+schema_version: 1
+
+map_id: 16165962011403792602/1769430862
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 28
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 319
+  ped_button:
+    targetname: button7-button
+    classname: prop_button
+    entity_index: 207
+  beam_emitter:
+    targetname: tbeam5-tbeam
+    classname: prop_tractor_beam
+    entity_index: 203
+  bridge_emitter:
+    targetname: bridge6-bridge
+    classname: prop_wall_projector
+    entity_index: 205
+
+geometry:
+  plane_near_entrance:
+    type: plane
+    corner: [639.969, 382.036, 510.067]
+    u_corner: [639.969, 383.883, 385.893]
+    v_corner: [639.969, 256.549, 509.006]
+  plane_upper_beam:
+    type: plane
+    corner: [514.342, 897.553, 511.969]
+    u_corner: [513.441, 1021.62, 511.969]
+    v_corner: [637.206, 897.691, 511.969]
+  plane_near_beam:
+    type: plane
+    corner: [385.117, 764.935, 511.969]
+    u_corner: [510.142, 767.141, 511.969]
+    v_corner: [385.394, 641.958, 511.969]
+  plane_opposite_bridge:
+    type: plane
+    corner: [254.745, 128.031, 382.533]
+    u_corner: [254.729, 128.031, 257.983]
+    v_corner: [129.807, 128.031, 383.068]
+  ped_button_platform:
+    type: volume
+    corner: [0.472534, 640.889, 256.031]
+    u_corner: [13.7578, 998.879, 264.031]
+    v_corner: [380.434, 643.524, 256.031]
+    w_corner: [1.79552, 637.7, 511.969]
+  platform_opposite_ped_button:
+    type: volume
+    corner: [0.03125, 129.519, 256.638]
+    u_corner: [0.03125, 257.073, 256.381]
+    v_corner: [0.916473, 130.942, 511.969]
+    w_corner: [508.213, 129.116, 256.031]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - ped_button
+  - beam_emitter
+  - bridge_emitter
+  - plane_near_entrance
+  - plane_upper_beam
+  - plane_near_beam
+  - plane_opposite_bridge
+
+triggers:
+  - target: ped_button
+    output: OnPressed
+  - target: plane_near_entrance
+    output: OnStartTouchPortal
+  - target: plane_upper_beam
+    output: OnStartTouchPortal
+  - target: plane_near_beam
+    output: OnStartTouchPortal
+  - target: plane_opposite_bridge
+    output: OnStartTouchPortal
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (ped_button_platform, PlayerInside)
+  - index: 3
+    predicate: (platform_opposite_ped_button, PlayerInside)
+  - index: 4
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本图利用portal改变地图连通性,并借助portal可传递light bridge和tractor
+  beam的属性。穿过{entrance_door}进入地图后,先到达{ped_button_platform}:在{plane_upper_beam}和{plane_near_beam}上分别shoot
+  portal,使{beam_emitter}发出的beam经portal传导,形成一条从地面牵引至{plane_near_beam}的新beam;进入该beam,待自身高度高于高台时挣脱到达{ped_button_platform}(注意不要被吸进portal)。随后按下{ped_button},激活{bridge_emitter}发射light
+  bridge;再朝{plane_opposite_bridge}和{plane_near_entrance}分别shoot portal,使light
+  bridge穿过portal、从{plane_near_entrance}射向{exit_door}。最后踩着light
+  bridge穿过{plane_opposite_bridge}上的portal,之后沿bridge走进{exit_door}即可通关。
+
+plan_english: >-
+  Redirect an Excursion Funnel and a Hard Light Bridge through portals. Enter through {entrance_door}.
+  First reach {ped_button_platform}: link {plane_upper_beam} with {plane_near_beam}, redirecting the
+  funnel from {beam_emitter} into a route that lifts you from the floor toward {plane_near_beam}.
+  Enter it, wait until above the platform, and leave sideways to land on {ped_button_platform}, before
+  being drawn into the portal. Press {ped_button} to activate {bridge_emitter}. Link
+  {plane_opposite_bridge} with {plane_near_entrance}, making the bridge emerge from
+  {plane_near_entrance} toward {exit_door}. Walk along the bridge through the portal on
+  {plane_opposite_bridge}, then continue along it and pass through {exit_door}.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - portal_connectivity
+  - property_transport
+  - launch_or_force
+  constraints:
+  - resource_reconfiguration
+  dependency_chains:
+  - chain:
+    - property_transport
+    - launch_or_force
+    evidence: 将 funnel 经 {plane_upper_beam} 与 {plane_near_beam} 路由,新的牵引位置使玩家从地面上升到 {ped_button_platform}。
+  - chain:
+    - property_transport
+    - launch_or_force
+    - portal_connectivity
+    evidence: 永久激活 bridge 后,经 {plane_opposite_bridge} 与 {plane_near_entrance} 路由桥面。plan 明确玩家踩着 bridge
+      穿过 {plane_opposite_bridge} 上的 portal,再沿出口侧桥面走到出口；路由提供所需位置的承载面,连续支撑使这段高处 portal 通行可执行。前段 funnel 抬升未穿
+      portal,仍保留原路由与牵引链。

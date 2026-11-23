@@ -1,0 +1,96 @@
+schema_version: 1
+
+map_id: 15863616089638294459/1773728620
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 27
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 372
+
+geometry:
+  plane_enter:
+    type: plane
+    corner: [1.11803, 895.969, 128.338]
+    u_corner: [1.30657, 895.969, 255.568]
+    v_corner: [126.647, 895.969, 128.202]
+  plane_angle1:
+    type: plane
+    corner: [256.251, 640.309, 128.031]
+    u_corner: [256.185, 768.079, 128.031]
+    v_corner: [166.333, 640.677, 217.704]
+  plane_angle2:
+    type: plane
+    corner: [768.228, 256.033, 128.031]
+    u_corner: [767.738, 128.3, 128.031]
+    v_corner: [858.026, 255.67, 218.063]
+  volume_inter:
+    type: volume
+    corner: [895.969, 893.545, 132.044]
+    u_corner: [638.898, 895.969, 127.494]
+    v_corner: [893.925, 895.969, 257.492]
+    w_corner: [895.224, 510.863, 128.031]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - plane_enter
+  - plane_angle1
+  - plane_angle2
+
+triggers:
+  - target: plane_enter
+    output: OnStartTouchPortal
+  - target: plane_angle1
+    output: OnStartTouchPortal
+  - target: plane_angle2
+    output: OnStartTouchPortal
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (volume_inter, PlayerInside)
+  - index: 3
+    predicate: (plane_angle2, HasPortalOn) & (plane_enter, HasPortalOn)
+  - index: 4
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本图利用portal改变场景拓扑及进出portal动量不变的性质。首先穿过{entrance_door}进入地图,目标是先到达{volume_inter}:在{plane_angle1}和{plane_enter}上分别shoot
+  portal,通过speed
+  gel加速冲入{plane_enter}上的portal,从{plane_angle1}飞出并落到{volume_inter}。随后以类似方式通过{plane_angle2}飞向{exit_door}:在{plane_angle2}上shoot
+  portal,连通{plane_enter}和{plane_angle2},再通过{plane_angle2}上的portal返回起始加速跑道,利用speed
+  gel加速冲入{plane_enter}上的portal,飞至{exit_door}所在区域,进入即可通关。
+
+plan_english: >-
+  Use Propulsion Gel and portal launches to cross the chamber. Enter through {entrance_door}. First
+  link {plane_angle1} with {plane_enter}, accelerate along the gel into {plane_enter}, and fly out of
+  {plane_angle1} into {volume_inter}. Next place a portal on {plane_angle2}, linking it with
+  {plane_enter}. Enter the portal on {plane_angle2} to return to the starting runway. Accelerate along
+  the gel into {plane_enter} again and fly out of {plane_angle2} toward the exit area. Pass through
+  {exit_door}.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - portal_connectivity
+  - momentum_transport
+  - surface_state
+  constraints:
+  - resource_reconfiguration
+  dependency_chains:
+  - chain:
+    - surface_state
+    - momentum_transport
+    evidence: 用已有 Propulsion Gel 加速进入 {plane_enter} 的 portal,先从 {plane_angle1} 飞到 {volume_inter}；返回跑道并重配后再以同一加速面提供入射速度,从
+      {plane_angle2} 飞至出口区。

@@ -1,0 +1,123 @@
+schema_version: 1
+
+map_id: 12526476906685326887/1768962390
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 22
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 343
+  gel_dropper:
+    classname: func_clip_vphysics
+    entity_index: 215
+  button_on_platform:
+    targetname: button18-button
+    classname: prop_floor_button
+    entity_index: 210
+  turret:
+    targetname: turret30-turret
+    classname: npc_portal_turret_floor
+    entity_index: 83
+
+geometry:
+  plane_on_ground:
+    type: plane
+    corner: [259.848, 1017.65, 0.03125]
+    u_corner: [383.253, 1021.48, 0.03125]
+    v_corner: [256.887, 896.934, 0.0312538]
+  plane_on_platform:
+    type: plane
+    corner: [0.03125, 771.444, 251.926]
+    u_corner: [0.03125, 770.087, 131.898]
+    v_corner: [0.0312347, 1021.53, 252.175]
+  plane_opposite_exit:
+    type: plane
+    corner: [640.134, 0.0312195, 387.907]
+    u_corner: [513.758, 0.0312195, 381.798]
+    v_corner: [640.133, 0.03125, 259.811]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - gel_dropper
+  - button_on_platform
+  - turret
+  - plane_on_ground
+  - plane_on_platform
+  - plane_opposite_exit
+
+triggers:
+  - target: button_on_platform
+    output: OnPressed
+  - target: plane_on_ground
+    output: OnStartTouchPortal
+  - target: plane_on_platform
+    output: OnStartTouchPortal
+  - target: plane_opposite_exit
+    output: OnStartTouchPortal
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (plane_on_ground, HasPortalOn) & (plane_on_platform, HasPortalOn)
+  - index: 3
+    predicate: (!(plane_on_ground, HasPortalOn)) & (button_on_platform, IsPressed)
+  - index: 4
+    predicate: (plane_on_ground, HasPortalOn) & (plane_opposite_exit, HasPortalOn) & (button_on_platform, IsPressed)
+  - index: 5
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本图主要利用portal将bounce gel覆盖到指定区域,再利用bounce
+  gel杀死turrets或跳高跃过平台。我们首先穿过{entrance_door}进入地图。整体思路是:用portal将bounce
+  gel覆盖到{exit_door}平台前的地面,再借助bounce
+  gel跳上高台。为此,需要先在{plane_on_ground}和{plane_opposite_exit}上布置portal,并踩住{button_on_platform}打开{gel_dropper}。但{plane_opposite_exit}上的portal只能从台下射击,因此问题变成:如何不用portal跳上{button_on_platform}所在的平台？解决方法是先在{plane_on_ground}和{plane_on_platform}上shoot
+  portal,再穿过portal走上{button_on_platform}所在的平台。随后将两个portal都打在{plane_on_platform}上,踩下{button_on_platform},让{gel_dropper}释放bounce
+  gel并覆盖{plane_on_ground}。之后便可直接利用bounce gel跳上高台,无需再依赖portal。接下来跳下高台,在{plane_opposite_exit}上shoot
+  blue portal(从不被glass barrier遮挡的小口射击,但不要进入该小口,否则会被{turret}攻击)。然后借助{plane_on_ground}上的bounce
+  gel跳回{button_on_platform}所在的平台。之后在{plane_on_ground}上shoot orange
+  portal,再踩住{button_on_platform},使{gel_dropper}滴落的bounce
+  gel落入portal,并从{plane_opposite_exit}飞出,落到{turret}所在的地面上。等待turret被弹飞后,进入{exit_door}所在隔间,利用bounce
+  gel跳上高台,穿过{exit_door}即可通关。
+
+plan_english: >-
+  Transport Repulsion Gel to disable the turret and reach the exit platform. Enter through
+  {entrance_door}. Ultimately, link {plane_on_ground} with {plane_opposite_exit} and hold down
+  {button_on_platform} to activate {gel_dropper}. However, {plane_opposite_exit} can only be shot from
+  below, so first arrange a portal-free way back onto the button platform. Link {plane_on_ground} with
+  {plane_on_platform} and pass through to the platform. Then place both portals on
+  {plane_on_platform}, leaving {plane_on_ground} clear. Step on {button_on_platform} to coat
+  {plane_on_ground} with Repulsion Gel. You can now bounce back onto the platform without portals.
+  Jump down and place a blue portal on {plane_opposite_exit} through the small opening not blocked by
+  the glass barrier. Do not enter the opening, or {turret} will attack. Bounce from {plane_on_ground}
+  back to {button_on_platform}. Place an orange portal on {plane_on_ground} and hold down
+  {button_on_platform}. Gel falls into the portal and emerges from {plane_opposite_exit}, coating the
+  ground beneath {turret}. Wait until it is bounced away, then enter the exit compartment and bounce
+  up to the platform. Pass through {exit_door}.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - portal_connectivity
+  - property_transport
+  - surface_state
+  constraints:
+  - state_maintenance_or_release
+  - resource_reconfiguration
+  - lifecycle_or_hazard
+  dependency_chains:
+  - chain:
+    - property_transport
+    - surface_state
+    evidence: 先直接铺胶建立返回按钮平台的弹跳路线,再把 {plane_on_ground} 连至 {plane_opposite_exit}；踩住 {button_on_platform}
+      让 Repulsion Gel 经 portal 涂覆 turret 地面,利用改变后的表面弹开 {turret} 并弹上出口平台。

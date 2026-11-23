@@ -1,0 +1,6 @@
+scripts/portal_start.sh text eol=lf
+*.py text eol=lf
+*.sh text eol=lf
+*.nut text eol=lf
+*.md text eol=lf
+pbench/configs/map_sets/* text eol=lf

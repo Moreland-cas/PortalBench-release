@@ -1,0 +1,100 @@
+schema_version: 1
+
+map_id: 11230038470842956965/1783929172
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 20
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 306
+  fizzler:
+    targetname: barrierhazard59145_brush
+    classname: trigger_portal_cleanser
+    entity_index: 12
+  bridge_emitter:
+    targetname: bridge684185-bridge
+    classname: prop_wall_projector
+    entity_index: 213
+
+geometry:
+  plane_upper_light_bridge:
+    type: plane
+    corner: [0.03125, 385.77, 511.0]
+    u_corner: [0.03125, 385.885, 386.318]
+    v_corner: [0.03125, 512.197, 511.085]
+  plane_low:
+    type: plane
+    corner: [128.123, 895.969, 128.82]
+    u_corner: [128.806, 895.969, 2.24797]
+    v_corner: [255.467, 895.969, 127.813]
+  plane_near_exit:
+    type: plane
+    corner: [512.031, 767.961, 254.652]
+    u_corner: [512.031, 768.225, 130.013]
+    v_corner: [512.031, 893.19, 253.921]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - fizzler
+  - bridge_emitter
+  - plane_upper_light_bridge
+  - plane_low
+  - plane_near_exit
+
+triggers:
+  - target: plane_upper_light_bridge
+    output: OnStartTouchPortal
+  - target: plane_low
+    output: OnStartTouchPortal
+  - target: plane_near_exit
+    output: OnStartTouchPortal
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (plane_low, HasPortalOn) & (plane_upper_light_bridge, HasPortalOn)
+  - index: 3
+    predicate: (plane_low, HasPortalOn) & (plane_near_exit, HasPortalOn)
+  - index: 4
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本图需用portal构建通路,但走过地面{fizzler}时portal会消失,因此要借助light
+  bridge避免触碰fizzler。先穿过{entrance_door}进入地图,在{plane_upper_light_bridge}和{plane_low}上shoot
+  portal,穿越后落到light bridge上。沿light bridge走到{exit_door}所在房间,在{plane_near_exit}上shoot blue
+  portal;再走light bridge返回{plane_low}所在房间,在其上shoot orange
+  portal。最后穿过{plane_low}上的portal抵达{exit_door}所在的平台,穿门即通关。
+
+plan_english: >-
+  Use portals for travel and the Hard Light Bridge to avoid the floor-level {fizzler}, which would
+  erase your portals on contact. Enter through {entrance_door}, link {plane_upper_light_bridge} with
+  {plane_low}, and pass through to land on the bridge. Follow it into the room containing {exit_door}
+  and place a blue portal on {plane_near_exit}. Walk back along the bridge to the room containing
+  {plane_low}, and place an orange portal there. Enter the portal on {plane_low} to reach the exit
+  platform, then pass through {exit_door}.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - portal_connectivity
+  - launch_or_force
+  constraints:
+  - resource_reconfiguration
+  - lifecycle_or_hazard
+  dependency_chains:
+  - chain:
+    - launch_or_force
+    - portal_connectivity
+    evidence: 沿 Hard Light Bridge 往返两房间,在桥上放置出口侧和 {plane_low} 的 portal；桥的承载避免触碰地面 {fizzler},从而保留已放置的 portal
+      通路供最后通行。

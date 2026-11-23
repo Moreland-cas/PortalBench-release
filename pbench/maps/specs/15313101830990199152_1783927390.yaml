@@ -1,0 +1,156 @@
+schema_version: 1
+
+map_id: 15313101830990199152/1783927390
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 41
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 380
+  cube:
+    targetname: cubedropper13-cube_dropper_box
+    classname: prop_weighted_cube
+    entity_index: 13
+  pedestal_button:
+    targetname: button14-button
+    classname: prop_button
+    entity_index: 256
+  floor_button_angle:
+    targetname: button25-button
+    classname: prop_floor_button
+    entity_index: 275
+  floor_button_exit:
+    targetname: button24-button
+    classname: prop_floor_button
+    entity_index: 273
+  cube_dropper:
+    targetname: cubedropper13-cube_dropper_model
+    classname: prop_dynamic
+    entity_index: 244
+
+geometry:
+  plane_for_momentum:
+    type: plane
+    corner: [895.796, 255.323, 0.03125]
+    u_corner: [895.969, 128.56, 1.42806]
+    v_corner: [768.979, 256.437, 0.03125]
+  plane_high:
+    type: plane
+    corner: [895.107, 126.585, 384.031]
+    u_corner: [895.969, 128.736, 511.735]
+    v_corner: [895.383, 0.0312576, 384.066]
+  plane_near_exit:
+    type: plane
+    corner: [1023.97, 1023.38, 252.345]
+    u_corner: [1021.04, 895.531, 255.034]
+    v_corner: [1023.97, 1022.54, 129.412]
+  volume_to_exit:
+    type: volume
+    corner: [0.303833, 1151.79, 128.031]
+    u_corner: [2.39354, 899.784, 128.031]
+    v_corner: [0.0312347, 1150.33, 255.776]
+    w_corner: [127.979, 1151.79, 128.031]
+  volume_high:
+    type: volume
+    corner: [640.031, 0.995262, 384.492]
+    u_corner: [645.605, 127.595, 384.031]
+    v_corner: [640.031, 0.478092, 511.314]
+    w_corner: [895.774, 0.0312462, 384.232]
+  plane_face_pedestal:
+    type: plane
+    corner: [1.68774, 384.701, 0.03125]
+    u_corner: [127.535, 384.963, 0.0312538]
+    v_corner: [0.0312424, 511.563, 0.898773]
+    active_when: '!(floor_button_angle, IsPressed)'
+  plane_45_degree:
+    type: plane
+    corner: [127.221, 511.74, 0.305576]
+    u_corner: [1.28506, 512.295, 0.0312538]
+    v_corner: [125.306, 424.602, 87.4358]
+    active_when: (floor_button_angle, IsPressed)
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - cube_dropper
+  - cube
+  - pedestal_button
+  - floor_button_angle
+  - floor_button_exit
+  - plane_for_momentum
+  - plane_high
+  - plane_near_exit
+  - plane_face_pedestal
+  - plane_45_degree
+
+triggers:
+  - target: cube
+    output: OnPlayerPickup
+  - target: pedestal_button
+    output: OnPressed
+  - target: floor_button_angle
+    output: OnPressed
+  - target: floor_button_exit
+    output: OnPressed
+  - target: plane_for_momentum
+    output: OnStartTouchPortal
+  - target: plane_high
+    output: OnStartTouchPortal
+  - target: plane_near_exit
+    output: OnStartTouchPortal
+  - target: plane_face_pedestal
+    output: OnStartTouchPortal
+  - target: plane_45_degree
+    output: OnStartTouchPortal
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (volume_high, PlayerInside) & (plane_face_pedestal, HasPortalOn)
+  - index: 3
+    predicate: (pedestal_button, HasBeenPressed)
+  - index: 4
+    predicate: (cube, IsOnButton, floor_button_angle) & (plane_45_degree, HasPortalOn) & (plane_high, HasPortalOn)
+  - index: 5
+    predicate: (volume_to_exit, PlayerInside)
+  - index: 6
+    predicate: (cube, IsOnButton, floor_button_exit) & (plane_near_exit, HasPortalOn)
+  - index: 7
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: 本图思路:利用portal保持进入时动量不变,在{floor_button_angle}被按下时从{plane_45_degree}上的portal高速飞出,到达{exit_door}所在平台。首先需拿到{cube},以便人不在时压住{floor_button_angle}和{floor_button_exit};而{cube_dropper}由{pedestal_button}控制,要按下它需从{plane_face_pedestal}高速飞出。因此在{plane_face_pedestal}上放blue portal、在{plane_high}上放orange portal,穿过blue portal到达{volume_high};从高台向{plane_for_momentum}跳下,落地前在其上放orange portal,因跳入速度很快,便会从{plane_face_pedestal}的blue portal高速飞出,飞到{pedestal_button}附近时快速按下它。之后捡起{cube}放到{floor_button_angle}上,{plane_45_degree}便立起来;再在{plane_45_degree}上放blue portal、在{plane_high}上放orange portal,穿过blue portal再次到达高台,同样跳向{plane_for_momentum}并在落地前放orange portal,这次便会从{plane_45_degree}飞出落到{volume_to_exit}。现在只需保证人在{exit_door}所在平台时{cube}能压住{floor_button_exit}打开{exit_door}:先在{plane_near_exit}上放blue portal,把{cube}放到{floor_button_exit}上使{exit_door}打开,再在{plane_for_momentum}上放orange portal,穿过它到达{exit_door}旁,穿门即可通关。
+
+plan_english: Retain your falling speed through portals to launch from {plane_45_degree} while {floor_button_angle} is held down. First obtain {cube} so it can hold {floor_button_angle} and later {floor_button_exit} without you. The {cube_dropper} is controlled by {pedestal_button}, which must be reached by launching from {plane_face_pedestal}. Place a blue portal on {plane_face_pedestal} and an orange portal on {plane_high}. Enter the blue portal to reach {volume_high}. Jump toward {plane_for_momentum}, moving the orange portal there before landing. Fly out of {plane_face_pedestal} and quickly press {pedestal_button} as you approach. Pick up {cube} and place it on {floor_button_angle}, raising {plane_45_degree}. Place a blue portal on {plane_45_degree} and an orange portal on {plane_high}; enter the blue portal to return to the upper platform. Jump toward {plane_for_momentum}, again moving the orange portal there before landing. This launch delivers you to {volume_to_exit}. To open {exit_door}
+  while reaching its platform, first place a blue portal on {plane_near_exit}, then move {cube} onto {floor_button_exit}. Place an orange portal on {plane_for_momentum}, enter it, and pass through {exit_door}.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+    - portal_connectivity
+    - momentum_transport
+    - launch_or_force
+  constraints:
+    - state_maintenance_or_release
+    - resource_reconfiguration
+    - in_motion_operation
+  dependency_chains:
+    - chain:
+        - portal_connectivity
+        - launch_or_force
+        - momentum_transport
+      evidence: 将 {plane_face_pedestal} 与 {plane_high} 连通,玩家先经普通 portal 到 {volume_high},取得高于 {plane_for_momentum} 的下落起点；再跳落取速并改射入口,利用动量从 {plane_face_pedestal} 飞向 pedestal 并在接近时按下。先前通行建立高度,下落产生后续飞行的速度。
+    - chain:
+        - portal_connectivity
+        - launch_or_force
+        - momentum_transport
+      evidence: 让 {cube} 保持 {floor_button_angle} 使 {plane_45_degree} 立起,随后将其与 {plane_high} 连通；玩家先通过普通 portal 返回 {volume_high},再跳向 {plane_for_momentum} 取得速度并改射入口,从 {plane_45_degree} 飞至 {volume_to_exit}。连通性对应取得下落高度的前次通行,动量对应随后的另一次飞行。

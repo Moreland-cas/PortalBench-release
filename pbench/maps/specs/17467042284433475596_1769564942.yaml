@@ -1,0 +1,118 @@
+schema_version: 1
+
+map_id: 17467042284433475596/1769564942
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 45
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 355
+  gel_dropper:
+    classname: func_clip_vphysics
+    entity_index: 224
+
+geometry:
+  plane_under_gel:
+    type: plane
+    corner: [389.032, 384.29, 128.031]
+    u_corner: [510.509, 384.219, 128.031]
+    v_corner: [384.539, 511.734, 128.031]
+  plane_ceiling:
+    type: plane
+    corner: [256.267, 511.919, 639.969]
+    u_corner: [255.424, 383.863, 639.969]
+    v_corner: [127.084, 511.729, 639.969]
+  plane_under_ceiling:
+    type: plane
+    corner: [127.63, 384.541, 128.031]
+    u_corner: [252.447, 373.918, 128.031]
+    v_corner: [116.92, 509.12, 128.031]
+  plane_ground:
+    type: plane
+    corner: [128.222, 1024.95, 128.031]
+    u_corner: [128.307, 1150.99, 128.031]
+    v_corner: [255.895, 1024.33, 128.031]
+  volume_inter:
+    type: volume
+    corner: [0.543007, 1279.97, 128.433]
+    u_corner: [381.295, 1279.28, 128.031]
+    v_corner: [0.03125, 1279.59, 255.479]
+    w_corner: [2.53223, 900.648, 128.031]
+  plane_above_exit:
+    type: plane
+    corner: [772.605, 1279.97, 513.839]
+    u_corner: [772.265, 1277.97, 639.969]
+    v_corner: [902.925, 1279.97, 515.326]
+  plane_face_exit:
+    type: plane
+    corner: [949.523, 896.031, 279.7]
+    u_corner: [949.909, 896.031, 554.937]
+    v_corner: [722.984, 896.031, 280.729]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - gel_dropper
+  - plane_under_gel
+  - plane_ceiling
+  - plane_under_ceiling
+  - plane_ground
+  - plane_above_exit
+  - plane_face_exit
+
+triggers:
+  - target: plane_under_gel
+    output: OnStartTouchPortal
+  - target: plane_ceiling
+    output: OnStartTouchPortal
+  - target: plane_under_ceiling
+    output: OnStartTouchPortal
+  - target: plane_ground
+    output: OnStartTouchPortal
+  - target: plane_above_exit
+    output: OnStartTouchPortal
+  - target: plane_face_exit
+    output: OnStartTouchPortal
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (plane_under_gel, HasPortalOn) & ((plane_ceiling, HasPortalOn) | (plane_ground, HasPortalOn))
+  - index: 3
+    predicate: (volume_inter, PlayerInside)
+  - index: 4
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: 本图主要利用conversion gel可穿过portal,以及portal可改变场景连通性的性质。首先穿过{entrance_door}进入地图,第一个目标是到达{volume_inter}。在{plane_under_gel}和{plane_ceiling}上分别shoot portal,让conversion gel穿过portal覆盖{plane_under_ceiling}。再在{plane_under_ceiling}和{plane_ground}上shoot portal建立连通,穿过portal到达{volume_inter}。到达{volume_inter}后,在{plane_under_gel}和{plane_above_exit}上分别shoot portal,让gel穿过portal落到{plane_face_exit}上。最后在{plane_ground}和{plane_face_exit}上shoot portal,穿过portal并进入{exit_door}即可通关。
+
+plan_english: 'Use portals to transport Conversion Gel and create travel routes. Enter through {entrance_door}. First reach {volume_inter}: link {plane_under_gel} with {plane_ceiling}, letting gel coat {plane_under_ceiling}. Link {plane_under_ceiling} with {plane_ground} and pass through to {volume_inter}. From there, link {plane_under_gel} with {plane_above_exit} so gel coats {plane_face_exit}. Finally link {plane_ground} with {plane_face_exit}, pass through, and enter {exit_door}.'
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+    - portal_connectivity
+    - property_transport
+    - surface_state
+  constraints:
+    - resource_reconfiguration
+  dependency_chains:
+    - chain:
+        - property_transport
+        - surface_state
+        - portal_connectivity
+      evidence: 先将 Conversion Gel 从 {plane_under_gel} 经 {plane_ceiling} 路由至 {plane_under_ceiling},利用新表面的可放置性与 {plane_ground} 建普通 portal 通路到 {volume_inter}。
+    - chain:
+        - property_transport
+        - surface_state
+        - portal_connectivity
+      evidence: 到中间台后,将 Conversion Gel 从 {plane_under_gel} 经 {plane_above_exit} 路由至 {plane_face_exit}；转换后的表面用于与 {plane_ground} 建通路到出口。

@@ -1,0 +1,123 @@
+schema_version: 1
+
+map_id: 16159505150332373293/1773179908
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 24
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 325
+  laser_emitter:
+    targetname: laseremit5-laser
+    classname: env_portal_laser
+    entity_index: 198
+  turret1:
+    targetname: turret455527-turret
+    classname: npc_portal_turret_floor
+    entity_index: 243
+  turret2:
+    targetname: turret13-turret
+    classname: npc_portal_turret_floor
+    entity_index: 188
+  turret3:
+    targetname: turret7-turret
+    classname: npc_portal_turret_floor
+    entity_index: 28
+  turret4:
+    targetname: turret462468-turret
+    classname: npc_portal_turret_floor
+    entity_index: 605
+  laser_relay:
+    targetname: laserrelay6-relay
+    classname: prop_laser_relay
+    entity_index: 200
+
+geometry:
+  plane_opposite_laser:
+    type: plane
+    corner: [513.05, 383.969, 125.059]
+    u_corner: [514.686, 383.969, 2.34211]
+    v_corner: [638.224, 383.969, 125.107]
+  plane_opposite_turret:
+    type: plane
+    corner: [639.969, 1023.51, 253.439]
+    u_corner: [639.969, 1021.17, 131.016]
+    v_corner: [639.969, 770.407, 252.397]
+  plane_face_relay:
+    type: plane
+    corner: [638.514, 513.634, 0.03125]
+    u_corner: [509.982, 515.728, 0.03125]
+    v_corner: [639.826, 512.031, 126.638]
+  volume_high:
+    type: volume
+    corner: [622.502, 1018.9, 128.031]
+    u_corner: [623.679, 774.655, 128.031]
+    v_corner: [639.969, 1023.08, 260.838]
+    w_corner: [3.55063, 1023.33, 128.031]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - laser_emitter
+  - turret1
+  - turret2
+  - turret3
+  - turret4
+  - laser_relay
+  - plane_opposite_laser
+  - plane_opposite_turret
+  - plane_face_relay
+
+triggers:
+  - target: plane_opposite_laser
+    output: OnStartTouchPortal
+  - target: plane_opposite_turret
+    output: OnStartTouchPortal
+  - target: plane_face_relay
+    output: OnStartTouchPortal
+  - target: laser_relay
+    output: OnPowered
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (turret1, IsDestroyed) & (turret2, IsDestroyed) & (turret3, IsDestroyed) & (turret4, IsDestroyed)
+  - index: 3
+    predicate: (volume_high, PlayerInside) & (plane_opposite_laser, HasPortalOn) & (progress, IsDone, 2)
+  - index: 4
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本图利用portal改变场景连通性,以及laser可穿过portal并杀死turrets的性质。首先穿过{entrance_door}进入地图,观察到{exit_door}前有四个turrets守卫,因此先在{plane_opposite_laser}上shoot
+  blue portal,再调整{plane_opposite_turret}上orange
+  portal的位置,使laser穿过portal,杀死{turret1},{turret2},{turret3}和{turret4}。随后进入blue
+  portal到达{volume_high},在{plane_face_relay}上shoot orange
+  portal,使laser穿过portal激活{laser_relay},打开{exit_door},进入即可通关。
+
+plan_english: >-
+  Use portals to redirect the laser and destroy the turrets guarding the exit. Enter through
+  {entrance_door}. Place a blue portal on {plane_opposite_laser}, then adjust the orange portal
+  position on {plane_opposite_turret} to direct the laser at {turret1}, {turret2}, {turret3}, and
+  {turret4}. Once all four are destroyed, enter the blue portal to reach {volume_high}. Move the
+  orange portal to {plane_face_relay} to power {laser_relay}. Pass through the opened {exit_door}.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - portal_connectivity
+  - property_transport
+  constraints:
+  - state_maintenance_or_release
+  - resource_reconfiguration
+  - lifecycle_or_hazard
+  dependency_chains: []

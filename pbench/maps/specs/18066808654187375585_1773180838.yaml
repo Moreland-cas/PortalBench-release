@@ -1,0 +1,111 @@
+schema_version: 1
+
+map_id: 18066808654187375585/1773180838
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 27
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 332
+  pedestal_button:
+    targetname: button222094-button
+    classname: prop_button
+    entity_index: 233
+  faith_plate:
+    targetname: catapult6-trigger
+    classname: trigger_catapult
+    entity_index: 15
+
+geometry:
+  plane_accept_faith:
+    type: plane
+    corner: [512.292, 511.536, 0.03125]
+    u_corner: [639.969, 511.842, 0.708092]
+    v_corner: [511.86, 383.928, 0.03125]
+  plane_angle_start:
+    type: plane
+    corner: [127.523, 128.312, 0.03125]
+    u_corner: [127.804, 1.17608, 0.0319176]
+    v_corner: [0.0312538, 127.574, 0.0770798]
+    active_when: '!(pedestal_button, HasBeenPressed)'
+  plane_high:
+    type: plane
+    corner: [1.93485, 895.969, 257.244]
+    u_corner: [126.593, 895.969, 257.159]
+    v_corner: [0.648952, 895.969, 384.203]
+  plane_angle_slope:
+    type: plane
+    corner: [129.172, 0.522741, 0.03125]
+    u_corner: [38.9373, 0.03125, 90.4923]
+    v_corner: [128.783, 127.852, 0.03125]
+    active_when: (pedestal_button, HasBeenPressed)
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - pedestal_button
+  - faith_plate
+  - plane_accept_faith
+  - plane_angle_start
+  - plane_high
+  - plane_angle_slope
+
+triggers:
+  - target: pedestal_button
+    output: OnPressed
+  - target: faith_plate
+    output: OnCatapulted
+  - target: plane_accept_faith
+    output: OnStartTouchPortal
+  - target: plane_angle_start
+    output: OnStartTouchPortal
+  - target: plane_high
+    output: OnStartTouchPortal
+  - target: plane_angle_slope
+    output: OnStartTouchPortal
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (pedestal_button, HasBeenPressed)
+  - index: 3
+    predicate: (plane_angle_slope, HasPortalOn) & (plane_accept_faith, HasPortalOn)
+  - index: 4
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本图利用portal改变场景拓扑及进出portal动量不变的性质。首先穿过{entrance_door}进入地图,目标是按下{pedestal_button}:在{plane_accept_faith}和{plane_high}上分别shoot
+  portal,穿过portal按下{pedestal_button},使{plane_angle_start}立起变为{plane_angle_slope}。随后在{plane_angle_slope}上shoot
+  portal,使{plane_accept_faith}和{plane_angle_slope}上均有portal。踩下{faith_plate}被弹飞,加速冲入{plane_accept_faith}上的portal,从{plane_angle_slope}飞出并落到{exit_door}所在平台,进入{exit_door}即可过关。
+
+plan_english: >-
+  Use portals for travel and retain your launch speed through them. Enter through {entrance_door}.
+  First link {plane_accept_faith} with {plane_high} and pass through to {pedestal_button}. Press it to
+  raise {plane_angle_start} into {plane_angle_slope}. Place a portal on {plane_angle_slope}, retaining
+  the other on {plane_accept_faith}. Step onto {faith_plate}, enter the portal on {plane_accept_faith}
+  at speed, and fly out of {plane_angle_slope} onto the exit platform. Pass through {exit_door}.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - portal_connectivity
+  - momentum_transport
+  - launch_or_force
+  constraints:
+  - resource_reconfiguration
+  dependency_chains:
+  - chain:
+    - launch_or_force
+    - momentum_transport
+    evidence: 普通 portal 到 pedestal 并立起面板后,预置 {plane_accept_faith} 与 {plane_angle_slope} 的 portal；{faith_plate}
+      提供入射运动,经斜面出口重定向后飞上出口平台。

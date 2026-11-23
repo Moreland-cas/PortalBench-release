@@ -1,0 +1,143 @@
+schema_version: 1
+
+map_id: 16124348664837151263/1773730703
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 34
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 357
+  pedestal_button_low:
+    targetname: button7-button
+    classname: prop_button
+    entity_index: 218
+  beam_emitter:
+    targetname: tbeam6-tbeam
+    classname: prop_tractor_beam
+    entity_index: 216
+  pedestal_button_high:
+    targetname: button15-button
+    classname: prop_button
+    entity_index: 239
+
+geometry:
+  plane_accept_beam:
+    type: plane
+    corner: [0.03125, 642.713, 0.628098]
+    u_corner: [123.739, 641.089, 0.03125]
+    v_corner: [0.03125, 766.87, 3.0693]
+  plane_angle_low_start:
+    type: plane
+    corner: [1023.89, 639.474, 0.03125]
+    u_corner: [1023.13, 767.969, 1.85821]
+    v_corner: [896.275, 640.843, 0.0319252]
+    active_when: '!((pedestal_button_low, IsPressed) recent 15)'
+  plane_to_exit:
+    type: plane
+    corner: [1023.67, 382.017, 895.969]
+    u_corner: [1023.97, 257.067, 895.024]
+    v_corner: [1023.97, 382.374, 770.051]
+  plane_angle_low_end:
+    type: plane
+    corner: [895.729, 640.206, 0.0312538]
+    u_corner: [895.876, 766.993, 0.0312538]
+    v_corner: [1005.92, 640.217, 63.4993]
+    active_when: ((pedestal_button_low, IsPressed) recent 15)
+  plane_angle_high_end:
+    type: plane
+    corner: [512.495, 384.623, 512.031]
+    u_corner: [637.43, 384.252, 512.031]
+    v_corner: [514.129, 258.693, 512.021]
+    active_when: ((pedestal_button_high, IsPressed) recent 15)
+  plane_angle_high_start:
+    type: plane
+    corner: [513.265, 383.969, 511.366]
+    u_corner: [638.381, 383.969, 509.119]
+    v_corner: [512.171, 383.969, 385.771]
+    active_when: '!((pedestal_button_high, IsPressed) recent 15)'
+  volume_platform:
+    type: volume
+    corner: [386.339, 766.757, 512.031]
+    u_corner: [385.003, 384.546, 512.031]
+    v_corner: [384.841, 767.969, 767.208]
+    w_corner: [636.936, 767.969, 512.608]
+  volume_high:
+    type: volume
+    corner: [638.402, 256.805, 895.969]
+    u_corner: [638.411, 384.327, 895.969]
+    v_corner: [512.17, 254.357, 895.969]
+    w_corner: [638.402, 256.805, 765]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - pedestal_button_low
+  - beam_emitter
+  - pedestal_button_high
+  - plane_accept_beam
+  - plane_angle_low_start
+  - plane_to_exit
+  - plane_angle_low_end
+  - plane_angle_high_end
+  - plane_angle_high_start
+
+triggers:
+  - target: pedestal_button_low
+    output: OnPressed
+  - target: pedestal_button_high
+    output: OnPressed
+  - target: plane_accept_beam
+    output: OnStartTouchPortal
+  - target: plane_angle_low_start
+    output: OnStartTouchPortal
+  - target: plane_to_exit
+    output: OnStartTouchPortal
+  - target: plane_angle_low_end
+    output: OnStartTouchPortal
+  - target: plane_angle_high_end
+    output: OnStartTouchPortal
+  - target: plane_angle_high_start
+    output: OnStartTouchPortal
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (volume_platform, PlayerInside)
+  - index: 3
+    predicate: (volume_high, PlayerInside)
+  - index: 4
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: 本图利用tractor beam可穿过portal的性质。穿过{entrance_door}进入地图,观察到{exit_door}位于高处,无法直接到达,但其对面有墙面{plane_to_exit},场景中还有{beam_emitter}。因此,若让beam从该墙射出且我们进入其中,就能到达出口。为此,需先到达{volume_platform}。在{plane_accept_beam}上shoot blue portal,按下{pedestal_button_low},待{plane_angle_low_start}立起变为{plane_angle_low_end},在上面shoot orange portal,再进入射出的beam,借其牵引到达{volume_platform}(每次按下{pedestal_button_low}后,{plane_angle_low_end}保持15秒,需在面板复位前完成操作)。随后按下{pedestal_button_high},待{plane_angle_high_start}立起变为{plane_angle_high_end},在上面shoot orange portal,进入从中射出的beam,到达{volume_high}。再向{plane_to_exit}射击orange portal,让新的beam将自己推向{exit_door}({pedestal_button_high}每次生效15秒,需在此期间完成上述操作)。到达{exit_door}所在平台后,脱离beam,进入{exit_door}即可通关。
+
+plan_english: 'Use portals to redirect the Excursion Funnel. Enter through {entrance_door}. The elevated {exit_door} is inaccessible directly, but {plane_to_exit} faces it and {beam_emitter} provides a funnel. Redirecting the funnel out of that surface will carry you toward the exit. First reach {volume_platform}: place a blue portal on {plane_accept_beam}, press {pedestal_button_low}, and wait for {plane_angle_low_start} to rise into {plane_angle_low_end}. Place an orange portal there and enter the redirected funnel to reach {volume_platform}. The panel stays raised for 15 seconds after each press; complete this stage before it resets. Next press {pedestal_button_high}, wait for {plane_angle_high_start} to rise into {plane_angle_high_end}, and place the orange portal there. Enter the redirected funnel to reach {volume_high}. Move the orange portal to {plane_to_exit} so the new funnel carries you toward {exit_door}. This second button remains effective for 15 seconds; complete this sequence within that window. Once above the exit platform,
+  leave the funnel and pass through {exit_door}.'
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - property_transport
+  - launch_or_force
+  constraints:
+  - time_window
+  - resource_reconfiguration
+  - in_motion_operation
+  dependency_chains:
+  - chain:
+    - property_transport
+    - launch_or_force
+    evidence: 在低处按钮15秒有效期内,将 funnel 经 {plane_accept_beam} 和升起的 {plane_angle_low_end} 路由；斜向牵引将玩家运到 {volume_platform}。
+  - chain:
+    - property_transport
+    - launch_or_force
+    evidence: 按高处按钮后在15秒内把 funnel 先路由至 {plane_angle_high_end} 抬升玩家,再在运输中改至 {plane_to_exit}；新牵引接住并运送玩家至出口平台。

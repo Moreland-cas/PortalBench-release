@@ -1,0 +1,25 @@
+runtime:
+  launch_game: true
+  # Relative to this YAML: <checkout>/data/portal2_game, containing the start launcher.
+  # Install there or symlink it to an existing game directory (see install guide).
+  game_folder: "../../../data/portal2_game"
+  # Optional single-instance GPU placement (0-based index): exported to the
+  # game's start script as PBENCH_GPU, which rootlessly hides the other
+  # /dev/nvidiaN nodes via a user+mount namespace (docs/installation.md).
+  # Parallel suites override this per lane with run_suite --gpus.
+  # gpu: 4
+  display_backend: "xvfb"
+  xvfb_display_id: 99
+  portal_netconport: 5000
+  # The engine capture resolution is benchmark identity and is fixed in
+  # pbench/configs/benchmark_profile.yaml (image.capture_width/height);
+  # it is deliberately not settable here.
+  enable_vnc_server: false
+  # vnc_server_port: 5905    # omit or leave unset to auto-pick a free port
+  dbg: false
+  use_speedhack: false
+  # Netconsole connect robustness (parallel slots override the display and
+  # port above; these two apply everywhere). Stated explicitly so a slow CI
+  # machine changes them visibly instead of relying on code defaults.
+  console_connect_timeout: 180
+  console_retry_interval: 0.5

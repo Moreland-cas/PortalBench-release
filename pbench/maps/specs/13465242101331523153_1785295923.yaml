@@ -1,0 +1,129 @@
+schema_version: 1
+
+map_id: 13465242101331523153/1785295923
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 36
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 342
+  laser_relay_exit:
+    targetname: laserrelay4949-relay
+    classname: prop_laser_relay
+    entity_index: 207
+  laser_emitter:
+    targetname: laseremit7910-laser
+    classname: env_portal_laser
+    entity_index: 212
+  laser_relay_stair:
+    targetname: laserrelay1098024-relay
+    classname: prop_laser_relay
+    entity_index: 234
+
+geometry:
+  plane_face_relay:
+    type: plane
+    corner: [513.953, 640.408, 0.03125]
+    u_corner: [512.031, 639.975, 127.691]
+    v_corner: [512.031, 512.186, 2.03016]
+  plane_ceiling:
+    type: plane
+    corner: [512.228, 512.104, 639.969]
+    u_corner: [512.111, 639.352, 639.969]
+    v_corner: [383.371, 511.809, 639.969]
+  plane_near_emitter:
+    type: plane
+    corner: [255.231, 256.031, 511.918]
+    u_corner: [126.986, 256.031, 512.321]
+    v_corner: [255.735, 256.031, 385.616]
+  plane_accept_laser:
+    type: plane
+    corner: [0.03125, 1023.15, 511.166]
+    u_corner: [128.074, 1023.97, 512.364]
+    v_corner: [1.97173, 1022.82, 384.031]
+  volume_high:
+    type: volume
+    corner: [510.809, 1023.1, 384.031]
+    u_corner: [255.004, 1023.97, 384.344]
+    v_corner: [510.793, 1023.97, 513.04]
+    w_corner: [510.796, 256.031, 385.589]
+  volume_exit:
+    type: volume
+    corner: [1151.34, 1023.29, 128.031]
+    u_corner: [1151.97, 1023.65, 255.921]
+    v_corner: [1023.49, 1023.97, 128.318]
+    w_corner: [1151.91, 641.382, 128.031]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - laser_relay_exit
+  - laser_emitter
+  - laser_relay_stair
+  - plane_face_relay
+  - plane_ceiling
+  - plane_near_emitter
+  - plane_accept_laser
+
+triggers:
+  - target: plane_face_relay
+    output: OnStartTouchPortal
+  - target: plane_ceiling
+    output: OnStartTouchPortal
+  - target: plane_near_emitter
+    output: OnStartTouchPortal
+  - target: plane_accept_laser
+    output: OnStartTouchPortal
+  - target: laser_relay_exit
+    output: OnPowered
+  - target: laser_relay_stair
+    output: OnPowered
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (volume_high, PlayerInside)
+  - index: 3
+    predicate: (laser_relay_stair, IsPowered)
+  - index: 4
+    predicate: (volume_exit, PlayerInside) & (plane_accept_laser, HasPortalOn)
+  - index: 5
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  难点:通往{exit_door}所在平台的stair需要被激活,打开{exit_door}又需要激活{laser_relay_exit},需靠安排操作顺序来同时满足。
+  流程:穿过{entrance_door}进入地图,在{plane_face_relay}和{plane_ceiling}上shoot
+  portal构造通路,进入portal到达{volume_high}所在的平台。在{plane_accept_laser}上shoot blue
+  portal、{plane_near_emitter}上shoot orange
+  portal,让{laser_emitter}发出的激光经portal激活{laser_relay_stair},使通往{exit_door}的stair升起。走上stair到达{volume_exit};由于{plane_accept_laser}上的blue
+  portal还在,只需在{plane_face_relay}上shoot orange
+  portal,让laser穿过portal激活{laser_relay_exit},待{exit_door}打开后穿过即可通关。
+
+plan_english: >-
+  Activate the stairs before opening the exit, since the two mechanisms require different laser
+  routes. Enter through {entrance_door}. Link {plane_face_relay} with {plane_ceiling} and pass through
+  to the platform at {volume_high}. Place a blue portal on {plane_accept_laser} and an orange portal
+  on {plane_near_emitter}. The laser from {laser_emitter} powers {laser_relay_stair}, raising the
+  stairs to the exit platform. Climb to {volume_exit}. Keep the blue portal on {plane_accept_laser},
+  and move the orange portal to {plane_face_relay} to power {laser_relay_exit}. Wait for {exit_door}
+  to open and pass through.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - portal_connectivity
+  - property_transport
+  constraints:
+  - state_maintenance_or_release
+  - resource_reconfiguration
+  dependency_chains: []

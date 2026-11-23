@@ -1,0 +1,153 @@
+schema_version: 1
+
+map_id: 17144925408953997550/1784967990
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 38
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 374
+  pedestal_to_cube:
+    targetname: button173706-button
+    classname: prop_button
+    entity_index: 237
+  cube_dropper:
+    targetname: cubedropper210325-cube_dropper_model
+    classname: prop_dynamic
+    entity_index: 254
+  cube:
+    targetname: cubedropper210325-cube_dropper_box
+    classname: prop_weighted_cube
+    entity_index: 42
+  beam_eimtter:
+    targetname: tbeam234241-tbeam
+    classname: prop_tractor_beam
+    entity_index: 268
+  button_to_exit:
+    targetname: button177868-button
+    classname: prop_floor_button
+    entity_index: 239
+
+geometry:
+  plane_accept_beam:
+    type: plane
+    corner: [0.931853, 899.464, 511.969]
+    u_corner: [127.969, 895.893, 507.571]
+    v_corner: [1.77777, 1023.97, 508.679]
+  plane_face_button:
+    type: plane
+    corner: [1022.74, 513.402, 0.0312538]
+    u_corner: [896.031, 513.113, 2.26907]
+    v_corner: [960.148, 763.969, -60.6571]
+  plane_near_exit:
+    type: plane
+    corner: [1279.97, 380.855, 2.63299]
+    u_corner: [1279.97, 256.741, 2.66376]
+    v_corner: [1152.5, 381.642, 0.03125]
+  volume_place_cube:
+    type: volume
+    corner: [896.031, 512.432, 2.87034]
+    u_corner: [896.296, 634.264, 0.03125]
+    v_corner: [1024.57, 513.28, 0.03125]
+    w_corner: [896.031, 512.163, 127.466]
+  volume_near_exit:
+    type: volume
+    corner: [1270.76, 250.652, 256.031]
+    u_corner: [1275.74, 4.41737, 256.031]
+    v_corner: [1279.97, 252.644, 508.013]
+    w_corner: [905.626, 248.388, 256.031]
+  plane_under_cube:
+    type: plane
+    corner: [383.652, 0.767517, 128.031]
+    u_corner: [383.712, 377.381, 128.031]
+    v_corner: [0.98143, 0.0312805, 128.091]
+  plane_behind_cube:
+    type: plane
+    corner: [383.324, 0.03125, 511.555]
+    u_corner: [0.03125, 1.72894, 509.992]
+    v_corner: [382.274, 0.03125, 130.246]
+  volume_inside_grid:
+    type: volume
+    corner: [383.955, 0.03125, 128.613]
+    u_corner: [383.132, 0.0312195, 700]
+    v_corner: [383.969, 378.241, 128.106]
+    w_corner: [3.62242, 7.78418, 128.031]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - pedestal_to_cube
+  - cube_dropper
+  - cube
+  - beam_eimtter
+  - button_to_exit
+  - plane_accept_beam
+  - plane_face_button
+  - plane_near_exit
+  - plane_under_cube
+  - plane_behind_cube
+
+triggers:
+  - target: pedestal_to_cube
+    output: OnPressed
+  - target: cube
+    output: OnPlayerPickup
+  - target: button_to_exit
+    output: OnPressed
+  - target: plane_accept_beam
+    output: OnStartTouchPortal
+  - target: plane_face_button
+    output: OnStartTouchPortal
+  - target: plane_near_exit
+    output: OnStartTouchPortal
+  - target: plane_under_cube
+    output: OnStartTouchPortal
+  - target: plane_behind_cube
+    output: OnStartTouchPortal
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (pedestal_to_cube, HasBeenPressed)
+  - index: 3
+    predicate: (!(volume_inside_grid, EntityInside, cube)) & (progress, IsDone, 2)
+  - index: 4
+    predicate: (volume_near_exit, PlayerInside) & (volume_place_cube, EntityInside, cube)
+  - index: 5
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: 本图难点有二:如何从grid中取出{cube},以及如何激活空中的{button_to_exit},两者均可利用tractor beam牵引物体的特性解决:先在{plane_accept_beam}上shoot blue portal并按下{pedestal_to_cube},让{cube_dropper}掉落{cube};在{plane_under_cube}上与{cube}对应的位置shoot orange portal,beam将{cube}推向天花板;再在{plane_behind_cube}上其投影处shoot orange portal,把{cube}带出grid;随后在{plane_under_cube}任意位置shoot orange portal,{cube}即脱离牵引落地。捡起{cube}放上{plane_face_button},站上{plane_near_exit}并朝脚下shoot orange portal({plane_accept_beam}上已有blue portal),待beam将自己推至{exit_door}所在平台后离开beam;再瞄准{cube}下方的{plane_face_button}shoot orange portal(不要从平台上下去),beam便将{cube}升起直至压住{button_to_exit},{exit_door}开启,进入即通关。
+
+plan_english: Use the Excursion Funnel to retrieve {cube} from the grating enclosure and activate the airborne {button_to_exit}. Place a blue portal on {plane_accept_beam}, then press {pedestal_to_cube} to release {cube} from {cube_dropper}. Place an orange portal on {plane_under_cube} directly below the cube to lift it toward the ceiling. Move the orange portal to {plane_behind_cube}, aligned with its projected position, to carry it out of the enclosure. Move the orange portal to another position on {plane_under_cube}, letting the cube fall free of the funnel. Pick it up and place it on {plane_face_button}. Stand on {plane_near_exit} and shoot an orange portal beneath you, retaining the blue portal on {plane_accept_beam}. Ride the funnel to the exit platform and step out. Without leaving the platform, move the orange portal to {plane_face_button} beneath the cube. The funnel lifts the cube against {button_to_exit}, opening {exit_door}. Pass through it.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+    - property_transport
+    - launch_or_force
+  constraints:
+    - state_maintenance_or_release
+    - resource_reconfiguration
+  dependency_chains:
+    - chain:
+        - property_transport
+        - launch_or_force
+      evidence: 将 funnel 从 {plane_accept_beam} 依次路由至 {plane_under_cube} 和 {plane_behind_cube},先抬升 cube 再牵引出 grid,最后移开出口解除牵引让 cube 落地。
+    - chain:
+        - property_transport
+        - launch_or_force
+      evidence: 将 funnel 路由至 {plane_near_exit},新向上牵引将玩家送上出口平台。
+    - chain:
+        - property_transport
+        - launch_or_force
+      evidence: 玩家登台后把出口改至 {plane_face_button},牵引 cube 上升并持续压住空中的 {button_to_exit},保持出口开启。

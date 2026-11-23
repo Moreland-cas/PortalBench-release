@@ -1,0 +1,122 @@
+schema_version: 1
+
+map_id: 16388607050815506817/1770113692
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 49
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 379
+  button:
+    targetname: button5-button
+    classname: prop_floor_button
+    entity_index: 221
+  flip_panel:
+    targetname: flipPanel8-flipping_panel
+    classname: func_door_rotating
+    entity_index: 12
+  ped_button:
+    targetname: button9-button
+    classname: prop_button
+    entity_index: 244
+  cube:
+    targetname: cubedropper7-cube_dropper_box
+    classname: prop_weighted_cube
+    entity_index: 42
+  cube_dropper:
+    targetname: cubedropper7-cube_dropper_model
+    classname: prop_dynamic
+    entity_index: 228
+
+geometry:
+  plane_near_button:
+    type: plane
+    corner: [259.023, 767.969, 127.642]
+    u_corner: [256.031, 760.553, 3.90788]
+    v_corner: [383.474, 767.969, 125.537]
+  plane_below_dropper:
+    type: plane
+    corner: [895.329, 0.03125, 255.372]
+    u_corner: [894.543, 0.0312424, 129.803]
+    v_corner: [769.637, 0.03125, 254.431]
+  plane_near_exit:
+    type: plane
+    corner: [258.744, 1024.97, 252.724]
+    u_corner: [257.985, 1023.97, 131.883]
+    v_corner: [382.066, 1023.97, 252.514]
+    active_when: (button, IsPressed)
+  exit_volume:
+    type: volume
+    corner: [257.394, 1012.75, 128.031]
+    u_corner: [256.031, 1010.27, 255.548]
+    v_corner: [260.343, 777.467, 128.031]
+    w_corner: [639.151, 1022.26, 128.031]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - button
+  - flip_panel
+  - ped_button
+  - cube
+  - cube_dropper
+  - plane_near_button
+  - plane_below_dropper
+  - plane_near_exit
+
+triggers:
+  - target: button
+    output: OnPressed
+  - target: ped_button
+    output: OnPressed
+  - target: cube
+    output: OnPlayerPickup
+  - target: plane_near_button
+    output: OnStartTouchPortal
+  - target: plane_below_dropper
+    output: OnStartTouchPortal
+  - target: plane_near_exit
+    output: OnStartTouchPortal
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (cube, IsHeld)
+  - index: 3
+    predicate: (cube, IsOnButton, button)
+  - index: 4
+    predicate: (exit_volume, PlayerInside)
+  - index: 5
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本图主要利用portal改变场景拓扑,以及{cube_dropper}生成新cube时旧cube会消失的特性。穿过{entrance_door}进入地图后,在{plane_near_button}和{plane_below_dropper}上放置portal,进入{plane_near_button}上的portal,拿起{cube}后用其压住{button}。{button}被压住后,{flip_panel}激活,露出{plane_near_exit}。在{plane_near_exit}和{plane_near_button}上建立portal通路,再进入{plane_near_button}上的portal到达{exit_volume}。此时发现,压住{button}虽能帮助我们到达{exit_volume},却也会关闭{exit_door},因此需让{cube}不再压住{button}。利用{cube_dropper}的特性,按下{ped_button},使{cube_dropper}生成新cube,让压住{button}的旧cube消失。此时{exit_door}打开,进入即可通关。
+
+plan_english: >-
+  Use portals for travel and replace the old cube remotely by spawning a new one. Enter through
+  {entrance_door}. Link {plane_near_button} with {plane_below_dropper}, enter {plane_near_button}, and
+  pick up {cube}. Place it on {button} to activate {flip_panel}, exposing {plane_near_exit}. Link
+  {plane_near_exit} with {plane_near_button} and enter {plane_near_button} to reach {exit_volume}.
+  Holding down {button} provides access here but also closes {exit_door}, so the cube must leave the
+  button. Press {ped_button} to make {cube_dropper} release a new cube, removing the old one from
+  {button}. The button releases, opening {exit_door}. Pass through it.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - portal_connectivity
+  constraints:
+  - state_maintenance_or_release
+  - resource_reconfiguration
+  - lifecycle_or_hazard
+  dependency_chains: []

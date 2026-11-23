@@ -1,0 +1,7 @@
+build-essential
+gcc-multilib
+g++-multilib
+libc6-dev-i386
+cmake
+file
+binutils

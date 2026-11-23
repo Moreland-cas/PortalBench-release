@@ -1,0 +1,177 @@
+schema_version: 1
+
+map_id: 14106119217687979679/1784513935
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 41
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 385
+  beam_emitter:
+    targetname: tbeam172561-tbeam
+    classname: prop_tractor_beam
+    entity_index: 230
+  pedestal_reverse_beam:
+    targetname: button186536-button
+    classname: prop_button
+    entity_index: 232
+  button_to_exit:
+    targetname: button59277-button
+    classname: prop_floor_button
+    entity_index: 213
+  pedestal_to_cube:
+    targetname: button373239-button
+    classname: prop_button
+    entity_index: 252
+  cube_dropper:
+    targetname: cubedropper368468-cube_dropper_model
+    classname: prop_dynamic
+    entity_index: 240
+  cube:
+    targetname: cubedropper368468-cube_dropper_box
+    classname: prop_weighted_cube
+    entity_index: 684
+
+geometry:
+  plane_face_exit:
+    type: plane
+    corner: [512.031, 640.071, 381.639]
+    u_corner: [512.146, 642.859, 511.969]
+    v_corner: [512.031, 766.037, 382.485]
+  plane_accept_beam:
+    type: plane
+    corner: [895.969, 0.92099, 511.4]
+    u_corner: [895.819, 0.03125, 382.525]
+    v_corner: [895.969, 127.455, 511.622]
+  plane_near_pedestal:
+    type: plane
+    corner: [895.969, 384.949, 255.805]
+    u_corner: [895.969, 384.321, 128.324]
+    v_corner: [895.969, 259.397, 256.306]
+  plane_face_up:
+    type: plane
+    corner: [252.72, 256.031, 130.898]
+    u_corner: [128.829, 256.031, 129.5]
+    v_corner: [253.198, 380.878, 128.031]
+  volume_around_dropper:
+    type: volume
+    corner: [381.337, 253.352, 512.031]
+    u_corner: [383.969, 256.336, 765.267]
+    v_corner: [380.495, 1.70598, 512.031]
+    w_corner: [0.03125, 253.642, 512.563]
+  volume_buffer:
+    type: volume
+    corner: [512.731, 0.03125, 381.642]
+    u_corner: [512.031, 0.0987854, 511.515]
+    v_corner: [512.031, 127.517, 383.107]
+    w_corner: [865.223, 0.03125, 383.674]
+  volume_last:
+    type: volume
+    corner: [576.727, 767.969, 507.53]
+    u_corner: [574.505, 639.366, 511.969]
+    v_corner: [575.912, 767.969, 381.684]
+    w_corner: [768.857, 764.969, 509.526]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - beam_emitter
+  - pedestal_reverse_beam
+  - button_to_exit
+  - pedestal_to_cube
+  - cube_dropper
+  - cube
+  - plane_face_exit
+  - plane_accept_beam
+  - plane_near_pedestal
+  - plane_face_up
+
+triggers:
+  - target: pedestal_reverse_beam
+    output: OnPressed
+  - target: button_to_exit
+    output: OnPressed
+  - target: pedestal_to_cube
+    output: OnPressed
+  - target: cube
+    output: OnPlayerPickup
+  - target: plane_face_exit
+    output: OnStartTouchPortal
+  - target: plane_accept_beam
+    output: OnStartTouchPortal
+  - target: plane_near_pedestal
+    output: OnStartTouchPortal
+  - target: plane_face_up
+    output: OnStartTouchPortal
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (volume_around_dropper, PlayerInside)
+  - index: 3
+    predicate: (cube, IsHeld)
+  - index: 4
+    predicate: (volume_buffer, EntityInside, cube) & (volume_buffer, PlayerInside)
+  - index: 5
+    predicate: (volume_last, EntityInside, cube) & (volume_last, PlayerInside) & (plane_accept_beam, HasPortalOn) & (plane_face_exit, HasPortalOn)
+  - index: 6
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本图思路:利用{pedestal_reverse_beam}按下后beam反向的特性,结合portal将自己与{cube}吸进{volume_buffer}所在段的beam;待beam反向后借其把人和{cube}从{plane_face_exit}吐出,在保证{cube}压住{button_to_exit}的同时,人到达{exit_door}所在高台。首先穿过{entrance_door}进入地图,在{plane_accept_beam}与{plane_face_up}上放blue/orange
+  portal,借beam到达{volume_around_dropper};按下{pedestal_to_cube},拿上{cube_dropper}掉落的{cube}回到{pedestal_reverse_beam}旁,把{cube}放到{plane_near_pedestal}前。此时{plane_accept_beam}上有blue
+  portal、{plane_near_pedestal}上无portal:快速按一下{pedestal_reverse_beam},随即在{plane_near_pedestal}上放orange
+  portal,进入贴着地面的橙色beam,等待自己和{cube}被吸到{volume_buffer}内。定时结束后beam反向,会将我们推向{plane_accept_beam}上的blue
+  portal,须赶在穿过portal前在{plane_face_exit}上放orange
+  portal;成功后我们便会和{cube}一起从{plane_face_exit}飞出,飞向{exit_door}。之后等待beam将自己牵引到{button_to_exit}旁,挣脱beam落到{exit_door}所在平台(注意不要失足掉落到更低的平台);留在beam中的{cube}会被push到压住{button_to_exit},{exit_door}开启后进入即可通关。
+
+plan_english: >-
+  Use the temporary funnel reversal from {pedestal_reverse_beam} to draw yourself and {cube} into
+  {volume_buffer}, then redirect the restored forward funnel through {plane_face_exit}. It must
+  deliver the cube onto {button_to_exit} while you reach the exit platform. Enter through
+  {entrance_door}. Place blue and orange portals on {plane_accept_beam} and {plane_face_up},
+  respectively, and ride the funnel to {volume_around_dropper}. Press {pedestal_to_cube}, collect
+  {cube} from {cube_dropper}, and return beside {pedestal_reverse_beam}. Set the cube in front of
+  {plane_near_pedestal}. Keep the blue portal on {plane_accept_beam}, initially leaving
+  {plane_near_pedestal} clear. Press {pedestal_reverse_beam}, immediately place the orange portal on
+  {plane_near_pedestal}, and enter the floor-level orange funnel. Wait until you and the cube are
+  drawn into {volume_buffer}. When the timer expires, the funnel pushes you toward the blue portal;
+  before crossing, move the orange portal to {plane_face_exit}. You and the cube will emerge toward
+  {exit_door}. Near {button_to_exit}, leave the funnel and land on the exit platform, avoiding the
+  lower platform. The cube remaining in the funnel is pushed onto {button_to_exit}. Once {exit_door}
+  opens, pass through.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - portal_connectivity
+  - property_transport
+  - launch_or_force
+  constraints:
+  - time_window
+  - state_maintenance_or_release
+  - resource_reconfiguration
+  - in_motion_operation
+  dependency_chains:
+  - chain:
+    - property_transport
+    - launch_or_force
+    evidence: 先从 {plane_accept_beam} 路由 funnel 至 {plane_face_up},在该作用位置抬升玩家到 {volume_around_dropper} 取
+      cube。
+  - chain:
+    - property_transport
+    - launch_or_force
+    - portal_connectivity
+    evidence: 临时反转 funnel,经 {plane_near_pedestal} 将玩家和 {cube} 吸入 {volume_buffer}；方向恢复时,在被推过 {plane_accept_beam}
+      的 blue portal 之前,将 orange portal 改至 {plane_face_exit}。plan 明确两者随即从该出口出来,funnel 的持续牵引与支撑使玩家和 cube
+      得以通过 portal 并送向出口；随后玩家脱离,cube 继续被推到 {button_to_exit} 保持开门。

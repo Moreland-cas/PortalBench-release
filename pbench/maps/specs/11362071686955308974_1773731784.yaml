@@ -1,0 +1,116 @@
+schema_version: 1
+
+map_id: 11362071686955308974/1773731784
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 34
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 336
+  gel_dropper:
+    classname: func_clip_vphysics
+    entity_index: 206
+  floor_button:
+    targetname: button12-button
+    classname: prop_floor_button
+    entity_index: 224
+
+geometry:
+  plane_under_gel:
+    type: plane
+    corner: [767.969, 510.916, 1.36664]
+    u_corner: [641.004, 511.969, 3.33533]
+    v_corner: [767.969, 386.173, 1.8078]
+  plane_angled:
+    type: plane
+    corner: [383.901, 895.969, 257.614]
+    u_corner: [511.969, 895.707, 256.71]
+    v_corner: [387.201, 813.47, 162.196]
+  plane_face_entrance:
+    type: plane
+    corner: [0.03125, 255.453, 511.307]
+    u_corner: [0.03125, 256.217, 385.186]
+    v_corner: [0.03125, 1.72983, 511.108]
+  plane_momentum:
+    type: plane
+    corner: [256.075, 383.926, 0.03125]
+    u_corner: [128.481, 383.768, 0.03125]
+    v_corner: [255.64, 256.753, 0.03125]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - floor_button
+  - gel_dropper
+  - plane_under_gel
+  - plane_momentum
+  - plane_angled
+
+triggers:
+  - target: floor_button
+    output: OnPressed
+  - target: plane_under_gel
+    output: OnStartTouchPortal
+  - target: plane_momentum
+    output: OnStartTouchPortal
+  - target: plane_angled
+    output: OnStartTouchPortal
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (plane_under_gel, HasPortalOn) & (floor_button, IsPressed) & (plane_angled, HasPortalOn)
+  - index: 3
+    predicate: (plane_momentum, HasPortalOn) & (plane_angled, HasPortalOn) & (progress, IsDone, 2)
+  - index: 4
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本关利用进出portal时动量不变、bounce
+  gel可穿过portal并增强弹跳的性质。穿过{entrance_door}进入地图,观察到{exit_door}位于另一侧平台,附近唯一可利用的装置是{plane_angled}。结合{gel_dropper}提供的bounce
+  gel,思路是让gel从{plane_angled}上的portal喷出,覆盖对侧墙面,再从同一portal飞出,借墙面的gel反弹至{exit_door}所在平台。站在初始高台上,在{plane_under_gel}和{plane_angled}上分别shoot
+  portal,踩住{floor_button},等待{gel_dropper}滴落的gel穿过portal覆盖墙面。随后将{plane_under_gel}上的同色portal转移至{plane_momentum},从高台瞄准该portal跳进去,借下落加速穿过portal,撞上{plane_angled}对侧的bounce
+  gel,反弹至{exit_door}所在平台。进入{exit_door}即可通关。
+
+plan_english: >-
+  Use portals to transport Repulsion Gel and preserve your falling speed, then bounce off a gel-coated
+  wall. Enter through {entrance_door}. The exit {exit_door} is on another platform, and {plane_angled}
+  is the useful launch surface. Send gel from {gel_dropper} through that surface to coat the opposite
+  wall, then fly out of the same portal and bounce off the wall onto the exit platform. From the
+  starting platform, link {plane_under_gel} with {plane_angled}. Stand on {floor_button} and wait for
+  the gel to pass through and coat the wall. Move the portal from {plane_under_gel} to
+  {plane_momentum}, keeping its color. Jump from the platform into that portal, gaining speed as you
+  fall. Fly out of {plane_angled}, bounce off the coated wall, and land on the exit platform. Pass
+  through {exit_door}.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - momentum_transport
+  - property_transport
+  - surface_state
+  - launch_or_force
+  constraints:
+  - state_maintenance_or_release
+  - resource_reconfiguration
+  dependency_chains:
+  - chain:
+    - property_transport
+    - surface_state
+    evidence: 站在 {floor_button} 供胶,将 Repulsion Gel 从 {plane_under_gel} 经 {plane_angled} 路由至对墙；形成的弹跳墙面供稍后的
+      portal 飞行撞击使用,弹跳同时需要该飞行的入射运动。
+  - chain:
+    - launch_or_force
+    - momentum_transport
+    - surface_state
+    evidence: 将入口改至 {plane_momentum} 后从平台跳落,利用下落速度经 {plane_angled} 飞向对墙,再由墙面 Repulsion Gel 反弹至出口平台；此处弹跳共同依赖预先涂覆的墙面和飞行提供的撞击。

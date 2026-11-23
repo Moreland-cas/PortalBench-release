@@ -1,0 +1,114 @@
+schema_version: 1
+
+map_id: 13475449729326020215/1773729855
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 27
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 340
+  laser_field:
+    targetname: barrierhazard11_brush
+    classname: trigger_hurt
+    entity_index: 14
+  pedestal_button:
+    targetname: button6-button
+    classname: prop_button
+    entity_index: 206
+
+geometry:
+  plane_momentum:
+    type: plane
+    corner: [256.031, 257.831, 1.01111]
+    u_corner: [384.985, 256.031, 0.536892]
+    v_corner: [256.031, 511.675, 0.269268]
+  plane_high:
+    type: plane
+    corner: [127.492, 256.031, 384.243]
+    u_corner: [128.756, 257.006, 511.969]
+    v_corner: [254.412, 257.055, 384.031]
+  plane_angle_0:
+    type: plane
+    corner: [639.969, 511.834, 1.53777]
+    u_corner: [639.969, 381.438, 1.24646]
+    v_corner: [512.359, 511.784, 0.03125]
+    active_when: '!(pedestal_button, HasBeenPressed)'
+  plane_angle_45:
+    type: plane
+    corner: [639.969, 512.36, 1.26051]
+    u_corner: [639.603, 421.908, 90.1297]
+    v_corner: [514.837, 511.411, 0.637043]
+    active_when: (pedestal_button, HasBeenPressed)
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - laser_field
+  - pedestal_button
+  - plane_momentum
+  - plane_high
+  - plane_angle_0
+  - plane_angle_45
+
+triggers:
+  - target: pedestal_button
+    output: OnPressed
+  - target: plane_momentum
+    output: OnStartTouchPortal
+  - target: plane_high
+    output: OnStartTouchPortal
+  - target: plane_angle_0
+    output: OnStartTouchPortal
+  - target: plane_angle_45
+    output: OnStartTouchPortal
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (pedestal_button, HasBeenPressed)
+  - index: 3
+    predicate: (plane_angle_45, HasPortalOn) & (plane_momentum, HasPortalOn)
+  - index: 4
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本图利用进出portal时动量不变的性质飞跃{laser_field}。穿过{entrance_door}进入地图,在{plane_high}和{plane_momentum}上分别shoot
+  portal,穿过portal到达{pedestal_button}附近。按下{pedestal_button},使{plane_angle_0}立起变为{plane_angle_45}。在{plane_angle_45}上射击blue
+  portal,随后朝{plane_momentum}跳下,并在落地前于{plane_momentum}上射击orange portal。下落加速使我们冲入orange
+  portal,再从{plane_angle_45}上的blue portal飞出,跨越{laser_field}到达{exit_door}附近,进入{exit_door}即可通关。
+
+plan_english: >-
+  Use falling speed and portals to fly over {laser_field}. Enter through {entrance_door}, link
+  {plane_high} with {plane_momentum}, and pass through to {pedestal_button}. Press it to raise
+  {plane_angle_0} into {plane_angle_45}. Place a blue portal on {plane_angle_45}, jump toward
+  {plane_momentum}, and place an orange portal there before landing. Fall into the orange portal and
+  fly out of the blue portal, clearing {laser_field} and landing near {exit_door}. Pass through the
+  door.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - portal_connectivity
+  - momentum_transport
+  - launch_or_force
+  constraints:
+  - resource_reconfiguration
+  - in_motion_operation
+  - lifecycle_or_hazard
+  dependency_chains:
+  - chain:
+    - portal_connectivity
+    - launch_or_force
+    - momentum_transport
+    evidence: 先通过 {plane_momentum} 与 {plane_high} 的普通 portal 通路到高处 pedestal 附近,按下按钮立起 {plane_angle_45}。该高处位置同时提供跳向
+      {plane_momentum} 的落差；玩家下落取速后从斜面 portal 飞出并越过 {laser_field}。链中的连通性对应前次登高,动量对应随后另一次飞行。

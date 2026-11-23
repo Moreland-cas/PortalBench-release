@@ -1,0 +1,162 @@
+schema_version: 1
+
+map_id: 16258801552077197891/1784531784
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 30
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 359
+  gel_dropper:
+    classname: func_clip_vphysics
+    entity_index: 239
+  turret1:
+    targetname: turret122304-turret
+    classname: npc_portal_turret_floor
+    entity_index: 351
+  turret2:
+    targetname: turret126115-turret
+    classname: npc_portal_turret_floor
+    entity_index: 641
+  turret3:
+    targetname: turret126743-turret
+    classname: npc_portal_turret_floor
+    entity_index: 644
+  turret4:
+    targetname: turret127134-turret
+    classname: npc_portal_turret_floor
+    entity_index: 647
+  turret5:
+    targetname: turret89718-turret
+    classname: npc_portal_turret_floor
+    entity_index: 272
+  turret6:
+    targetname: turret88981-turret
+    classname: npc_portal_turret_floor
+    entity_index: 259
+  turret7:
+    targetname: turret88100-turret
+    classname: npc_portal_turret_floor
+    entity_index: 91
+  turret8:
+    targetname: turret42987-turret
+    classname: npc_portal_turret_floor
+    entity_index: 22
+
+geometry:
+  plane_under_gel:
+    type: plane
+    corner: [125.326, 516.314, 0.03125]
+    u_corner: [125.849, 639.574, 0.03125]
+    v_corner: [1.03087, 513.779, 0.03125]
+  plane_vertical:
+    type: plane
+    corner: [127.078, 639.969, 127.588]
+    u_corner: [126.594, 639.969, 4.67327]
+    v_corner: [1.48601, 639.969, 126.92]
+  plane_angled:
+    type: plane
+    corner: [1023.06, 382.641, 129.571]
+    u_corner: [961.372, 381.843, 236.415]
+    v_corner: [1022.82, 258.587, 129.978]
+  plane_face_exit:
+    type: plane
+    corner: [1408.02, 0.03125, 382.061]
+    u_corner: [1279.91, 0.03125, 383.977]
+    v_corner: [1408.8, 0.03125, 510.43]
+  volume_inside:
+    type: volume
+    corner: [1161.14, 6.07087, 0.03125]
+    u_corner: [1532.06, 4.64839, 0.03125]
+    v_corner: [1158.6, 0.0312576, 125.018]
+    w_corner: [1156.23, 382.916, 0.03125]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - gel_dropper
+  - turret1
+  - turret2
+  - turret3
+  - turret4
+  - turret5
+  - turret6
+  - turret7
+  - turret8
+  - plane_under_gel
+  - plane_vertical
+  - plane_angled
+  - plane_face_exit
+
+triggers:
+  - target: plane_under_gel
+    output: OnStartTouchPortal
+  - target: plane_vertical
+    output: OnStartTouchPortal
+  - target: plane_angled
+    output: OnStartTouchPortal
+  - target: plane_face_exit
+    output: OnStartTouchPortal
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (plane_under_gel, HasPortalOn) & ((plane_angled, HasPortalOn) | (plane_vertical, HasPortalOn))
+  - index: 3
+    predicate: (volume_inside, PlayerInside)
+  - index: 4
+    predicate: (plane_vertical, HasPortalOn) & (plane_face_exit, HasPortalOn) & once ((plane_under_gel, HasPortalOn) & (plane_vertical, HasPortalOn))
+  - index: 5
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本关利用portal将speed gel覆盖到不同位置,借助加速躲过turrets的攻击,再利用进出portal速度不变的性质飞上高台。
+  首先穿过{entrance_door}进入地图。通往{exit_door}的道路两侧有turrets看守,因此在{plane_under_gel}和{plane_angled}上分别shoot
+  portal,让speed
+  gel穿过portal,覆盖两排turrets中间的地面,方便后续加速通过。接着在{plane_under_gel}和{plane_vertical}上分别shoot
+  portal,使{plane_vertical}前的地面也被speed gel覆盖,为后续做准备。 然后踩着speed
+  gel加速通过turrets看守的走廊,进入{exit_door}所在房间。由于{plane_face_exit}正对着{exit_door}所在平台,下个目标是从{plane_face_exit}加速冲出。先在{plane_face_exit}上留下blue
+  portal,再踩着speed gel返回{entrance_door}所在房间,在{plane_vertical}上shoot orange
+  portal。最后利用{plane_vertical}前的speed gel加速冲进orange
+  portal,从{plane_face_exit}飞出,落到{exit_door}所在平台,穿过{exit_door}即可通关。
+
+plan_english: >-
+  Transport Propulsion Gel to create fast routes past the turrets and a launch runway. Enter through
+  {entrance_door}. Link {plane_under_gel} with {plane_angled} so gel coats the floor between the two
+  rows of turrets guarding the route. Next link {plane_under_gel} with {plane_vertical} to coat the
+  floor in front of {plane_vertical}. Sprint along the gel through the guarded corridor into the exit
+  room. Since {plane_face_exit} faces the exit platform, leave a blue portal there, then sprint back
+  to the entrance room and place an orange portal on {plane_vertical}. Accelerate along its runway
+  into the orange portal, fly out of {plane_face_exit}, and land on the exit platform. Pass through
+  {exit_door}.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - momentum_transport
+  - property_transport
+  - surface_state
+  constraints:
+  - resource_reconfiguration
+  - lifecycle_or_hazard
+  dependency_chains:
+  - chain:
+    - property_transport
+    - surface_state
+    evidence: 将 Propulsion Gel 从 {plane_under_gel} 经 {plane_angled} 路由至两排 turret 间的走廊；新加速表面让玩家快速穿过射界并返回,规避攻击。
+  - chain:
+    - property_transport
+    - surface_state
+    - momentum_transport
+    evidence: 另将 Propulsion Gel 从 {plane_under_gel} 经 {plane_vertical} 路由至发射跑道；改连 {plane_face_exit} 后,利用跑道加速进入
+      portal 飞上出口台。

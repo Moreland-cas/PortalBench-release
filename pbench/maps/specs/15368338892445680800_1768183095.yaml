@@ -1,0 +1,92 @@
+schema_version: 1
+
+map_id: 15368338892445680800/1768183095
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 26
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 327
+  ped_button:
+    targetname: button10-button
+    classname: prop_button
+    entity_index: 213
+  glass_panel:
+    targetname: angledClearPanel9-paneltop_brush
+    classname: func_brush
+    entity_index: 206
+
+geometry:
+  plane_near_stair:
+    type: plane
+    corner: [383.381, 256.031, 127.437]
+    u_corner: [383.969, 256.871, 1.06017]
+    v_corner: [257.386, 256.031, 125.112]
+  plane_near_ped_button:
+    type: plane
+    corner: [126.582, 0.0312576, 381.712]
+    u_corner: [126.791, 0.0312576, 258.054]
+    v_corner: [0.572823, 0.03125, 382.726]
+  plane_near_exit:
+    type: plane
+    corner: [1022.88, 0.0312576, 382.105]
+    u_corner: [1023.97, 0.0880432, 258.098]
+    v_corner: [896.244, 0.03125, 382.889]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - ped_button
+  - glass_panel
+  - plane_near_stair
+  - plane_near_ped_button
+  - plane_near_exit
+
+triggers:
+  - target: ped_button
+    output: OnPressed
+  - target: plane_near_stair
+    output: OnStartTouchPortal
+  - target: plane_near_ped_button
+    output: OnStartTouchPortal
+  - target: plane_near_exit
+    output: OnStartTouchPortal
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (ped_button, HasBeenPressed)
+  - index: 3
+    predicate: (plane_near_exit, HasPortalOn) & (plane_near_stair, HasPortalOn)
+  - index: 4
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本图思路:先激活{glass_panel}联通两个房间,再通过portal到达{exit_door}所在平台通关。首先穿过{entrance_door}进入地图,在{plane_near_stair}与{plane_near_ped_button}上放portal,穿过{plane_near_stair}上的portal进入{ped_button}所在平台并按下{ped_button},使{glass_panel}倒下;之后进入{exit_door}所在房间,在{plane_near_exit}上放blue
+  portal,再回到{plane_near_stair}所在房间并在其上放orange
+  portal,进入{plane_near_stair}上的portal即到达{exit_door}所在平台,穿过{exit_door}即可通关。
+
+plan_english: >-
+  Lower {glass_panel} to connect the two rooms, then use portals to reach the exit platform. Enter
+  through {entrance_door}. Link {plane_near_stair} with {plane_near_ped_button}, enter the portal on
+  {plane_near_stair}, and press {ped_button} on its platform to lower the panel. Go to the exit room
+  and place a blue portal on {plane_near_exit}. Return to the room containing {plane_near_stair},
+  place an orange portal there, and enter it to reach the exit platform. Pass through {exit_door}.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - portal_connectivity
+  constraints:
+  - resource_reconfiguration
+  dependency_chains: []

@@ -1,0 +1,102 @@
+schema_version: 1
+
+map_id: 12994679808414729037/1784970483
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 22
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 315
+  gel_dropper:
+    classname: func_clip_vphysics
+    entity_index: 208
+  laser_field:
+    targetname: barrierhazard5_brush
+    classname: trigger_hurt
+    entity_index: 12
+
+geometry:
+  plane_under_gel:
+    type: plane
+    corner: [127.773, 383.836, 0.03125]
+    u_corner: [2.11082, 383.863, 0.03125]
+    v_corner: [127.879, 257.935, 0.0312538]
+  plane_vertical:
+    type: plane
+    corner: [0.03125, 383.698, 128.403]
+    u_corner: [0.03125, 382.994, 1.43084]
+    v_corner: [0.0312576, 258.112, 127.689]
+  plane_face_exit:
+    type: plane
+    corner: [383.83, 256.031, 383.513]
+    u_corner: [512.271, 256.031, 383.906]
+    v_corner: [385.034, 256.031, 510.676]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - gel_dropper
+  - laser_field
+  - plane_under_gel
+  - plane_vertical
+  - plane_face_exit
+
+triggers:
+  - target: plane_under_gel
+    output: OnStartTouchPortal
+  - target: plane_vertical
+    output: OnStartTouchPortal
+  - target: plane_face_exit
+    output: OnStartTouchPortal
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (plane_under_gel, HasPortalOn) & (plane_vertical, HasPortalOn)
+  - index: 3
+    predicate: (plane_face_exit, HasPortalOn) & (plane_vertical, HasPortalOn) & (progress, IsDone, 2)
+  - index: 4
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本图利用speed gel可穿过portal并加速移动,以及穿越portal时动量保持的性质。首先穿过{entrance_door}进入地图。{exit_door}位于{laser_field}另一侧,无法直接到达;但{plane_face_exit}正对出口,若能从其上的portal高速飞出,便可越过屏障抵达出口一侧。因此,先利用{gel_dropper}铺设加速跑道：在{plane_under_gel}和{plane_vertical}上分别放置异色portal,等待speed gel穿过portal,覆盖{plane_vertical}前方的地面。随后保留{plane_vertical}上的portal,将{plane_under_gel}上的同色portal移至{plane_face_exit},连通{plane_vertical}与{plane_face_exit}。从加速跑道远离portal的一端助跑,踩着speed gel加速冲入{plane_vertical}上的portal,便会从{plane_face_exit}上的portal高速飞出,越过{laser_field},落到{exit_door}一侧。最后进入{exit_door}即可通关。
+
+plan_english: >-
+  Use Propulsion Gel, which can pass through portals and accelerate movement, together with momentum
+  preserved through portals. Enter through {entrance_door}. The {laser_field} blocks direct access
+  to the side containing {exit_door}, but {plane_face_exit} faces the exit. Emerging at high speed
+  from a portal on that surface lets you fly over the field and reach the exit side. First use
+  {gel_dropper} to create a runway: place portals of opposite colors on {plane_under_gel} and
+  {plane_vertical}, then wait for Propulsion Gel to pass through and coat the floor in front of
+  {plane_vertical}. Keep the portal on {plane_vertical} and move the portal from {plane_under_gel}
+  to {plane_face_exit}, preserving its color, to link {plane_vertical} with {plane_face_exit}.
+  Start at the end of the gel runway farthest from the portal and accelerate into the portal on
+  {plane_vertical}. Emerge at high speed from {plane_face_exit}, fly over {laser_field}, and land
+  on the side containing {exit_door}. Pass through {exit_door} to finish.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - momentum_transport
+  - property_transport
+  - surface_state
+  constraints:
+  - resource_reconfiguration
+  - lifecycle_or_hazard
+  dependency_chains:
+  - chain:
+    - property_transport
+    - surface_state
+    - momentum_transport
+    evidence: 将 Propulsion Gel 从 {plane_under_gel} 路由至 {plane_vertical} 前形成跑道；保留入口并把出口改至 {plane_face_exit},利用跑道加速穿
+      portal,飞越 {laser_field} 到出口侧。

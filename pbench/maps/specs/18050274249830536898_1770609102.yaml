@@ -1,0 +1,122 @@
+schema_version: 1
+
+map_id: 18050274249830536898/1770609102
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 31
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 326
+  laser_emitter:
+    targetname: laseremit5-laser
+    classname: env_portal_laser
+    entity_index: 206
+  laser_relay:
+    targetname: laserrelay6-relay
+    classname: prop_laser_relay
+    entity_index: 208
+  beam_emitter:
+    targetname: tbeam7-tbeam
+    classname: prop_tractor_beam
+    entity_index: 214
+
+geometry:
+  plane_near_entrance:
+    type: plane
+    corner: [510.162, 256.031, 128.462]
+    u_corner: [511.0, 256.031, 1.71789]
+    v_corner: [385.326, 256.031, 126.826]
+  plane_near_beam:
+    type: plane
+    corner: [383.706, 128.031, 383.148]
+    u_corner: [385.428, 126.966, 256.031]
+    v_corner: [257.602, 128.031, 382.435]
+  plane_opposite_laser:
+    type: plane
+    corner: [639.135, 0.03125, 383.372]
+    u_corner: [639.51, 0.03125, 257.753]
+    v_corner: [513.65, 0.03125, 381.66]
+  platform_near_entrance:
+    type: volume
+    corner: [510.981, 129.452, 256.031]
+    u_corner: [511.969, 255.963, 256.565]
+    v_corner: [511.969, 128.739, 383.564]
+    w_corner: [0.0312347, 127.788, 256.311]
+  platform_near_exit:
+    type: volume
+    corner: [0.03125, 893.998, 256.971]
+    u_corner: [0.03125, 638.198, 256.247]
+    v_corner: [0.03125, 895.593, 511.447]
+    w_corner: [636.52, 895.969, 258.876]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - laser_emitter
+  - laser_relay
+  - beam_emitter
+  - plane_near_entrance
+  - plane_near_beam
+  - plane_opposite_laser
+
+triggers:
+  - target: plane_near_entrance
+    output: OnStartTouchPortal
+  - target: plane_near_beam
+    output: OnStartTouchPortal
+  - target: plane_opposite_laser
+    output: OnStartTouchPortal
+  - target: laser_relay
+    output: OnPowered
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (platform_near_entrance, PlayerInside)
+  - index: 3
+    predicate: (laser_relay, IsPowered)
+  - index: 4
+    predicate: (platform_near_exit, PlayerInside)
+  - index: 5
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本图利用portal改变场景连通性,以及laser可穿过portal的性质。首先穿过{entrance_door}进入地图,在{plane_near_entrance}和{plane_near_beam}上shoot
+  portal,穿过portal到达{platform_near_entrance}。观察到{exit_door}位于另一侧高台,而{beam_emitter}似乎是唯一能帮助我们到达的工具。因此,在{plane_opposite_laser}和{plane_near_beam}上shoot
+  portal,让laser穿过portal激活{laser_relay},开启{beam_emitter},同时关闭{exit_door}。进入蓝色beam,等待它将我们牵引至{platform_near_exit},再挣脱出beam。最后需要停止激活{laser_relay},以打开{exit_door}。在{plane_near_entrance}上shoot任意一个portal,破坏原有laser通路,再进入打开的{exit_door}即可通关。
+
+plan_english: >-
+  Use portals for travel and laser routing, then ride the Excursion Funnel to the exit platform. Enter
+  through {entrance_door}. Link {plane_near_entrance} with {plane_near_beam} and pass through to
+  {platform_near_entrance}. The elevated {exit_door} is across the room, with {beam_emitter} providing
+  the means to reach it. Link {plane_opposite_laser} with {plane_near_beam}, powering {laser_relay}.
+  This activates {beam_emitter} but also closes {exit_door}. Enter the blue funnel, wait until it
+  carries you to {platform_near_exit}, and leave it. To open the door, shoot either portal onto
+  {plane_near_entrance}, breaking the laser route and deactivating {laser_relay}. Pass through
+  {exit_door}.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - portal_connectivity
+  - property_transport
+  - launch_or_force
+  constraints:
+  - state_maintenance_or_release
+  - resource_reconfiguration
+  dependency_chains:
+  - chain:
+    - property_transport
+    - launch_or_force
+    evidence: 将 laser 经 {plane_opposite_laser} 和 {plane_near_beam} 路由至 {laser_relay},接收器激活 {beam_emitter}；被激活的
+      funnel 牵引玩家至 {platform_near_exit}。激光激活是后续牵引可用的前提。

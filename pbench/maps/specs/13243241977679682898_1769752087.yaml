@@ -1,0 +1,108 @@
+schema_version: 1
+
+map_id: 13243241977679682898/1769752087
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 42
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 369
+  floor_button:
+    targetname: button10-button
+    classname: prop_floor_button
+    entity_index: 238
+  ped_button:
+    targetname: button9-button
+    classname: prop_button
+    entity_index: 236
+  flipPanel:
+    targetname: flipPanel8-flipping_panel
+    classname: func_door_rotating
+    entity_index: 16
+  fizzler:
+    targetname: barrierhazard5_brush
+    classname: trigger_portal_cleanser
+    entity_index: 13
+    active_when: '!(floor_button, IsPressed)'
+
+geometry:
+  plane_low:
+    type: plane
+    corner: [509.816, 255.969, 128.142]
+    u_corner: [509.967, 255.969, 253.712]
+    v_corner: [384.612, 255.969, 129.684]
+  plane_high:
+    type: plane
+    corner: [512.184, 767.969, 255.886]
+    u_corner: [510.759, 767.969, 383.232]
+    v_corner: [384.555, 767.969, 257.998]
+  plane_flipped:
+    type: plane
+    corner: [1279.97, 510.802, 255.075]
+    u_corner: [1279.97, 382.787, 256.343]
+    v_corner: [1279.97, 512.723, 131.142]
+    active_when: (ped_button, HasBeenPressed)
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - floor_button
+  - ped_button
+  - flipPanel
+  - fizzler
+  - plane_low
+  - plane_high
+  - plane_flipped
+
+triggers:
+  - target: floor_button
+    output: OnPressed
+  - target: ped_button
+    output: OnPressed
+  - target: plane_low
+    output: OnStartTouchPortal
+  - target: plane_high
+    output: OnStartTouchPortal
+  - target: plane_flipped
+    output: OnStartTouchPortal
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (ped_button, HasBeenPressed)
+  - index: 3
+    predicate: (plane_flipped, HasPortalOn)
+  - index: 4
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本图主要利用portal改变场景连通性。首先穿过{entrance_door}进入地图,绕到{ped_button}处按下按钮,激活{flipPanel},露出{plane_flipped}。随后在{plane_high}和{plane_low}上shoot
+  portal,进入{plane_low}上的portal,直走到{floor_button}处踩住它以关闭{fizzler}。再朝{plane_flipped} shoot
+  portal,使其与{plane_high}上的portal连通。最后穿过{plane_high}上的portal到达{exit_door}附近,进入即可通关。
+
+plan_english: >-
+  Use portals to connect separated areas. Enter through {entrance_door}, go around to {ped_button},
+  and press it to activate {flipPanel}, exposing {plane_flipped}. Link {plane_high} with {plane_low},
+  enter the portal on {plane_low}, and walk straight to {floor_button}. Stand on it to deactivate
+  {fizzler}. Place a portal on {plane_flipped}, linking it with {plane_high}. Enter the portal on
+  {plane_high} to reach the exit area, then pass through {exit_door}.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - portal_connectivity
+  constraints:
+  - state_maintenance_or_release
+  - resource_reconfiguration
+  - lifecycle_or_hazard
+  dependency_chains: []

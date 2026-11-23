@@ -1,0 +1,109 @@
+schema_version: 1
+
+map_id: 14111848271955958454/1770776831
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 30
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 382
+  fizzler_exit:
+    targetname: barrierhazard6_brush
+    classname: trigger_portal_cleanser
+    entity_index: 12
+    active_when: '!(button_to_fizzler, IsPressed)'
+  button_panel:
+    targetname: button11-button
+    classname: prop_floor_button
+    entity_index: 231
+  glass_panel:
+    targetname: angledClearPanel5-paneltop_brush
+    classname: func_brush
+    entity_index: 205
+  button_to_fizzler:
+    targetname: button9-button
+    classname: prop_floor_button
+    entity_index: 221
+
+geometry:
+  plane_near_entrance:
+    type: plane
+    corner: [639.746, 640.586, 256.031]
+    u_corner: [640.093, 640.031, 383.648]
+    v_corner: [766.662, 640.075, 256.031]
+  plane_inside:
+    type: plane
+    corner: [256.543, 767.837, 256.031]
+    u_corner: [126.985, 768.298, 256.031]
+    v_corner: [255.952, 895.716, 256.031]
+  plane_behind_fizzler:
+    type: plane
+    corner: [256.328, 0.03125, 385.167]
+    u_corner: [127.041, 0.031189, 384.277]
+    v_corner: [254.203, 0.03125, 257.374]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - fizzler_exit
+  - button_panel
+  - glass_panel
+  - button_to_fizzler
+  - plane_near_entrance
+  - plane_inside
+  - plane_behind_fizzler
+
+triggers:
+  - target: button_panel
+    output: OnPressed
+  - target: button_to_fizzler
+    output: OnPressed
+  - target: plane_near_entrance
+    output: OnStartTouchPortal
+  - target: plane_inside
+    output: OnStartTouchPortal
+  - target: plane_behind_fizzler
+    output: OnStartTouchPortal
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (plane_near_entrance, HasPortalOn) & (plane_inside, HasPortalOn)
+  - index: 3
+    predicate: (plane_behind_fizzler, HasPortalOn)
+  - index: 4
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本图通过portal改变场景连通性,通关关键是先创造有利的射击条件。穿过{entrance_door}进入地图,踩上{button_panel}使{glass_panel}落下,在{plane_inside}和{plane_near_entrance}上分别shoot
+  portal,再穿过{plane_near_entrance}上的portal到达{glass_panel}另一侧。穿过fizzler,踩上{button_to_fizzler}关闭{fizzler_exit},在{plane_behind_fizzler}上shoot
+  blue portal。随后跳下高台,沿楼梯返回{plane_near_entrance},在其上shoot orange
+  portal并穿过,到达{exit_door}所在区域,穿过{exit_door}即可通关。
+
+plan_english: >-
+  Create suitable portal-shot angles to connect the rooms. Enter through {entrance_door}, stand on
+  {button_panel} to lower {glass_panel}, and link {plane_inside} with {plane_near_entrance}. Enter the
+  portal on {plane_near_entrance} to reach the other side of the panel. Cross the Fizzler, then stand
+  on {button_to_fizzler} to deactivate {fizzler_exit}. Place a blue portal on {plane_behind_fizzler}.
+  Jump down and follow the stairs back to {plane_near_entrance}. Place an orange portal there and
+  enter it to reach the exit area. Pass through {exit_door}.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - portal_connectivity
+  constraints:
+  - state_maintenance_or_release
+  - resource_reconfiguration
+  - lifecycle_or_hazard
+  dependency_chains: []

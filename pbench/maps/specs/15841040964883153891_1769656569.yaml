@@ -1,0 +1,134 @@
+schema_version: 1
+
+map_id: 15841040964883153891/1769656569
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 40
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 335
+  laser_catcher:
+    targetname: lasercatch6-laser_catcher
+    classname: prop_laser_catcher
+    entity_index: 219
+  bridge_emitter_exit:
+    targetname: bridge16-bridge
+    classname: prop_wall_projector
+    entity_index: 237
+  bridge_emitter_entrance:
+    targetname: bridge7-bridge
+    classname: prop_wall_projector
+    entity_index: 221
+  laser_emitter:
+    targetname: laseremit5-laser
+    classname: env_portal_laser
+    entity_index: 215
+
+geometry:
+  plane_near_entrance:
+    type: plane
+    corner: [256.031, 257.507, 381.985]
+    u_corner: [256.031, 256.266, 257.435]
+    v_corner: [256.031, 382.974, 382.238]
+  plane_opposite_laser:
+    type: plane
+    corner: [257.461, 639.969, 123.753]
+    u_corner: [259.977, 639.969, 2.83203]
+    v_corner: [382.884, 639.969, 126.912]
+  plane_opposite_catcher:
+    type: plane
+    corner: [511.39, 256.031, 126.845]
+    u_corner: [510.558, 256.031, 1.5295]
+    v_corner: [384.757, 256.031, 125.524]
+  volume_entrance:
+    type: volume
+    corner: [256.031, 381.972, 256.404]
+    u_corner: [255.205, 0.03125, 258.076]
+    v_corner: [509.269, 382.367, 256.031]
+    w_corner: [257.658, 383.362, 511.969]
+  volume_exit:
+    type: volume
+    corner: [1279.97, 133.269, 256.423]
+    u_corner: [1272.41, 639.969, 255.723]
+    v_corner: [965.06, 128.031, 256.109]
+    w_corner: [1279.97, 131.306, 509.55]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - laser_catcher
+  - bridge_emitter_exit
+  - bridge_emitter_entrance
+  - laser_emitter
+  - plane_near_entrance
+  - plane_opposite_laser
+  - plane_opposite_catcher
+
+triggers:
+  - target: plane_near_entrance
+    output: OnStartTouchPortal
+  - target: plane_opposite_laser
+    output: OnStartTouchPortal
+  - target: plane_opposite_catcher
+    output: OnStartTouchPortal
+  - target: laser_catcher
+    output: OnPowered
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (plane_near_entrance, HasPortalOn) & (plane_opposite_catcher, HasPortalOn)
+  - index: 3
+    predicate: (volume_entrance, PlayerInside) & (laser_catcher, IsPowered)
+  - index: 4
+    predicate: (volume_exit, PlayerInside) & !(laser_catcher, IsPowered)
+  - index: 5
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本图利用portal改变连通性,以及laser和light
+  bridge能穿过portal的性质。首先穿过{entrance_door}进入地图。观察到{laser_catcher}激活时,{bridge_emitter_exit}关闭,{bridge_emitter_entrance}打开,因此需要适时激活{laser_catcher},切换通往{exit_door}的light
+  bridge。具体思路是先沿{bridge_emitter_entrance}发出的light bridge走到{volume_exit},再切换激活的bridge
+  emitter,沿{bridge_emitter_exit}发出的bridge进入{exit_door}。为此,需确保{bridge_emitter_entrance}激活时(即{laser_catcher}激活时),我们仍处于{volume_entrance}。先从{volume_entrance}跳下,在{plane_near_entrance}和{plane_opposite_catcher}上分别shoot
+  portal,再通过portal回到{volume_entrance}。接着将{plane_near_entrance}上的同色portal转移到{plane_opposite_laser},让laser穿过portal激活{laser_catcher}。此时{bridge_emitter_entrance}激活,我们沿light
+  bridge走向{volume_exit},大致对齐{bridge_emitter_exit}。接下来只需让{laser_catcher}停止激活,即可切换bridge
+  emitter:在{plane_near_entrance}上shoot任意颜色的portal,断开原有laser通路。此时{bridge_emitter_exit}激活,我们沿light
+  bridge进入{exit_door}通关。
+
+plan_english: >-
+  Switch between two Hard Light Bridges by redirecting the laser. Enter through {entrance_door}.
+  Powering {laser_catcher} turns off {bridge_emitter_exit} and turns on {bridge_emitter_entrance}.
+  First use the entrance bridge to reach {volume_exit}, then switch to the exit bridge to reach
+  {exit_door}. You must still be in {volume_entrance} when activating the entrance bridge. Jump down
+  from {volume_entrance}, link {plane_near_entrance} with {plane_opposite_catcher}, and pass through
+  to return to {volume_entrance}. Move the portal on {plane_near_entrance} to {plane_opposite_laser},
+  keeping its color, so the laser powers {laser_catcher}. Follow the activated entrance bridge toward
+  {volume_exit}, roughly aligning yourself with {bridge_emitter_exit}. Shoot either portal onto
+  {plane_near_entrance} to break the laser route. This deactivates {laser_catcher} and activates
+  {bridge_emitter_exit}. Follow its bridge and pass through {exit_door}.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - portal_connectivity
+  - property_transport
+  - launch_or_force
+  constraints:
+  - state_maintenance_or_release
+  - resource_reconfiguration
+  dependency_chains:
+  - chain:
+    - property_transport
+    - launch_or_force
+    evidence: 从 {volume_entrance} 将 laser 经 {plane_opposite_laser} 与 {plane_opposite_catcher} 路由激活 {laser_catcher},使
+      entrance bridge 承载玩家到 {volume_exit}；再打断路由,切换为 exit bridge 承载玩家通向出口。

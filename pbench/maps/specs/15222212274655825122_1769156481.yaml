@@ -1,0 +1,109 @@
+schema_version: 1
+
+map_id: 15222212274655825122/1769156481
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 34
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 327
+  faith_plate:
+    targetname: catapult5-trigger
+    classname: trigger_catapult
+    entity_index: 25
+
+geometry:
+  plane_near_plate:
+    type: plane
+    corner: [1407.97, 381.77, 252.43]
+    u_corner: [1407.97, 381.171, 132.373]
+    v_corner: [1407.97, 258.222, 251.302]
+  plane_opposite_plate:
+    type: plane
+    corner: [895.775, 128.031, 128.796]
+    u_corner: [894.746, 255.13, 128.031]
+    v_corner: [768.031, 128.838, 128.641]
+  plane_near_goo:
+    type: plane
+    corner: [514.488, 385.423, 128.031]
+    u_corner: [514.361, 510.724, 128.031]
+    v_corner: [638.988, 384.476, 128.031]
+  plane_opposite_exit:
+    type: plane
+    corner: [125.063, 128.031, 636.141]
+    u_corner: [2.25834, 128.031, 638.034]
+    v_corner: [126.355, 128.031, 513.97]
+  volume_midair:
+    type: volume
+    corner: [641.624, 511.969, 387.213]
+    u_corner: [640.067, 511.969, 512.054]
+    v_corner: [510.308, 511.969, 383.712]
+    w_corner: [638.987, 384.031, 388.338]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - faith_plate
+  - plane_opposite_plate
+  - plane_near_goo
+  - plane_opposite_exit
+
+triggers:
+  - target: faith_plate
+    output: OnCatapulted
+  - target: plane_opposite_plate
+    output: OnStartTouchPortal
+  - target: plane_near_goo
+    output: OnStartTouchPortal
+  - target: plane_opposite_exit
+    output: OnStartTouchPortal
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (volume_midair, PlayerInside)
+  - index: 3
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本图利用portal改变场景连通性及进出portal动量不变的性质,也考验操作的实时性和精确性,否则容易落入deadly
+  goo而死亡。思路是通过{faith_plate}获取动量,再改变portal位置,在地图不同区域间飞跃。首先穿过{entrance_door}进入地图,分别在{plane_opposite_plate}和{plane_near_goo}上shoot
+  blue portal和orange
+  portal。接着踩上{faith_plate}被弹高,落入{plane_opposite_plate}上的portal,从{plane_near_goo}加速飞出。当高度差不多到达{volume_midair}时,迅速瞄准{plane_opposite_exit}并shoot
+  blue portal。这样落回{plane_near_goo}上的orange
+  portal时,就会从{plane_opposite_exit}快速飞出,落到{exit_door}所在平台,最后穿过{exit_door}即可通关。
+
+plan_english: >-
+  Use {faith_plate} to gain speed, then relocate a portal in midair to reach the exit. Enter through
+  {entrance_door}. Place a blue portal on {plane_opposite_plate} and an orange portal on
+  {plane_near_goo}. Step onto {faith_plate}, fall into {plane_opposite_plate}, and fly upward from
+  {plane_near_goo}. Around {volume_midair}, quickly aim at {plane_opposite_exit} and move the blue
+  portal there. When you fall back into the orange portal on {plane_near_goo}, you will fly out of
+  {plane_opposite_exit} onto the exit platform. Pass through {exit_door}. Timing and accuracy matter,
+  since a failed launch can drop you into Deadly Goo.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - momentum_transport
+  - launch_or_force
+  constraints:
+  - resource_reconfiguration
+  - in_motion_operation
+  - lifecycle_or_hazard
+  dependency_chains:
+  - chain:
+    - launch_or_force
+    - momentum_transport
+    evidence: '{faith_plate} 提供发射高度和入射运动,玩家落入 {plane_opposite_plate} 并从 {plane_near_goo} 向上飞出；在 {volume_midair}
+      改射 {plane_opposite_exit} 后再次落入同一入口,利用该运动飞上出口平台。'

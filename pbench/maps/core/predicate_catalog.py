@@ -1,0 +1,66 @@
+"""Shared device kinds and predicate signatures for map authoring and validation."""
+
+PREDICATES_BY_KIND = {
+    "Cube": {"IsHeld", "IsOnButton", "IsPainted", "IsPowered", "IsDestroyed"},
+    "Button": {"IsPressed", "IsAnyPressed", "IsFloorButton", "IsCubeButton", "IsBallButton"},
+    "Pedestal": {"IsPressed", "HasBeenPressed", "IsAnyPressed"},
+    "Plane": {"HasPortalOn", "PlayerOn", "EntityOn"},
+    "Volume": {"PlayerInside", "EntityInside"},
+    "Door": {
+        "IsOpening",
+        "IsClosing",
+        "IsFullyOpen",
+        "IsFullyClosed",
+        "HasPlayerPassed",
+    },
+    "Laser": {"IsPowered", "IsAnyPowered", "IsCatcher", "IsRelay"},
+    "Fizzler": {"HasDissolved", "HasFizzled"},
+    "Turret": {
+        "IsHeld",
+        "IsPainted",
+        "IsDeployed",
+        "IsTipped",
+        "IsDamaged",
+        "IsDestroyed",
+        "IsMissing",
+    },
+    "Portal": {"HasPlaced", "HasTeleported", "IsActive", "HasPortalInRegion", "OnPlane"},
+    "MonsterBox": {"IsHeld", "IsOnButton", "IsPainted", "IsPowered", "IsDestroyed"},
+}
+
+PREDICATE_ARITY = {
+    "IsAnyPressed": (0, 0),
+    "IsAnyPowered": (0, 0),
+    "IsOnButton": (1, 1),
+    "EntityOn": (1, 1),
+    "EntityInside": (1, 1),
+    "HasPortalInRegion": (1, 1),
+    "OnPlane": (1, 1),
+}
+
+CLASS_TO_KIND = {
+    "prop_weighted_cube": "Cube",
+    "prop_monster_box": "MonsterBox",
+    "prop_button": "Pedestal",
+    "prop_floor_button": "Button",
+    "prop_floor_cube_button": "Button",
+    "prop_floor_ball_button": "Button",
+    "prop_testchamber_door": "Door",
+    "trigger_portal_cleanser": "Fizzler",
+    "trigger_catapult": "FaithPlate",
+    "prop_laser_catcher": "Laser",
+    "prop_laser_relay": "Laser",
+    "npc_portal_turret_floor": "Turret",
+    "prop_portal": "Portal",
+    "pbench_plane": "Plane",
+    "pbench_volume": "Volume",
+    "env_portal_laser": "Generic",
+    "prop_dynamic": "Generic",
+    "prop_tractor_beam": "Generic",
+    "func_clip_vphysics": "Generic",
+    "func_movelinear": "Generic",
+    "func_door_rotating": "Generic",
+    "func_brush": "Generic",
+    "trigger_hurt": "Generic",
+    "prop_wall_projector": "Generic",
+}

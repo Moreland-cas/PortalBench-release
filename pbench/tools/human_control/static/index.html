@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <title>PortalBench Human Control</title>
+  <link rel="stylesheet" href="/style.css?v=4">
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <p class="eyebrow">PORTALBENCH</p>
+        <h1>Human Control</h1>
+      </div>
+      <div class="badges">
+        <span id="controlBadge" class="badge">--</span>
+        <span id="modeBadge" class="badge">--</span>
+        <span id="statusBadge" class="badge">连接中</span>
+      </div>
+    </header>
+
+    <section class="monitor-grid">
+      <div class="card viewport-card monitor-card">
+        <div class="card-head">
+          <div>
+            <h2>当前画面</h2>
+            <p id="viewportHelp">点击刷新获取游戏截图。</p>
+          </div>
+          <button id="refreshFrame" class="secondary">刷新截图</button>
+        </div>
+        <div id="viewport" class="viewport">
+          <img id="frame" alt="Portal 当前画面">
+          <span id="marker" class="marker" hidden></span>
+          <p id="framePlaceholder">尚未获取截图</p>
+        </div>
+      </div>
+
+      <div class="card monitor-card output-card">
+        <h2>VScript / Console</h2>
+        <p>Portal netconsole 原始信道输出。</p>
+        <pre id="vscriptOutput">暂无输出</pre>
+      </div>
+
+      <div class="card monitor-card output-card">
+        <h2>Python</h2>
+        <p>API 调用参数与 Python 返回值。</p>
+        <pre id="pythonOutput">暂无输出</pre>
+      </div>
+    </section>
+
+    <section class="card api-control-row">
+      <div class="control-card">
+        <div id="apiPanel" hidden>
+          <h2>High-level API</h2>
+          <p>动作 API 与 get_segmentation 查询共用同一选择和执行入口。</p>
+          <label>动作
+            <select id="actionSelect"></select>
+          </label>
+          <p id="actionDescription" class="description"></p>
+          <div id="argumentFields"></div>
+          <button id="executeAction">执行 API</button>
+        </div>
+
+        <div id="nativePanel" hidden>
+          <h2>原生控制</h2>
+          <p>请直接在 Portal 2 窗口中使用键盘和鼠标。此网页只负责展示状态、截图和结束会话。</p>
+        </div>
+
+        <div id="freeFinish" hidden>
+          <hr>
+          <h2>人工结束</h2>
+          <p>Free 模式没有环境成功判定,请人工标注本次结果。</p>
+          <div class="finish-grid">
+            <button data-outcome="success">成功</button>
+            <button data-outcome="failure" class="danger">失败</button>
+            <button data-outcome="unlabeled" class="secondary">结束但不标注</button>
+          </div>
+        </div>
+
+        <div id="benchmarkFinish" hidden>
+          <hr>
+          <h2>环境判定</h2>
+          <p>Benchmark 模式由 map YAML 注册的最终 progress event 自动判定完成,网页不提供人工成功按钮。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="card details">
+      <h2>运行状态</h2>
+      <dl>
+        <dt>Map YAML</dt><dd id="mapYaml">--</dd>
+        <dt>输出目录</dt><dd id="runDir">--</dd>
+        <dt>动作步数</dt><dd id="envStep">0</dd>
+        <dt>结束来源</dt><dd id="completionSource">--</dd>
+      </dl>
+      <p id="error" class="error" hidden></p>
+      <h3>最近记录</h3>
+      <pre id="history">暂无记录</pre>
+    </section>
+  </main>
+  <script src="/app.js?v=4"></script>
+</body>
+</html>

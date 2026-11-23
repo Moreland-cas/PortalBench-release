@@ -1,0 +1,103 @@
+schema_version: 1
+
+map_id: 10454979466213286034/1768880194
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 28
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 331
+  turret_cube:
+    targetname: cube14-cube
+    classname: prop_monster_box
+    entity_index: 32
+  turret1:
+    targetname: turret369489-turret
+    classname: npc_portal_turret_floor
+    entity_index: 323
+  turret2:
+    targetname: turret367148-turret
+    classname: npc_portal_turret_floor
+    entity_index: 238
+  turret3:
+    targetname: turret18-turret
+    classname: npc_portal_turret_floor
+    entity_index: 35
+  right_button:
+    targetname: button5-button
+    classname: prop_floor_button
+    entity_index: 200
+
+geometry:
+  left_plane:
+    type: plane
+    corner: [388.208, 255.969, 247.879]
+    u_corner: [502.007, 255.969, 249.005]
+    v_corner: [387.73, 255.969, 135.595]
+  turret_cube_plane:
+    type: plane
+    corner: [14.5377, 9.09173, 0.03125]
+    u_corner: [16.697, 118.804, 0.0312347]
+    v_corner: [234.457, 24.0936, 0.03125]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - turret_cube
+  - turret1
+  - turret2
+  - turret3
+  - right_button
+  - left_plane
+  - turret_cube_plane
+
+triggers:
+  - target: turret_cube
+    output: OnPlayerPickup
+  - target: right_button
+    output: OnPressed
+  - target: left_plane
+    output: OnStartTouchPortal
+  - target: turret_cube_plane
+    output: OnStartTouchPortal
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (turret_cube_plane, HasPortalOn) & (left_plane, HasPortalOn)
+  - index: 3
+    predicate: (turret_cube, IsOnButton, right_button)
+  - index: 4
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本图主要用portal改变场景连通性。首先穿过{entrance_door}进入地图。{exit_door}需要由{right_button}激活,而能压住{right_button}的{turret_cube}被grid
+  barrier锁在地下。因此,在{left_plane}和{turret_cube_plane}上shoot
+  portal,透过/穿过portal捡起{turret_cube},用它压住{right_button},再穿过{exit_door}即可通关。地图中还有三个turrets,避开它们前方即可。
+
+plan_english: >-
+  Use portals to connect otherwise separated areas. Enter through {entrance_door}. Opening {exit_door}
+  requires activating {right_button}, but {turret_cube}, which can hold it down, is trapped
+  underground behind grating. Place linked portals on {left_plane} and {turret_cube_plane}. Pick up
+  {turret_cube} through the portal, or pass through to retrieve it, and place it on {right_button}.
+  Pass through {exit_door}. There are also three turrets in the chamber; stay out of their forward
+  firing arcs.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - portal_connectivity
+  constraints:
+  - state_maintenance_or_release
+  - lifecycle_or_hazard
+  dependency_chains: []

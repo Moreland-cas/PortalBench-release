@@ -1,0 +1,902 @@
+{
+  "schema_version": 1,
+  "map_count": 128,
+  "maps": [
+    {
+      "map_id": "10403145116136684222/1784529861",
+      "spec": "pbench/maps/specs/10403145116136684222_1784529861.yaml",
+      "bsp": "assets/maps/pbench_maps/10403145116136684222/1784529861.bsp",
+      "sha256": "1b41b16ce59971f71c6604e4ba725d025cf5b774ce5fb3d057f03c77d3337a80",
+      "size_bytes": 4396680
+    },
+    {
+      "map_id": "10421983912339362345/1785302890",
+      "spec": "pbench/maps/specs/10421983912339362345_1785302890.yaml",
+      "bsp": "assets/maps/pbench_maps/10421983912339362345/1785302890.bsp",
+      "sha256": "34a3b5db2e4082073772e3c43367fe9578ab69ecc557a24beace43c5e5740c5d",
+      "size_bytes": 4088252
+    },
+    {
+      "map_id": "10454979466213286034/1768880194",
+      "spec": "pbench/maps/specs/10454979466213286034_1768880194.yaml",
+      "bsp": "assets/maps/pbench_maps/10454979466213286034/1768880194.bsp",
+      "sha256": "41e462ea7b93adb41a9e7df0b8901fc7b4c39067cb55509d4f73db7da7ac7a73",
+      "size_bytes": 4660976
+    },
+    {
+      "map_id": "10644301502439017946/1769656918",
+      "spec": "pbench/maps/specs/10644301502439017946_1769656918.yaml",
+      "bsp": "assets/maps/pbench_maps/10644301502439017946/1769656918.bsp",
+      "sha256": "60f074bd03291ed8abbd5917cd0bfae5128ab01018ec39ea829db679e805d930",
+      "size_bytes": 3954000
+    },
+    {
+      "map_id": "10704235264380779382/1770609788",
+      "spec": "pbench/maps/specs/10704235264380779382_1770609788.yaml",
+      "bsp": "assets/maps/pbench_maps/10704235264380779382/1770609788.bsp",
+      "sha256": "885a7a3a5afd3e58f5fe12a2c30649baadc8cc4b8cf283be1d69d56f4af49fcf",
+      "size_bytes": 4027068
+    },
+    {
+      "map_id": "10982692854055660222/1767756956",
+      "spec": "pbench/maps/specs/10982692854055660222_1767756956.yaml",
+      "bsp": "assets/maps/pbench_maps/10982692854055660222/1767756956.bsp",
+      "sha256": "769b41bb43ced1c298e0cba26d28a9ddf609c421dcc06759cd1ed0a2470a5016",
+      "size_bytes": 4945284
+    },
+    {
+      "map_id": "11057643554546600906/1769563954",
+      "spec": "pbench/maps/specs/11057643554546600906_1769563954.yaml",
+      "bsp": "assets/maps/pbench_maps/11057643554546600906/1769563954.bsp",
+      "sha256": "38a241662b91da45240bdf6abf13f755d276fcac46e79ef9d31b230e67be7722",
+      "size_bytes": 4496020
+    },
+    {
+      "map_id": "11230038470842956965/1783929172",
+      "spec": "pbench/maps/specs/11230038470842956965_1783929172.yaml",
+      "bsp": "assets/maps/pbench_maps/11230038470842956965/1783929172.bsp",
+      "sha256": "a9bac92a6c4e400d4b94e57e576bbad35e24798d651b85a141502a686c149286",
+      "size_bytes": 3588904
+    },
+    {
+      "map_id": "11267908981869792372/1769432014",
+      "spec": "pbench/maps/specs/11267908981869792372_1769432014.yaml",
+      "bsp": "assets/maps/pbench_maps/11267908981869792372/1769432014.bsp",
+      "sha256": "7c62e4721365660569dc5f18c64e61265f84880cde2e1a9df2c30afd8a0144f9",
+      "size_bytes": 4336844
+    },
+    {
+      "map_id": "11362071686955308974/1773731784",
+      "spec": "pbench/maps/specs/11362071686955308974_1773731784.yaml",
+      "bsp": "assets/maps/pbench_maps/11362071686955308974/1773731784.bsp",
+      "sha256": "1327b8d1616d06a1b95e8f42c527a981c5f094fe0bcb50db7fa9292eb4e3cf97",
+      "size_bytes": 4238468
+    },
+    {
+      "map_id": "11471123852597892879/1768962097",
+      "spec": "pbench/maps/specs/11471123852597892879_1768962097.yaml",
+      "bsp": "assets/maps/pbench_maps/11471123852597892879/1768962097.bsp",
+      "sha256": "c7fe7117f0948657e7eeaba7674ae6cd3e7c7b74676ad6f220e4d6e955ec27cc",
+      "size_bytes": 4218292
+    },
+    {
+      "map_id": "11969305851282798654/1784024118",
+      "spec": "pbench/maps/specs/11969305851282798654_1784024118.yaml",
+      "bsp": "assets/maps/pbench_maps/11969305851282798654/1784024118.bsp",
+      "sha256": "afafeceef86f974aae40063d6805c81453476d8f270470245a0f8ad00b056c2b",
+      "size_bytes": 4010264
+    },
+    {
+      "map_id": "11973308363555453494/1783928178",
+      "spec": "pbench/maps/specs/11973308363555453494_1783928178.yaml",
+      "bsp": "assets/maps/pbench_maps/11973308363555453494/1783928178.bsp",
+      "sha256": "5b83f9fc60991f4ded18915bde90a05f02253aee6424d58d92986c790c6541fd",
+      "size_bytes": 4027312
+    },
+    {
+      "map_id": "12066558117038236655/1770777714",
+      "spec": "pbench/maps/specs/12066558117038236655_1770777714.yaml",
+      "bsp": "assets/maps/pbench_maps/12066558117038236655/1770777714.bsp",
+      "sha256": "1e7c78a8347e387c996c759404221f97e8aa3bb817d7123a8ed745930232684f",
+      "size_bytes": 4279352
+    },
+    {
+      "map_id": "12175513720173443067/1770608665",
+      "spec": "pbench/maps/specs/12175513720173443067_1770608665.yaml",
+      "bsp": "assets/maps/pbench_maps/12175513720173443067/1770608665.bsp",
+      "sha256": "119c799296117aff4cbe24b7cc7611c91337ed9cd28e89802f997129f1d9ffcc",
+      "size_bytes": 4322188
+    },
+    {
+      "map_id": "12592156798514046939/1784862398",
+      "spec": "pbench/maps/specs/12592156798514046939_1784862398.yaml",
+      "bsp": "assets/maps/pbench_maps/12592156798514046939/1784862398.bsp",
+      "sha256": "898ea7c8c80598f25ad728b687f0f0b21a7e1ea086bab73a88f4344b282e3623",
+      "size_bytes": 4414612
+    },
+    {
+      "map_id": "12748100627422478972/1769150420",
+      "spec": "pbench/maps/specs/12748100627422478972_1769150420.yaml",
+      "bsp": "assets/maps/pbench_maps/12748100627422478972/1769150420.bsp",
+      "sha256": "1010368aa96772a5142c35a5f8109f6290c1740181cecfb89bc23d1d39afb967",
+      "size_bytes": 4020820
+    },
+    {
+      "map_id": "12768129672526765675/1784795278",
+      "spec": "pbench/maps/specs/12768129672526765675_1784795278.yaml",
+      "bsp": "assets/maps/pbench_maps/12768129672526765675/1784795278.bsp",
+      "sha256": "8c60048a5a727df5c4f8e9d49c567670655868fd39dc53ce9fffe84b20b55c01",
+      "size_bytes": 4015176
+    },
+    {
+      "map_id": "12943767270403424343/1769139597",
+      "spec": "pbench/maps/specs/12943767270403424343_1769139597.yaml",
+      "bsp": "assets/maps/pbench_maps/12943767270403424343/1769139597.bsp",
+      "sha256": "adaabc947d936a9df0cef809c9df12ab7668313ff5292c7058f562b9462a10fa",
+      "size_bytes": 4494188
+    },
+    {
+      "map_id": "12994679808414729037/1784970483",
+      "spec": "pbench/maps/specs/12994679808414729037_1784970483.yaml",
+      "bsp": "assets/maps/pbench_maps/12994679808414729037/1784970483.bsp",
+      "sha256": "7496ac16f6d9cf83e4f7940a6316fffc31e9595d4dae49cdba4916d793bd109c",
+      "size_bytes": 3874016
+    },
+    {
+      "map_id": "13159070166066054402/1774256508",
+      "spec": "pbench/maps/specs/13159070166066054402_1774256508.yaml",
+      "bsp": "assets/maps/pbench_maps/13159070166066054402/1774256508.bsp",
+      "sha256": "73404b094291dfd1c39ce93faf421f23d2239a968f22bbf57bdbce5f3e1933e0",
+      "size_bytes": 3897192
+    },
+    {
+      "map_id": "13210089771434593395/1784510557",
+      "spec": "pbench/maps/specs/13210089771434593395_1784510557.yaml",
+      "bsp": "assets/maps/pbench_maps/13210089771434593395/1784510557.bsp",
+      "sha256": "d3833ffbe9082306c0bf4fe8666fcf088dd408eaf8505a7028ad6188f35dc6f5",
+      "size_bytes": 4421512
+    },
+    {
+      "map_id": "13229972720074195891/1769148950",
+      "spec": "pbench/maps/specs/13229972720074195891_1769148950.yaml",
+      "bsp": "assets/maps/pbench_maps/13229972720074195891/1769148950.bsp",
+      "sha256": "be00fcab3f7f10338384812decdaa74234019b0dacd0b3446a27f2360e66e35d",
+      "size_bytes": 4322264
+    },
+    {
+      "map_id": "13243241977679682898/1769752087",
+      "spec": "pbench/maps/specs/13243241977679682898_1769752087.yaml",
+      "bsp": "assets/maps/pbench_maps/13243241977679682898/1769752087.bsp",
+      "sha256": "63cbe9a4a2883f9894ebbdb02601e577ab960e1c86330c05a390c68484c31e5e",
+      "size_bytes": 4394940
+    },
+    {
+      "map_id": "13312986531201531501/1768877204",
+      "spec": "pbench/maps/specs/13312986531201531501_1768877204.yaml",
+      "bsp": "assets/maps/pbench_maps/13312986531201531501/1768877204.bsp",
+      "sha256": "76e31f02093e39810f42b039f40127cecab25f261ef35c712efc93003d2c185b",
+      "size_bytes": 4258392
+    },
+    {
+      "map_id": "13438612163277447533/1769147631",
+      "spec": "pbench/maps/specs/13438612163277447533_1769147631.yaml",
+      "bsp": "assets/maps/pbench_maps/13438612163277447533/1769147631.bsp",
+      "sha256": "faf6011887f281fb4cdaa26ef710957b6391d33e57a14fc64934bde58b3cae2f",
+      "size_bytes": 4004700
+    },
+    {
+      "map_id": "13465242101331523153/1785295923",
+      "spec": "pbench/maps/specs/13465242101331523153_1785295923.yaml",
+      "bsp": "assets/maps/pbench_maps/13465242101331523153/1785295923.bsp",
+      "sha256": "4e46b244f535a2044cf12d1ff8531d0fcdd59e595d11e7909eccb5e1f7837585",
+      "size_bytes": 4201348
+    },
+    {
+      "map_id": "13475449729326020215/1773729855",
+      "spec": "pbench/maps/specs/13475449729326020215_1773729855.yaml",
+      "bsp": "assets/maps/pbench_maps/13475449729326020215/1773729855.bsp",
+      "sha256": "5863b10c3b717a4ddeb136f6875dddbb81506922e857cbde394a104bde9fe428",
+      "size_bytes": 4092496
+    },
+    {
+      "map_id": "13851388393523449602/1770777073",
+      "spec": "pbench/maps/specs/13851388393523449602_1770777073.yaml",
+      "bsp": "assets/maps/pbench_maps/13851388393523449602/1770777073.bsp",
+      "sha256": "848603a2eb381538ed525e5b25b70e310847145f29e9e721c687540bb5d29e14",
+      "size_bytes": 3662300
+    },
+    {
+      "map_id": "14111848271955958454/1770776831",
+      "spec": "pbench/maps/specs/14111848271955958454_1770776831.yaml",
+      "bsp": "assets/maps/pbench_maps/14111848271955958454/1770776831.bsp",
+      "sha256": "f46901a2e56431bb1933f73fa46c2520a078c5a0f69ee997e039dcdd0da70d6a",
+      "size_bytes": 4598604
+    },
+    {
+      "map_id": "14351967812116318954/1768961552",
+      "spec": "pbench/maps/specs/14351967812116318954_1768961552.yaml",
+      "bsp": "assets/maps/pbench_maps/14351967812116318954/1768961552.bsp",
+      "sha256": "7c790fc9dac81f12290499ddbdb10fe02a0e6272bb8685834ac09fe11ba318a8",
+      "size_bytes": 4467396
+    },
+    {
+      "map_id": "14410127305830923434/1770610214",
+      "spec": "pbench/maps/specs/14410127305830923434_1770610214.yaml",
+      "bsp": "assets/maps/pbench_maps/14410127305830923434/1770610214.bsp",
+      "sha256": "95b7781ab086c6f34f6e5e68adc75fa4edaf361b81d7901fd5a024462a66d62a",
+      "size_bytes": 4350932
+    },
+    {
+      "map_id": "14451893515219080373/1769138839",
+      "spec": "pbench/maps/specs/14451893515219080373_1769138839.yaml",
+      "bsp": "assets/maps/pbench_maps/14451893515219080373/1769138839.bsp",
+      "sha256": "62f8c7d93fbb90b35487159daaf8f00799c8dad2d92be62ad6165e3037d61592",
+      "size_bytes": 3975208
+    },
+    {
+      "map_id": "14459729932944691050/1768962699",
+      "spec": "pbench/maps/specs/14459729932944691050_1768962699.yaml",
+      "bsp": "assets/maps/pbench_maps/14459729932944691050/1768962699.bsp",
+      "sha256": "bc1b53b1287853343a4bed65025fb7f69cddac5f36bf6b082b501d7ae4c539c9",
+      "size_bytes": 4459744
+    },
+    {
+      "map_id": "14463160878010906227/1784534069",
+      "spec": "pbench/maps/specs/14463160878010906227_1784534069.yaml",
+      "bsp": "assets/maps/pbench_maps/14463160878010906227/1784534069.bsp",
+      "sha256": "d404a10d158ee1e15c4cec3d51351e3dd03f4799fa07d56851acc8f1be1be483",
+      "size_bytes": 4425380
+    },
+    {
+      "map_id": "14645945795870810970/1769657424",
+      "spec": "pbench/maps/specs/14645945795870810970_1769657424.yaml",
+      "bsp": "assets/maps/pbench_maps/14645945795870810970/1769657424.bsp",
+      "sha256": "143496078203164166d6fb2c64e534a954706aaaea71ce8c30e7b9de35674b38",
+      "size_bytes": 3924936
+    },
+    {
+      "map_id": "15036481602362171286/1769752630",
+      "spec": "pbench/maps/specs/15036481602362171286_1769752630.yaml",
+      "bsp": "assets/maps/pbench_maps/15036481602362171286/1769752630.bsp",
+      "sha256": "7d7f5eaf151cb30088402893f61d408e260c13b1dd339dc9f113030aa4e4efb2",
+      "size_bytes": 4527600
+    },
+    {
+      "map_id": "15048800491992996037/1774001059",
+      "spec": "pbench/maps/specs/15048800491992996037_1774001059.yaml",
+      "bsp": "assets/maps/pbench_maps/15048800491992996037/1774001059.bsp",
+      "sha256": "9a2aba8cee26e599426f111ac6a2ca089dbcf8466dad0f4f737692556189f537",
+      "size_bytes": 4185640
+    },
+    {
+      "map_id": "15143891941391608255/1768184188",
+      "spec": "pbench/maps/specs/15143891941391608255_1768184188.yaml",
+      "bsp": "assets/maps/pbench_maps/15143891941391608255/1768184188.bsp",
+      "sha256": "9a33b217028a7827fda76a7020c94970f67086f083371a8ed89fc223a0e42ba1",
+      "size_bytes": 3820188
+    },
+    {
+      "map_id": "15169474491284517714/1770774836",
+      "spec": "pbench/maps/specs/15169474491284517714_1770774836.yaml",
+      "bsp": "assets/maps/pbench_maps/15169474491284517714/1770774836.bsp",
+      "sha256": "6b46d15c561ce6373be0e4eb1f953cda2d6ddb2e73793138a7c4be46278e0d0d",
+      "size_bytes": 3910312
+    },
+    {
+      "map_id": "15222212274655825122/1769156481",
+      "spec": "pbench/maps/specs/15222212274655825122_1769156481.yaml",
+      "bsp": "assets/maps/pbench_maps/15222212274655825122/1769156481.bsp",
+      "sha256": "28b5b135f12add20bfa117e7af41f2b569539b0d76cf22230b3759bd8d0f4bf9",
+      "size_bytes": 4551392
+    },
+    {
+      "map_id": "15368338892445680800/1768183095",
+      "spec": "pbench/maps/specs/15368338892445680800_1768183095.yaml",
+      "bsp": "assets/maps/pbench_maps/15368338892445680800/1768183095.bsp",
+      "sha256": "6ee05f1b9bfbf018aeba8269d45d8f651b2bc43a8f0eba62b8add8a5b6431236",
+      "size_bytes": 3955192
+    },
+    {
+      "map_id": "15541745750311216881/1784799106",
+      "spec": "pbench/maps/specs/15541745750311216881_1784799106.yaml",
+      "bsp": "assets/maps/pbench_maps/15541745750311216881/1784799106.bsp",
+      "sha256": "848e210f0071b788867111c25a57987e3b9c237e99fdce4f36edc7f728c8c83f",
+      "size_bytes": 4409620
+    },
+    {
+      "map_id": "15665592458380225409/1770113250",
+      "spec": "pbench/maps/specs/15665592458380225409_1770113250.yaml",
+      "bsp": "assets/maps/pbench_maps/15665592458380225409/1770113250.bsp",
+      "sha256": "c08941a35a1bade0c93d70fc33d4772cbb1647e4d0aa68fb46a6519dc98f200c",
+      "size_bytes": 4247240
+    },
+    {
+      "map_id": "15677480248700085382/1768877590",
+      "spec": "pbench/maps/specs/15677480248700085382_1768877590.yaml",
+      "bsp": "assets/maps/pbench_maps/15677480248700085382/1768877590.bsp",
+      "sha256": "2fc7e558f16741c96d1a2091d74f90adefb7c8a0cc0313d583b66bbd69428e69",
+      "size_bytes": 4421000
+    },
+    {
+      "map_id": "15689544486742622338/1768876651",
+      "spec": "pbench/maps/specs/15689544486742622338_1768876651.yaml",
+      "bsp": "assets/maps/pbench_maps/15689544486742622338/1768876651.bsp",
+      "sha256": "afa7bf3d2ead897699a02c829dc534d9e489abe9c7b10a4a22613941551c7510",
+      "size_bytes": 3963984
+    },
+    {
+      "map_id": "15863616089638294459/1773728620",
+      "spec": "pbench/maps/specs/15863616089638294459_1773728620.yaml",
+      "bsp": "assets/maps/pbench_maps/15863616089638294459/1773728620.bsp",
+      "sha256": "1f9e5636e05ffcfa9ea6d77eaf520f5398baa7b576da5ae3ef34c15b1309cbc7",
+      "size_bytes": 4601132
+    },
+    {
+      "map_id": "15955665300842959326/1784513247",
+      "spec": "pbench/maps/specs/15955665300842959326_1784513247.yaml",
+      "bsp": "assets/maps/pbench_maps/15955665300842959326/1784513247.bsp",
+      "sha256": "321d13d9dc21546a4e9f6899a0d8443755b4bad0c7e9087976c6cb72def67358",
+      "size_bytes": 4030504
+    },
+    {
+      "map_id": "16124348664837151263/1773730703",
+      "spec": "pbench/maps/specs/16124348664837151263_1773730703.yaml",
+      "bsp": "assets/maps/pbench_maps/16124348664837151263/1773730703.bsp",
+      "sha256": "ed667bfc13c13c4c5851f436025cb682af5bf5b8188acec1878db3c4086d8bc6",
+      "size_bytes": 4690796
+    },
+    {
+      "map_id": "16159505150332373293/1773179908",
+      "spec": "pbench/maps/specs/16159505150332373293_1773179908.yaml",
+      "bsp": "assets/maps/pbench_maps/16159505150332373293/1773179908.bsp",
+      "sha256": "ea83dac2e38ada04f62b83bc3c8b9f9f954e91ca7f5eee3ee99f2b6ff08e5ed6",
+      "size_bytes": 3997084
+    },
+    {
+      "map_id": "16165962011403792602/1769430862",
+      "spec": "pbench/maps/specs/16165962011403792602_1769430862.yaml",
+      "bsp": "assets/maps/pbench_maps/16165962011403792602/1769430862.bsp",
+      "sha256": "a192ac3cd2ed3ede5fad4a601cd809e057583d34d5e409ed2a6d6b12b092a902",
+      "size_bytes": 3935300
+    },
+    {
+      "map_id": "16199147892673921273/1769430214",
+      "spec": "pbench/maps/specs/16199147892673921273_1769430214.yaml",
+      "bsp": "assets/maps/pbench_maps/16199147892673921273/1769430214.bsp",
+      "sha256": "8a30e4cc948e7a0eb5a1a7d6d1fa7dd6ec64887e51b5d199b3556805cf96fc65",
+      "size_bytes": 4282320
+    },
+    {
+      "map_id": "16280631056943989302/1770775047",
+      "spec": "pbench/maps/specs/16280631056943989302_1770775047.yaml",
+      "bsp": "assets/maps/pbench_maps/16280631056943989302/1770775047.bsp",
+      "sha256": "04b9675bbe1a296589c4765b223e48dd3736e808ea716f44fb66f3bb08bf4607",
+      "size_bytes": 4578588
+    },
+    {
+      "map_id": "16333076897285284669/1773179262",
+      "spec": "pbench/maps/specs/16333076897285284669_1773179262.yaml",
+      "bsp": "assets/maps/pbench_maps/16333076897285284669/1773179262.bsp",
+      "sha256": "8ddc5f6b9375c0f7d9cbf23ce489c7eb38567eadf68e40b8b26aca852d27df34",
+      "size_bytes": 3791588
+    },
+    {
+      "map_id": "16488832208559852072/1770774345",
+      "spec": "pbench/maps/specs/16488832208559852072_1770774345.yaml",
+      "bsp": "assets/maps/pbench_maps/16488832208559852072/1770774345.bsp",
+      "sha256": "481eb4a2cf04ce330d96ec0b2408c88b6c8a14eb67a00584d2f5ecf91a11bde8",
+      "size_bytes": 4415048
+    },
+    {
+      "map_id": "16600022159845795994/1767757597",
+      "spec": "pbench/maps/specs/16600022159845795994_1767757597.yaml",
+      "bsp": "assets/maps/pbench_maps/16600022159845795994/1767757597.bsp",
+      "sha256": "02ec7172935ee312207b565c773f7a4454d3b10662d25f4427b6b091ddd9c65d",
+      "size_bytes": 4515428
+    },
+    {
+      "map_id": "16644520230913561287/1769157464",
+      "spec": "pbench/maps/specs/16644520230913561287_1769157464.yaml",
+      "bsp": "assets/maps/pbench_maps/16644520230913561287/1769157464.bsp",
+      "sha256": "761e5fac312c29352a838430cb21dd7b2f3be9a4d189358110c99fb2e85e208e",
+      "size_bytes": 4195100
+    },
+    {
+      "map_id": "16917517667493284809/1785294380",
+      "spec": "pbench/maps/specs/16917517667493284809_1785294380.yaml",
+      "bsp": "assets/maps/pbench_maps/16917517667493284809/1785294380.bsp",
+      "sha256": "52f60e17979f173611a6a32092c5ec8d6db0feea6c0855501ce24584d5383534",
+      "size_bytes": 3987804
+    },
+    {
+      "map_id": "16932875899561219750/1784970649",
+      "spec": "pbench/maps/specs/16932875899561219750_1784970649.yaml",
+      "bsp": "assets/maps/pbench_maps/16932875899561219750/1784970649.bsp",
+      "sha256": "bfb970efff3182811365de8db096360a34a22e546540be5a6d51b4da592a5190",
+      "size_bytes": 4330836
+    },
+    {
+      "map_id": "17038759919391389259/1783751967",
+      "spec": "pbench/maps/specs/17038759919391389259_1783751967.yaml",
+      "bsp": "assets/maps/pbench_maps/17038759919391389259/1783751967.bsp",
+      "sha256": "002d87e1d89d3a47563896a8268fb411e343d10be746633070845d2977c9d936",
+      "size_bytes": 3873700
+    },
+    {
+      "map_id": "17426905092786160944/1768183851",
+      "spec": "pbench/maps/specs/17426905092786160944_1768183851.yaml",
+      "bsp": "assets/maps/pbench_maps/17426905092786160944/1768183851.bsp",
+      "sha256": "cd51fcc8945f3fe2f58153762d754df1986b5c7de479b3f82d2c60163c3e1c73",
+      "size_bytes": 4586312
+    },
+    {
+      "map_id": "17467042284433475596/1769564942",
+      "spec": "pbench/maps/specs/17467042284433475596_1769564942.yaml",
+      "bsp": "assets/maps/pbench_maps/17467042284433475596/1769564942.bsp",
+      "sha256": "bf8f742f3b04d17899fbbf9e01052c3c3dc36b3fa567f580568884115091ba71",
+      "size_bytes": 4785052
+    },
+    {
+      "map_id": "17515476022369954027/1784022866",
+      "spec": "pbench/maps/specs/17515476022369954027_1784022866.yaml",
+      "bsp": "assets/maps/pbench_maps/17515476022369954027/1784022866.bsp",
+      "sha256": "357fe74bfad1af808216f96e2e67759e8cab7ced0f618a73b9c95ab699f95fd7",
+      "size_bytes": 4684480
+    },
+    {
+      "map_id": "17528573691903050265/1769751652",
+      "spec": "pbench/maps/specs/17528573691903050265_1769751652.yaml",
+      "bsp": "assets/maps/pbench_maps/17528573691903050265/1769751652.bsp",
+      "sha256": "1682dc6e32ab7ea4249172f9b8a12bdd202a83556a0cca55deca79f346ac2ec0",
+      "size_bytes": 4258012
+    },
+    {
+      "map_id": "17933975719530591462/1769151036",
+      "spec": "pbench/maps/specs/17933975719530591462_1769151036.yaml",
+      "bsp": "assets/maps/pbench_maps/17933975719530591462/1769151036.bsp",
+      "sha256": "57b2028e547484b6cdb4c3e3e6e8429142bb58b7b89544f052b030ae32e2b4ab",
+      "size_bytes": 4535400
+    },
+    {
+      "map_id": "17959915863471772222/1770773693",
+      "spec": "pbench/maps/specs/17959915863471772222_1770773693.yaml",
+      "bsp": "assets/maps/pbench_maps/17959915863471772222/1770773693.bsp",
+      "sha256": "f99e359eea8655d8426cd71b5f104cb4eb81d6b136f9b9f3ae62e06a438d3ad7",
+      "size_bytes": 3884152
+    },
+    {
+      "map_id": "17964075897807073057/1783928234",
+      "spec": "pbench/maps/specs/17964075897807073057_1783928234.yaml",
+      "bsp": "assets/maps/pbench_maps/17964075897807073057/1783928234.bsp",
+      "sha256": "4b3768537a80845bf0e29d255817fd7cb4e95d6dd4a9d9406cf0fd2167cd9574",
+      "size_bytes": 4133044
+    },
+    {
+      "map_id": "18003436089994105307/1783749923",
+      "spec": "pbench/maps/specs/18003436089994105307_1783749923.yaml",
+      "bsp": "assets/maps/pbench_maps/18003436089994105307/1783749923.bsp",
+      "sha256": "33176ac569292b09f44233911225959f661fca8812fc91a86eab0e57b464ec46",
+      "size_bytes": 4306648
+    },
+    {
+      "map_id": "18050274249830536898/1770609102",
+      "spec": "pbench/maps/specs/18050274249830536898_1770609102.yaml",
+      "bsp": "assets/maps/pbench_maps/18050274249830536898/1770609102.bsp",
+      "sha256": "cd839102ae3b6cab562aef06b4a06ab4bc2bf99731ca1a275caf3a02050aa046",
+      "size_bytes": 3720496
+    },
+    {
+      "map_id": "18051640855666711370/1769149461",
+      "spec": "pbench/maps/specs/18051640855666711370_1769149461.yaml",
+      "bsp": "assets/maps/pbench_maps/18051640855666711370/1769149461.bsp",
+      "sha256": "09ddf2d3b700e5ad76440214f7bfafde418919e55af2a8fec97c293e029eee01",
+      "size_bytes": 4018832
+    },
+    {
+      "map_id": "18066808654187375585/1773180838",
+      "spec": "pbench/maps/specs/18066808654187375585_1773180838.yaml",
+      "bsp": "assets/maps/pbench_maps/18066808654187375585/1773180838.bsp",
+      "sha256": "1e21714103a7d0cf8d1b3da991d2b541e69507ff0c78b09d5f914411d2826417",
+      "size_bytes": 4132380
+    },
+    {
+      "map_id": "18161657003898955309/1784859188",
+      "spec": "pbench/maps/specs/18161657003898955309_1784859188.yaml",
+      "bsp": "assets/maps/pbench_maps/18161657003898955309/1784859188.bsp",
+      "sha256": "ec9e1e44cbade17fb685901187cd507242dff560cdc9cdf55c8ac2f08284f4d3",
+      "size_bytes": 4426968
+    },
+    {
+      "map_id": "18223158227000754945/1774259268",
+      "spec": "pbench/maps/specs/18223158227000754945_1774259268.yaml",
+      "bsp": "assets/maps/pbench_maps/18223158227000754945/1774259268.bsp",
+      "sha256": "4cb5e3d36f41e36017f6f8830996e0802183fdafbae3a4396c79613b5106cda4",
+      "size_bytes": 4367540
+    },
+    {
+      "map_id": "18322655963280187155/1783748818",
+      "spec": "pbench/maps/specs/18322655963280187155_1783748818.yaml",
+      "bsp": "assets/maps/pbench_maps/18322655963280187155/1783748818.bsp",
+      "sha256": "759989f90455aaf3469bed78ce7e48d73ff2cd9a5f4c0ba75a3b698b8da996cd",
+      "size_bytes": 4166268
+    },
+    {
+      "map_id": "18323689044034236782/1773732845",
+      "spec": "pbench/maps/specs/18323689044034236782_1773732845.yaml",
+      "bsp": "assets/maps/pbench_maps/18323689044034236782/1773732845.bsp",
+      "sha256": "3f044d6b254f31e04c80e46ba52e14cda3e8cb7f5300a2dde3bc1c987d92f4ec",
+      "size_bytes": 4217840
+    },
+    {
+      "map_id": "18429891140626377327/1773729503",
+      "spec": "pbench/maps/specs/18429891140626377327_1773729503.yaml",
+      "bsp": "assets/maps/pbench_maps/18429891140626377327/1773729503.bsp",
+      "sha256": "207b46c6c9865f7deab7b60078a9570d0a83cdeafa5b0e5544ecd00806505cb5",
+      "size_bytes": 4059720
+    },
+    {
+      "map_id": "9252084225881196836/1784119400",
+      "spec": "pbench/maps/specs/9252084225881196836_1784119400.yaml",
+      "bsp": "assets/maps/pbench_maps/9252084225881196836/1784119400.bsp",
+      "sha256": "726a42112a440124cf7ad2fd144d11009565a0dafc3f4247fffbc295f2e92808",
+      "size_bytes": 4203704
+    },
+    {
+      "map_id": "9393001471631434852/1769564512",
+      "spec": "pbench/maps/specs/9393001471631434852_1769564512.yaml",
+      "bsp": "assets/maps/pbench_maps/9393001471631434852/1769564512.bsp",
+      "sha256": "62a4dc9902cd48a71890ce570fb6b7a7ecdaaeeaa7a1454d5ab11ab8561ca283",
+      "size_bytes": 4066840
+    },
+    {
+      "map_id": "9548980230027110958/1773889998",
+      "spec": "pbench/maps/specs/9548980230027110958_1773889998.yaml",
+      "bsp": "assets/maps/pbench_maps/9548980230027110958/1773889998.bsp",
+      "sha256": "b26afd12d75633c7cbda574468e3e4058b8f7502520d53b4cf97d545bfa95240",
+      "size_bytes": 4131260
+    },
+    {
+      "map_id": "9552823002690221128/1770112704",
+      "spec": "pbench/maps/specs/9552823002690221128_1770112704.yaml",
+      "bsp": "assets/maps/pbench_maps/9552823002690221128/1770112704.bsp",
+      "sha256": "35024d0d9a6eca636e41d4ab7c7e7ba3586e53fecad0e15ddb677845841e541c",
+      "size_bytes": 3873552
+    },
+    {
+      "map_id": "9555024814726804527/1784114697",
+      "spec": "pbench/maps/specs/9555024814726804527_1784114697.yaml",
+      "bsp": "assets/maps/pbench_maps/9555024814726804527/1784114697.bsp",
+      "sha256": "e1e06f1967db78d5cfab604612357443f5900b03020e86486a10ae2df4fc0168",
+      "size_bytes": 3666632
+    },
+    {
+      "map_id": "9614398696504312981/1769152960",
+      "spec": "pbench/maps/specs/9614398696504312981_1769152960.yaml",
+      "bsp": "assets/maps/pbench_maps/9614398696504312981/1769152960.bsp",
+      "sha256": "5c7adebaecabe25e8dbab3ca047f3aa1f0a251c1ad73a2e462cec6e39827a1a5",
+      "size_bytes": 3894744
+    },
+    {
+      "map_id": "9622396330306510545/1783928556",
+      "spec": "pbench/maps/specs/9622396330306510545_1783928556.yaml",
+      "bsp": "assets/maps/pbench_maps/9622396330306510545/1783928556.bsp",
+      "sha256": "c18533110fbac9e919884f9fb2a803eac66538ce2560cf84e21379e9a35fd0f6",
+      "size_bytes": 3526760
+    },
+    {
+      "map_id": "9720881915611168485/1768960708",
+      "spec": "pbench/maps/specs/9720881915611168485_1768960708.yaml",
+      "bsp": "assets/maps/pbench_maps/9720881915611168485/1768960708.bsp",
+      "sha256": "b8f1a60745375854ad554cc0290f7c91abdda82be25fdf561e51f1c4270bb464",
+      "size_bytes": 4488132
+    },
+    {
+      "map_id": "9868442510565825171/1784025317",
+      "spec": "pbench/maps/specs/9868442510565825171_1784025317.yaml",
+      "bsp": "assets/maps/pbench_maps/9868442510565825171/1784025317.bsp",
+      "sha256": "0b0752461b756d608fa361c225912ccda995f7d7cb990a09cf77582792dbbfdc",
+      "size_bytes": 4583056
+    },
+    {
+      "map_id": "10746729470894154456/1769563059",
+      "spec": "pbench/maps/specs/10746729470894154456_1769563059.yaml",
+      "bsp": "assets/maps/pbench_maps/10746729470894154456/1769563059.bsp",
+      "sha256": "19e02f32bc5af94d589514cbff28942aaa578fc4c666aaef8433f8f2f12c7c34",
+      "size_bytes": 4103416
+    },
+    {
+      "map_id": "10816802685652654723/1784801443",
+      "spec": "pbench/maps/specs/10816802685652654723_1784801443.yaml",
+      "bsp": "assets/maps/pbench_maps/10816802685652654723/1784801443.bsp",
+      "sha256": "c69d119dcc6e3432154abf06908a3cb0f06c4ec25f37bcb7f851a1d5da5f7860",
+      "size_bytes": 4158712
+    },
+    {
+      "map_id": "11302667609932521644/1784118034",
+      "spec": "pbench/maps/specs/11302667609932521644_1784118034.yaml",
+      "bsp": "assets/maps/pbench_maps/11302667609932521644/1784118034.bsp",
+      "sha256": "1e76d2c80bafbefcf544b04dcea6fe1665b34b4e784933ddfef6b58613462d24",
+      "size_bytes": 4249004
+    },
+    {
+      "map_id": "11397674860332906435/1770777247",
+      "spec": "pbench/maps/specs/11397674860332906435_1770777247.yaml",
+      "bsp": "assets/maps/pbench_maps/11397674860332906435/1770777247.bsp",
+      "sha256": "047d0fe7b2d220cd64d255f20321a3b30951afa09c5417b7f53e75438d4afd6c",
+      "size_bytes": 4052028
+    },
+    {
+      "map_id": "11603360556154508684/1784022081",
+      "spec": "pbench/maps/specs/11603360556154508684_1784022081.yaml",
+      "bsp": "assets/maps/pbench_maps/11603360556154508684/1784022081.bsp",
+      "sha256": "b3c572bd36808a1d38c443f113bf1787aef7b256cf5371676392abfc9c098f8c",
+      "size_bytes": 4338264
+    },
+    {
+      "map_id": "11735670271682009689/1785294406",
+      "spec": "pbench/maps/specs/11735670271682009689_1785294406.yaml",
+      "bsp": "assets/maps/pbench_maps/11735670271682009689/1785294406.bsp",
+      "sha256": "f68899456d18ff939c3d61675c2ac034b162a0aa38149bf97d29e78b2df266df",
+      "size_bytes": 4510664
+    },
+    {
+      "map_id": "11946483598116694204/1769152400",
+      "spec": "pbench/maps/specs/11946483598116694204_1769152400.yaml",
+      "bsp": "assets/maps/pbench_maps/11946483598116694204/1769152400.bsp",
+      "sha256": "f51ae05010469d3ac0174886dd9606e3a5d76cb696d91d7df6493c94149bf610",
+      "size_bytes": 4352092
+    },
+    {
+      "map_id": "12070612370948526389/1768878514",
+      "spec": "pbench/maps/specs/12070612370948526389_1768878514.yaml",
+      "bsp": "assets/maps/pbench_maps/12070612370948526389/1768878514.bsp",
+      "sha256": "797becce2de76bff27c15e818deb7c03585120d8a8aa57155977bd07f5d90f3b",
+      "size_bytes": 3979736
+    },
+    {
+      "map_id": "12076344146770303228/1783746735",
+      "spec": "pbench/maps/specs/12076344146770303228_1783746735.yaml",
+      "bsp": "assets/maps/pbench_maps/12076344146770303228/1783746735.bsp",
+      "sha256": "d1f3a72e1bd5c480073ca0a05b24fdf4dbf6da576b67a9f0e247a64ebb5d5ee5",
+      "size_bytes": 4488304
+    },
+    {
+      "map_id": "12203920855158192065/1783750233",
+      "spec": "pbench/maps/specs/12203920855158192065_1783750233.yaml",
+      "bsp": "assets/maps/pbench_maps/12203920855158192065/1783750233.bsp",
+      "sha256": "0d53f1c83f344dafa03837ee00ece98b24f73706cef92c9ceab906e0e95a8b2f",
+      "size_bytes": 4646420
+    },
+    {
+      "map_id": "12331405063997053571/1769751111",
+      "spec": "pbench/maps/specs/12331405063997053571_1769751111.yaml",
+      "bsp": "assets/maps/pbench_maps/12331405063997053571/1769751111.bsp",
+      "sha256": "ac9c55f5e9d6f7a1d3b1faa35e4a35a207bf0a59a559838a1040dc3276bc010c",
+      "size_bytes": 4087048
+    },
+    {
+      "map_id": "12526476906685326887/1768962390",
+      "spec": "pbench/maps/specs/12526476906685326887_1768962390.yaml",
+      "bsp": "assets/maps/pbench_maps/12526476906685326887/1768962390.bsp",
+      "sha256": "4a4c9d5019e7fa924b27d6e06ce25c8dcc468936db3d51f40df7144d5a39338c",
+      "size_bytes": 4274540
+    },
+    {
+      "map_id": "12605096874731092872/1773180248",
+      "spec": "pbench/maps/specs/12605096874731092872_1773180248.yaml",
+      "bsp": "assets/maps/pbench_maps/12605096874731092872/1773180248.bsp",
+      "sha256": "16bde275fc593bfafe449b3dbd2911e881595747bac0feef1ca073b1bbf5ee47",
+      "size_bytes": 4206728
+    },
+    {
+      "map_id": "12761852176993529474/1773891901",
+      "spec": "pbench/maps/specs/12761852176993529474_1773891901.yaml",
+      "bsp": "assets/maps/pbench_maps/12761852176993529474/1773891901.bsp",
+      "sha256": "529a768ea3039f2a31a5c22dc0df748080a69e5217d3248b1f56a08acad98295",
+      "size_bytes": 3947956
+    },
+    {
+      "map_id": "12769269756801222220/1784796784",
+      "spec": "pbench/maps/specs/12769269756801222220_1784796784.yaml",
+      "bsp": "assets/maps/pbench_maps/12769269756801222220/1784796784.bsp",
+      "sha256": "65ccabf1935df5d79a44d3b564f7fc7893e2732e1cb44ee30a5d7341a6f7b138",
+      "size_bytes": 5098096
+    },
+    {
+      "map_id": "12847588588115333725/1784871080",
+      "spec": "pbench/maps/specs/12847588588115333725_1784871080.yaml",
+      "bsp": "assets/maps/pbench_maps/12847588588115333725/1784871080.bsp",
+      "sha256": "e14901b5536f6884b7a8277843c68590551bdbb2b4e2c51bec8d3c23e5f22be3",
+      "size_bytes": 3952940
+    },
+    {
+      "map_id": "13055738592480335027/1784964414",
+      "spec": "pbench/maps/specs/13055738592480335027_1784964414.yaml",
+      "bsp": "assets/maps/pbench_maps/13055738592480335027/1784964414.bsp",
+      "sha256": "8141549288ec50f6b250ccdef9aa6dfdae866635d5bb6521432e72fdac4dee34",
+      "size_bytes": 4582424
+    },
+    {
+      "map_id": "13217040688306743945/1784529645",
+      "spec": "pbench/maps/specs/13217040688306743945_1784529645.yaml",
+      "bsp": "assets/maps/pbench_maps/13217040688306743945/1784529645.bsp",
+      "sha256": "4762691259bf994cfb3025ff3173802286dd18b8f58b5ff651f7dc9c218109ea",
+      "size_bytes": 3959596
+    },
+    {
+      "map_id": "17846563450724147455/1769154597",
+      "spec": "pbench/maps/specs/17846563450724147455_1769154597.yaml",
+      "bsp": "assets/maps/pbench_maps/17846563450724147455/1769154597.bsp",
+      "sha256": "82cd627e3e6b56b0ce7c4ddd5c6ad04e51fdfd271200343fdcf1d832e319f7d1",
+      "size_bytes": 4183828
+    },
+    {
+      "map_id": "13644337390937566904/1784796650",
+      "spec": "pbench/maps/specs/13644337390937566904_1784796650.yaml",
+      "bsp": "assets/maps/pbench_maps/13644337390937566904/1784796650.bsp",
+      "sha256": "d044f84455d2827d64d629b816c8b32877e8e1e37f09d71f6af6bbce0b361f0f",
+      "size_bytes": 4082944
+    },
+    {
+      "map_id": "13723233801166237880/1769649912",
+      "spec": "pbench/maps/specs/13723233801166237880_1769649912.yaml",
+      "bsp": "assets/maps/pbench_maps/13723233801166237880/1769649912.bsp",
+      "sha256": "d9510353c52bce1d218092c8833d5f9dcbce792dca75917534ea98761ce006a3",
+      "size_bytes": 4031532
+    },
+    {
+      "map_id": "16661805313353860599/1770609585",
+      "spec": "pbench/maps/specs/16661805313353860599_1770609585.yaml",
+      "bsp": "assets/maps/pbench_maps/16661805313353860599/1770609585.bsp",
+      "sha256": "6f47fe1637ec94bf5038f62ee97d9076e9ff51cf57fc13a17368e7c5e7c93385",
+      "size_bytes": 4473000
+    },
+    {
+      "map_id": "14106119217687979679/1784513935",
+      "spec": "pbench/maps/specs/14106119217687979679_1784513935.yaml",
+      "bsp": "assets/maps/pbench_maps/14106119217687979679/1784513935.bsp",
+      "sha256": "ff7302966dea67e4aa49c8cfb182878ccd188f9fca44b139300255341b5d1728",
+      "size_bytes": 4050932
+    },
+    {
+      "map_id": "14156082356649807281/1769651965",
+      "spec": "pbench/maps/specs/14156082356649807281_1769651965.yaml",
+      "bsp": "assets/maps/pbench_maps/14156082356649807281/1769651965.bsp",
+      "sha256": "40d1eeea2b54329e99d66822dea6e9c1c07a34878e4133865bc4603b49c6d732",
+      "size_bytes": 4715440
+    },
+    {
+      "map_id": "12689159995304990202/1784027111",
+      "spec": "pbench/maps/specs/12689159995304990202_1784027111.yaml",
+      "bsp": "assets/maps/pbench_maps/12689159995304990202/1784027111.bsp",
+      "sha256": "9be405cb01112e734244e7db3662888c5125f90d3976958abd370e2d909a0752",
+      "size_bytes": 4205296
+    },
+    {
+      "map_id": "14349906196700827834/1784526738",
+      "spec": "pbench/maps/specs/14349906196700827834_1784526738.yaml",
+      "bsp": "assets/maps/pbench_maps/14349906196700827834/1784526738.bsp",
+      "sha256": "e9af5d7b885cceeaa291340a602cd71decf9b4662b4876edb66cda0109732e9f",
+      "size_bytes": 4230540
+    },
+    {
+      "map_id": "14767776795833104909/1784117749",
+      "spec": "pbench/maps/specs/14767776795833104909_1784117749.yaml",
+      "bsp": "assets/maps/pbench_maps/14767776795833104909/1784117749.bsp",
+      "sha256": "8ead45c1a8dc9291688602cf6b9cad4af2c7f935d970aaf2956b923897463b9f",
+      "size_bytes": 4309404
+    },
+    {
+      "map_id": "14798512366162932116/1773893018",
+      "spec": "pbench/maps/specs/14798512366162932116_1773893018.yaml",
+      "bsp": "assets/maps/pbench_maps/14798512366162932116/1773893018.bsp",
+      "sha256": "99e2a25c9b6ab1daf4867bc1596d7480eda3ea5ae779452ace215c51445aadff",
+      "size_bytes": 5020892
+    },
+    {
+      "map_id": "14890720080431475420/1769563449",
+      "spec": "pbench/maps/specs/14890720080431475420_1769563449.yaml",
+      "bsp": "assets/maps/pbench_maps/14890720080431475420/1769563449.bsp",
+      "sha256": "b93b3b0a38006cc034a6db408e54e5b8e621fb56d9e9e57f6983f8fb9a51571b",
+      "size_bytes": 4494456
+    },
+    {
+      "map_id": "15313101830990199152/1783927390",
+      "spec": "pbench/maps/specs/15313101830990199152_1783927390.yaml",
+      "bsp": "assets/maps/pbench_maps/15313101830990199152/1783927390.bsp",
+      "sha256": "a8bda7d5e5b332b5d0f028fa9f3e065ea5707b2fc13185eee417d89bc74e0ea9",
+      "size_bytes": 4746812
+    },
+    {
+      "map_id": "15590161525384117841/1769433069",
+      "spec": "pbench/maps/specs/15590161525384117841_1769433069.yaml",
+      "bsp": "assets/maps/pbench_maps/15590161525384117841/1769433069.bsp",
+      "sha256": "403c28974b8bd7b6c65c210d9d96219312225a77bb25fd1e8e3f23a56a0396f7",
+      "size_bytes": 4222344
+    },
+    {
+      "map_id": "15611493516162313843/1770114049",
+      "spec": "pbench/maps/specs/15611493516162313843_1770114049.yaml",
+      "bsp": "assets/maps/pbench_maps/15611493516162313843/1770114049.bsp",
+      "sha256": "79049481d6efc8eb164c923ba5c11b0ded486ffea461f2200aceda4c1117c0ce",
+      "size_bytes": 4433352
+    },
+    {
+      "map_id": "15841040964883153891/1769656569",
+      "spec": "pbench/maps/specs/15841040964883153891_1769656569.yaml",
+      "bsp": "assets/maps/pbench_maps/15841040964883153891/1769656569.bsp",
+      "sha256": "4da69722c77ed3a8f45405b1a81272c8c74d732d3fffd79672aebd6d34b200c2",
+      "size_bytes": 4227412
+    },
+    {
+      "map_id": "16131346257765392303/1773888976",
+      "spec": "pbench/maps/specs/16131346257765392303_1773888976.yaml",
+      "bsp": "assets/maps/pbench_maps/16131346257765392303/1773888976.bsp",
+      "sha256": "3eb6e5db662a8b55ac37fa8fed15ef0538ce199b3af3ffb1e9f0262a8df43abc",
+      "size_bytes": 4005196
+    },
+    {
+      "map_id": "16157773260570849524/1773886221",
+      "spec": "pbench/maps/specs/16157773260570849524_1773886221.yaml",
+      "bsp": "assets/maps/pbench_maps/16157773260570849524/1773886221.bsp",
+      "sha256": "0ec8ef531fecb22adca9b055d122a6d7a79a6b611b9030c65a40f3957e582031",
+      "size_bytes": 4327080
+    },
+    {
+      "map_id": "16196359883271507749/1774258019",
+      "spec": "pbench/maps/specs/16196359883271507749_1774258019.yaml",
+      "bsp": "assets/maps/pbench_maps/16196359883271507749/1774258019.bsp",
+      "sha256": "63c21cb3eec5e7b425d241916d8470da492e1e126c74e3fc1fb54a583f4c643e",
+      "size_bytes": 4463224
+    },
+    {
+      "map_id": "16258801552077197891/1784531784",
+      "spec": "pbench/maps/specs/16258801552077197891_1784531784.yaml",
+      "bsp": "assets/maps/pbench_maps/16258801552077197891/1784531784.bsp",
+      "sha256": "e7643d382a4a11a8ca0a396d1f25b5b1278962dc78b4f9e03338d00cee3f1336",
+      "size_bytes": 4028160
+    },
+    {
+      "map_id": "16388607050815506817/1770113692",
+      "spec": "pbench/maps/specs/16388607050815506817_1770113692.yaml",
+      "bsp": "assets/maps/pbench_maps/16388607050815506817/1770113692.bsp",
+      "sha256": "6ae950e8339bb0116071c1df8d4020f5351baecfebc96d54e9b3f7456b0c8710",
+      "size_bytes": 4355600
+    },
+    {
+      "map_id": "16779490504412240739/1773998326",
+      "spec": "pbench/maps/specs/16779490504412240739_1773998326.yaml",
+      "bsp": "assets/maps/pbench_maps/16779490504412240739/1773998326.bsp",
+      "sha256": "f91bf862f38efbd2787882599a4f56c27b13aeef28fe6cf0c0b33708dc7b0ac7",
+      "size_bytes": 4853928
+    },
+    {
+      "map_id": "17144925408953997550/1784967990",
+      "spec": "pbench/maps/specs/17144925408953997550_1784967990.yaml",
+      "bsp": "assets/maps/pbench_maps/17144925408953997550/1784967990.bsp",
+      "sha256": "93e48139997499084f6f76c1d845c67a53cb9b6ceb69825e66c48a6a0a02692e",
+      "size_bytes": 4464220
+    },
+    {
+      "map_id": "13435197323289851954/1784874794",
+      "spec": "pbench/maps/specs/13435197323289851954_1784874794.yaml",
+      "bsp": "assets/maps/pbench_maps/13435197323289851954/1784874794.bsp",
+      "sha256": "51ecdd9ba6b81414db1903d9f2ed3882d858f1354cfc4520dd084f17d0fc708e",
+      "size_bytes": 4785844
+    },
+    {
+      "map_id": "9440787990755957825/1783747089",
+      "spec": "pbench/maps/specs/9440787990755957825_1783747089.yaml",
+      "bsp": "assets/maps/pbench_maps/9440787990755957825/1783747089.bsp",
+      "sha256": "3a69825e60f13c2a5d6cf81765b4b2ee64a99a74d381387240346dcaf964d078",
+      "size_bytes": 3970384
+    },
+    {
+      "map_id": "9964463968091814351/1773178442",
+      "spec": "pbench/maps/specs/9964463968091814351_1773178442.yaml",
+      "bsp": "assets/maps/pbench_maps/9964463968091814351/1773178442.bsp",
+      "sha256": "5e07e5aae5991a97a871420db8b73f4d18642330c98e5bc2d35176d361a3e818",
+      "size_bytes": 5280736
+    }
+  ]
+}

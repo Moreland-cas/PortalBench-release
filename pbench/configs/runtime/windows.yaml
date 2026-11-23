@@ -1,0 +1,10 @@
+# Attach to an already-running Windows Portal 2 process.
+runtime:
+  launch_game: false
+  display_backend: windows
+  window_title: "PORTAL 2 - Direct3D 9"
+  portal_netconport: 2000
+  console_connect_timeout: 180.0
+  console_retry_interval: 0.5
+  dbg: false
+  use_speedhack: false

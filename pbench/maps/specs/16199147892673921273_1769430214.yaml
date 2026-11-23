@@ -1,0 +1,109 @@
+schema_version: 1
+
+map_id: 16199147892673921273/1769430214
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 25
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 321
+  button:
+    targetname: button7-button
+    classname: prop_floor_button
+  gel_dropper:
+    classname: func_clip_vphysics
+    entity_index: 197
+
+geometry:
+  plane_upper_entrance:
+    type: plane
+    corner: [126.363, 0.03125, 379.679]
+    u_corner: [125.401, 0.03125, 259.642]
+    v_corner: [3.54905, 0.03125, 380.341]
+  plane_below_gel:
+    type: plane
+    corner: [514.073, 766.763, 0.03125]
+    u_corner: [513.539, 640.474, 0.03125]
+    v_corner: [636.868, 763.411, 0.03125]
+  plane_on_platform:
+    type: plane
+    corner: [769.136, 767.969, 382.224]
+    u_corner: [770.368, 767.969, 258.406]
+    v_corner: [1020.8, 767.969, 379.764]
+  platform:
+    type: volume
+    corner: [769.044, 762.215, 256.031]
+    u_corner: [768.068, 767.969, 454.894]
+    v_corner: [1023.97, 765.754, 264.548]
+    w_corner: [770.322, 513.321, 256.031]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - button
+  - gel_dropper
+  - plane_upper_entrance
+  - plane_below_gel
+  - plane_on_platform
+
+triggers:
+  - target: button
+    output: OnPressed
+  - target: plane_upper_entrance
+    output: OnStartTouchPortal
+  - target: plane_below_gel
+    output: OnStartTouchPortal
+  - target: plane_on_platform
+    output: OnStartTouchPortal
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (platform, PlayerInside)
+  - index: 3
+    predicate: (plane_below_gel, HasPortalOn) & (plane_upper_entrance, HasPortalOn) & (button, IsPressed)
+  - index: 4
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本图需用portal改变场景联通性,并将bounce
+  gel经portal传递覆盖到目标区域,在该区域增强弹跳以到达高台。穿过{entrance_door}进入地图,在{plane_below_gel}和{plane_on_platform}上分别shoot
+  blue和orange portal,随后穿过blue portal来到{platform}。接着找好角度透过grid barrier朝{plane_upper_entrance} shoot
+  orange portal并踩住{button},bounce
+  gel便从{gel_dropper}落下,高速掉进{plane_below_gel},再从{plane_upper_entrance}飞出,落到{exit_door}旁的地面。最后绕到{exit_door}所在房间,在gel覆盖区域原地弹跳(跳至最高点按住前进w),跳上{exit_door}旁的glass
+  barrier,进入{exit_door}即可通关。
+
+plan_english: >-
+  Transport Repulsion Gel through portals and bounce onto the exit platform. Enter through
+  {entrance_door}. Place blue and orange portals on {plane_below_gel} and {plane_on_platform},
+  respectively, and enter the blue portal to reach {platform}. Find an angle through the grating and
+  move the orange portal to {plane_upper_entrance}. Stand on {button}; Repulsion Gel from
+  {gel_dropper} falls into {plane_below_gel}, emerges from {plane_upper_entrance}, and coats the floor
+  beside {exit_door}. Go around into the exit room and bounce in place on the gel. At the top of the
+  bounce, hold W to move onto the glass barrier beside {exit_door}, then pass through the door.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - portal_connectivity
+  - property_transport
+  - surface_state
+  constraints:
+  - state_maintenance_or_release
+  - resource_reconfiguration
+  dependency_chains:
+  - chain:
+    - property_transport
+    - surface_state
+    evidence: 通过普通 portal 登平台后,将 Repulsion Gel 从 {plane_below_gel} 路由至 {plane_upper_entrance},踩住 {button}
+      使出口旁地面涂覆；玩家借新弹跳表面上 glass barrier 并到出口。

@@ -1,0 +1,133 @@
+schema_version: 1
+
+map_id: 16661805313353860599/1770609585
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 46
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 372
+  bounce_gel_dropper:
+    classname: func_clip_vphysics
+    entity_index: 219
+  conv_gel_dropper:
+    classname: func_clip_vphysics
+    entity_index: 224
+  button_conv:
+    targetname: button9-button
+    classname: prop_floor_button
+    entity_index: 228
+  button_bounce:
+    targetname: button15-button
+    classname: prop_floor_button
+    entity_index: 239
+
+geometry:
+  plane_under_bounce:
+    type: plane
+    corner: [255.971, 255.378, 0.03125]
+    u_corner: [256.229, 127.655, 0.03125]
+    v_corner: [383.852, 127.688, 0.03125]
+  plane_above_exit:
+    type: plane
+    corner: [511.969, 1409.73, 383.355]
+    u_corner: [510.724, 1410.0, 511.969]
+    v_corner: [511.969, 1536.46, 387.841]
+  plane_ceiling:
+    type: plane
+    corner: [383.086, 635.821, 511.969]
+    u_corner: [383.01, 514.006, 511.969]
+    v_corner: [129.095, 637.782, 511.969]
+  volume_platform:
+    type: volume
+    corner: [379.228, 891.798, 128.031]
+    u_corner: [383.969, 892.873, 255.133]
+    v_corner: [0.03125, 895.414, 128.043]
+    w_corner: [383.088, 385.292, 128.031]
+  plane_under_conv:
+    type: plane
+    corner: [226.02, 991.571, 0.03125]
+    u_corner: [224.632, 1163.98, 0.03125]
+    v_corner: [414.034, 980.823, 0.03125]
+    active_when: once (button_conv, IsPressed)
+  plane_face_exit:
+    type: plane
+    corner: [0.03125, 1338.79, 183.679]
+    u_corner: [0.03125, 1343.82, 424.273]
+    v_corner: [0.03125, 1616.19, 186.064]
+    active_when: (progress, IsDone, 4)
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - bounce_gel_dropper
+  - conv_gel_dropper
+  - button_bounce
+  - button_conv
+  - plane_under_bounce
+  - plane_above_exit
+  - plane_ceiling
+  - plane_under_conv
+  - plane_face_exit
+
+triggers:
+  - target: button_bounce
+    output: OnPressed
+  - target: button_conv
+    output: OnPressed
+  - target: plane_under_bounce
+    output: OnStartTouchPortal
+  - target: plane_above_exit
+    output: OnStartTouchPortal
+  - target: plane_ceiling
+    output: OnStartTouchPortal
+  - target: plane_under_conv
+    output: OnStartTouchPortal
+  - target: plane_face_exit
+    output: OnStartTouchPortal
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (volume_platform, PlayerInside)
+  - index: 3
+    predicate: (button_conv, IsPressed)
+  - index: 4
+    predicate: (plane_under_conv, HasPortalOn) & (plane_above_exit, HasPortalOn)
+  - index: 5
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: 本关利用bounce gel和conversion gel可穿过portal的性质。穿过{entrance_door}进入地图后,首个目标是登上{volume_platform}。踩下{button_bounce},等待{bounce_gel_dropper}滴下bounce gel,覆盖{plane_under_bounce},再借其跳上{volume_platform}。注意到{exit_door}被封在grid barrier内,而场景中有{conv_gel_dropper},因此考虑用conversion gel覆盖屏障内部区域。首先需借助bounce gel跳上{button_conv}所在平台。在{plane_ceiling}和{plane_under_bounce}分别放置portal使其连通,再踩一下{button_bounce},让bounce gel穿过portal,覆盖{plane_ceiling}下方地面。先借{plane_under_bounce}上的gel跳到{volume_platform},再借{plane_ceiling}下方的gel跳上{button_conv}所在高台。踩住{button_conv},等待{conv_gel_dropper}滴下gel,覆盖下方的{plane_under_conv}。接着在{plane_under_conv}和{plane_above_exit}上放置portal,等待conversion gel穿过portal,从{plane_above_exit}上的portal飞向并覆盖{plane_face_exit}。最后,将{plane_above_exit}上的同色portal转移到{plane_face_exit},然后进入{plane_under_conv}上的portal,到达{exit_door}附近,穿过{exit_door}即可通关。
+
+plan_english: 'Transport Repulsion Gel and Conversion Gel through portals. Enter through {entrance_door}. Step on {button_bounce}, wait for {bounce_gel_dropper} to coat {plane_under_bounce}, and bounce up to {volume_platform}. The exit {exit_door} is enclosed by grating, so use Conversion Gel from {conv_gel_dropper} to coat an interior surface. First reach {button_conv}: link {plane_ceiling} with {plane_under_bounce}, then step on {button_bounce} again to coat the floor below {plane_ceiling} with Repulsion Gel. Bounce from {plane_under_bounce} to {volume_platform}, then from the new patch to the platform holding {button_conv}. Stand on {button_conv} until gel coats {plane_under_conv}. Link {plane_under_conv} with {plane_above_exit}, and wait for Conversion Gel to emerge and coat {plane_face_exit}. Move the portal on {plane_above_exit} to {plane_face_exit}, keeping its color. Enter the portal on {plane_under_conv} and pass through {exit_door}.'
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+    - portal_connectivity
+    - property_transport
+    - surface_state
+  constraints:
+    - state_maintenance_or_release
+    - resource_reconfiguration
+  dependency_chains:
+    - chain:
+        - property_transport
+        - surface_state
+      evidence: 将 Repulsion Gel 经 {plane_under_bounce} 与 {plane_ceiling} 路由至两高台间的地面；玩家利用新弹跳面到达 {button_conv} 高台。
+    - chain:
+        - surface_state
+        - property_transport
+        - surface_state
+        - portal_connectivity
+      evidence: 踩住 {button_conv} 使 Conversion Gel 涂覆 {plane_under_conv} 并获得可放置性,在其上建 portal 经 {plane_above_exit} 输送 gel 至 {plane_face_exit}；新转换面用于普通 portal 通路到出口。

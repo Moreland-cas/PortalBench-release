@@ -1,0 +1,81 @@
+schema_version: 1
+
+map_id: 17959915863471772222/1770773693
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 21
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 311
+  faith_plate:
+    targetname: catapult5-trigger
+    classname: trigger_catapult
+    entity_index: 13
+
+geometry:
+  plane_near_entrance:
+    type: plane
+    corner: [382.843, 383.008, 511.969]
+    u_corner: [383.969, 384.436, 385.413]
+    v_corner: [383.969, 258.579, 508.531]
+  plane_opposite_plate:
+    type: plane
+    corner: [639.61, 512.031, 379.754]
+    u_corner: [638.362, 512.031, 259.186]
+    v_corner: [513.605, 512.031, 381.782]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - faith_plate
+  - plane_near_entrance
+  - plane_opposite_plate
+
+triggers:
+  - target: faith_plate
+    output: OnCatapulted
+  - target: plane_near_entrance
+    output: OnStartTouchPortal
+  - target: plane_opposite_plate
+    output: OnStartTouchPortal
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (plane_near_entrance, HasPortalOn) & (plane_opposite_plate, HasPortalOn)
+  - index: 3
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本图利用faith plate获取动量,并借助穿越portal时的动量守恒飞跃平台。
+  穿过{entrance_door}进入地图,在{plane_near_entrance}和{plane_opposite_plate}上分别shoot
+  portal。踩上{faith_plate}被弹飞,加速坠入{plane_opposite_plate}上的portal,再从{plane_near_entrance}上的portal飞至{exit_door}所在平台,进入{exit_door}即可通关。
+
+plan_english: >-
+  Use {faith_plate} to gain speed, then retain it through portals to reach the exit platform. Enter
+  through {entrance_door} and link {plane_near_entrance} with {plane_opposite_plate}. Step onto
+  {faith_plate}, fall rapidly into {plane_opposite_plate}, and fly out of {plane_near_entrance} onto
+  the exit platform. Pass through {exit_door}.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - momentum_transport
+  - launch_or_force
+  constraints: []
+  dependency_chains:
+  - chain:
+    - launch_or_force
+    - momentum_transport
+    evidence: 预先连 {plane_opposite_plate} 与 {plane_near_entrance},再踩 {faith_plate} 获取高度和速度；落入前者的 portal
+      后从后者飞上出口平台。

@@ -1,0 +1,106 @@
+schema_version: 1
+
+map_id: 13723233801166237880/1769649912
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 22
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 328
+  beam_emitter:
+    targetname: tbeam8-tbeam
+    classname: prop_tractor_beam
+    entity_index: 208
+  fizzler:
+    targetname: barrierhazard5_brush
+    classname: trigger_portal_cleanser
+    entity_index: 12
+
+geometry:
+  plane_entrance:
+    type: plane
+    corner: [383.907, 1.69332, 511.969]
+    u_corner: [257.714, 1.38633, 511.969]
+    v_corner: [381.052, 127.204, 511.969]
+  plane_below_beam:
+    type: plane
+    corner: [765.875, 0.03125, 2.7943]
+    u_corner: [765.69, 124.646, 0.03125]
+    v_corner: [640.031, 0.584717, 0.516304]
+  plane_near_exit:
+    type: plane
+    corner: [258.517, 1023.97, 384.263]
+    u_corner: [261.185, 1023.97, 256.489]
+    v_corner: [381.411, 1023.97, 383.135]
+  volume_high:
+    type: volume
+    corner: [257.967, 0.03125, 510.397]
+    u_corner: [380.156, 0.03125, 508.585]
+    v_corner: [256.031, 124.892, 501.051]
+    w_corner: [256.031, 4.14893, 264.682]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - beam_emitter
+  - fizzler
+  - plane_entrance
+  - plane_below_beam
+  - plane_near_exit
+
+triggers:
+  - target: plane_entrance
+    output: OnStartTouchPortal
+  - target: plane_below_beam
+    output: OnStartTouchPortal
+  - target: plane_near_exit
+    output: OnStartTouchPortal
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (volume_high, PlayerInside)
+  - index: 3
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本图利用tractor
+  beam可穿过portal的性质。先穿过{entrance_door}进入地图,总体目标是让{plane_near_exit}发出的beam将我们牵引至{exit_door}所在平台。来到{beam_emitter}所在隔间,朝{plane_below_beam}shoot
+  blue portal,再到{plane_entrance}附近朝其shoot orange
+  portal。此时beam穿过portal,新的beam将我们拉向{plane_entrance}。进入该beam,高度升至{fizzler}上方时,朝{plane_near_exit}shoot
+  orange
+  portal。我们会落入从{plane_near_exit}射出的新beam,被牵引至{exit_door}所在平台。等待穿过{fizzler}后,原有portal消失,我们会落到平台上,此时穿过{exit_door}即可通关。
+
+plan_english: >-
+  Use portals to redirect the Excursion Funnel. Enter through {entrance_door}. Your goal is to ride a
+  funnel from {plane_near_exit} to the exit platform. Go to the compartment holding {beam_emitter},
+  place a blue portal on {plane_below_beam}, and place an orange portal on {plane_entrance}. Enter the
+  redirected funnel, which draws you toward {plane_entrance}. Once above {fizzler}, move the orange
+  portal to {plane_near_exit}. Drop into the new funnel and let it carry you to the exit platform.
+  Crossing {fizzler} clears the portals and drops you onto the platform. Pass through {exit_door}.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - property_transport
+  - launch_or_force
+  constraints:
+  - resource_reconfiguration
+  - in_motion_operation
+  - lifecycle_or_hazard
+  dependency_chains:
+  - chain:
+    - property_transport
+    - launch_or_force
+    evidence: 从 {plane_below_beam} 路由 funnel 至 {plane_entrance} 先抬升玩家,升过 {fizzler} 后在运输中改出口至 {plane_near_exit}；新
+      funnel 接住并运送玩家,穿 fizzler 清除 portal 后失去牵引落上出口平台。

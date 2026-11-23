@@ -1,0 +1,6 @@
+# Current aliases for --difficulty. Update these when a new set is finalized;
+# existing batches retain their frozen map membership and list checksum.
+easy: easy85_v3.yaml
+medium: medium43_v3.yaml
+# Add the frozen Hard list here once the maps are imported.
+hard: null

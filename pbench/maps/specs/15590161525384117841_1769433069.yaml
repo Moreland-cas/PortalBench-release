@@ -1,0 +1,119 @@
+schema_version: 1
+
+map_id: 15590161525384117841/1769433069
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 45
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 360
+  turret_cube:
+    targetname: cubedropper8-cube_dropper_monster_box
+    classname: prop_monster_box
+  cube_dropper:
+    targetname: cubedropper8-cube_dropper_model
+    classname: prop_dynamic
+    entity_index: 225
+  button:
+    targetname: button9-button
+    classname: prop_floor_button
+    entity_index: 236
+  pedestal_button:
+    targetname: button6-button
+    classname: prop_button
+    entity_index: 218
+
+geometry:
+  plane_under_platform:
+    type: plane
+    corner: [0.0312653, 512.82, 255.278]
+    u_corner: [0.0312653, 512.051, 132.363]
+    v_corner: [0.03125, 639.267, 254.823]
+  plane_near_ped_button:
+    type: plane
+    corner: [0.03125, 513.782, 511.691]
+    u_corner: [0.0312576, 513.118, 385.098]
+    v_corner: [0.03125, 639.321, 509.917]
+  plane_near_dropper:
+    type: plane
+    corner: [639.527, 0.03125, 381.998]
+    u_corner: [637.918, 0.03125, 256.909]
+    v_corner: [514.372, 0.0312195, 380.64]
+  platform:
+    type: volume
+    corner: [0.03125, 385.099, 384.478]
+    u_corner: [126.605, 386.66, 384.031]
+    v_corner: [0.03125, 639.811, 384.837]
+    w_corner: [0.03125, 383.201, 512.979]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - turret_cube
+  - cube_dropper
+  - button
+  - pedestal_button
+  - plane_under_platform
+  - plane_near_ped_button
+  - plane_near_dropper
+
+triggers:
+  - target: turret_cube
+    output: OnPlayerPickup
+  - target: button
+    output: OnPressed
+  - target: pedestal_button
+    output: OnPressed
+  - target: plane_under_platform
+    output: OnStartTouchPortal
+  - target: plane_near_ped_button
+    output: OnStartTouchPortal
+  - target: plane_near_dropper
+    output: OnStartTouchPortal
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (platform, PlayerInside) & (plane_near_ped_button, HasPortalOn) & (plane_near_dropper, HasPortalOn)
+  - index: 3
+    predicate: (turret_cube, IsOnButton, button)
+  - index: 4
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本图主要通过portal改变场景连通性,并考验实时操作。穿过{entrance_door}进入地图后,发现{exit_door}由{button}控制,因此需要取得{turret_cube}。由于{cube_dropper}下方是deadly
+  goo,只能在{plane_near_dropper}上开portal并透过portal接住掉落的cube。先在{plane_under_platform}和{plane_near_ped_button}上分别shoot
+  portal,穿过portal到达{platform},再将{plane_under_platform}上的同色portal移至{plane_near_dropper}(若视角受遮挡,可能需要站在{platform}上远离{pedestal_button}的边缘处获取不被遮挡的视角进行射击)。按下{pedestal_button}后,快速站在{plane_near_ped_button}的portal前等待{cube_dropper}掉落{turret_cube},然后通过portal接住{turret_cube}(但不要走进portal,否则会落入deadly
+  goo死亡)。最后将{turret_cube}放到{button}上,打开{exit_door},进入{exit_door}即可过关。
+
+plan_english: >-
+  Use portals and a timed catch to retrieve {turret_cube}, which must hold down {button} to open
+  {exit_door}. Enter through {entrance_door}. Since Deadly Goo lies beneath {cube_dropper}, place a
+  portal on {plane_near_dropper} and catch the falling cube through it. First link
+  {plane_under_platform} with {plane_near_ped_button} and pass through to {platform}. Move the portal
+  on {plane_under_platform} to {plane_near_dropper}, keeping its color. If your shot is obstructed,
+  stand at the edge of {platform} farthest from {pedestal_button} to find a clear angle. Press
+  {pedestal_button}, quickly stand in front of the portal on {plane_near_ped_button}, and wait for
+  {cube_dropper} to release {turret_cube}. Catch it through the portal without walking through, or you
+  will fall into Deadly Goo. Place {turret_cube} on {button} and pass through {exit_door}.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - portal_connectivity
+  constraints:
+  - time_window
+  - state_maintenance_or_release
+  - resource_reconfiguration
+  - lifecycle_or_hazard
+  dependency_chains: []

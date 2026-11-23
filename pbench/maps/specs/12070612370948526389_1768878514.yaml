@@ -1,0 +1,113 @@
+schema_version: 1
+
+map_id: 12070612370948526389/1768878514
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 28
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 342
+  upper_ped_button:
+    targetname: button25-button
+    classname: prop_button
+    entity_index: 227
+
+geometry:
+  plane_near_gel:
+    type: plane
+    corner: [639.251, 0.03125, 124.177]
+    u_corner: [637.8, 0.03125, 1.41411]
+    v_corner: [513.35, 0.03125, 124.53]
+  plane_below_button:
+    type: plane
+    corner: [638.97, 0.0312347, 256.731]
+    u_corner: [639.969, 127.18, 256.577]
+    v_corner: [511.243, 0.03125, 255.255]
+  plane_high:
+    type: plane
+    corner: [255.144, 0.03125, 637.143]
+    u_corner: [128.116, 0.170502, 639.969]
+    v_corner: [256.859, 0.03125, 512.129]
+  exit_platform_volume:
+    type: volume
+    corner: [5.95032, 759.182, 256.031]
+    u_corner: [7.27617, 388.398, 256.031]
+    v_corner: [382.65, 763.724, 256.031]
+    w_corner: [0.03125, 765.104, 509.927]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - upper_ped_button
+  - plane_near_gel
+  - plane_below_button
+  - plane_high
+
+triggers:
+  - target: upper_ped_button
+    output: OnPressed
+  - target: plane_near_gel
+    output: OnStartTouchPortal
+  - target: plane_below_button
+    output: OnStartTouchPortal
+  - target: plane_high
+    output: OnStartTouchPortal
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (plane_near_gel, HasPortalOn) & (plane_high, HasPortalOn)
+  - index: 3
+    predicate: (plane_near_gel, HasPortalOn) & (plane_below_button, HasPortalOn)
+  - index: 4
+    predicate: (upper_ped_button, HasBeenPressed)
+  - index: 5
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本图利用portal改变场景连通性,并结合speed
+  gel加速和进出portal动量不变的性质。首先穿过{entrance_door}进入地图,目标是按下{upper_ped_button},打开其控制的{exit_door}。
+  注意到{plane_near_gel}前的地面覆盖了speed gel,可用于加速。如果能在{plane_below_button}上shoot
+  portal,就可以加速进入{plane_near_gel}上的portal,再从{plane_below_button}飞到{upper_ped_button}旁按下它。因此,我们需要先到达{exit_platform_volume},以便在{plane_below_button}上shoot
+  portal。 先在{plane_near_gel}和{plane_high}上分别shoot
+  portal,加速冲入{plane_near_gel}上的portal,从{plane_high}高速飞出,落入{exit_platform_volume}。接着在{plane_below_button}上shoot
+  blue portal,跳下高台,并确保{plane_near_gel}上有orange portal。然后加速冲入orange
+  portal,从{plane_below_button}飞出,到达{upper_ped_button}附近并按下它。
+  此时{exit_door}打开,下个目标是再次到达{exit_platform_volume}。按之前的方法,在{plane_near_gel}和{plane_high}上构造通路并加速穿过,到达{exit_platform_volume}后,穿过{exit_door}即可通关。
+
+plan_english: >-
+  Use Propulsion Gel to gain speed and portals to reach elevated areas. Enter through {entrance_door}.
+  Your goal is to press {upper_ped_button}, which opens {exit_door}. The floor in front of
+  {plane_near_gel} is already coated with Propulsion Gel. To launch from {plane_below_button} toward
+  the button, first reach {exit_platform_volume}, where you can shoot that surface. Link
+  {plane_near_gel} with {plane_high}, accelerate along the gel, and enter {plane_near_gel} to fly out
+  of {plane_high} into {exit_platform_volume}. Place a blue portal on {plane_below_button}, jump down,
+  and ensure an orange portal is on {plane_near_gel}. Accelerate into the orange portal, fly up from
+  {plane_below_button}, and press {upper_ped_button} as you approach it. With the exit open, again
+  link {plane_near_gel} with {plane_high} and use the gel-assisted launch to return to
+  {exit_platform_volume}. Pass through {exit_door}.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - momentum_transport
+  - surface_state
+  constraints:
+  - resource_reconfiguration
+  - in_motion_operation
+  dependency_chains:
+  - chain:
+    - surface_state
+    - momentum_transport
+    evidence: 利用 {plane_near_gel} 前已有的 Propulsion Gel 加速进入 portal,分别从 {plane_high} 飞到出口平台、从 {plane_below_button}
+      飞到高处按钮；加速表面提供各次 portal 飞行的入射速度。 作者确认必须在飞行中按下 {upper_ped_button}。

@@ -1,0 +1,44 @@
+# Python environments and generated output.
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+build/
+dist/
+
+# Credentials and machine configuration.
+.env
+.env.*
+!.env.example
+runtime.local.yaml
+*.local.yaml
+.vscode/
+.idea/
+
+# User evaluation output is local.
+/results/
+/data/
+/run-data/
+/run_data/
+/output/
+/artifacts/
+/tmp/
+*.log
+*.zip
+*.tar
+*.tar.gz
+*.7z
+
+# Large custom maps are provided separately, not committed or placed in LFS.
+/assets/maps/pbench_maps/
+
+# Portal 2 must be purchased and installed separately.
+/portal2/
+/portal2_game/
+/game/
+*.exe
+*.dll
+*.vpk
+*.acf
+*.appmanifest

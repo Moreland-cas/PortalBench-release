@@ -1,0 +1,140 @@
+schema_version: 1
+
+map_id: 12331405063997053571/1769751111
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 22
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 319
+  button:
+    targetname: button8-button
+    classname: prop_floor_button
+    entity_index: 202
+  beam_emitter:
+    targetname: tbeam7-tbeam
+    classname: prop_tractor_beam
+    entity_index: 201
+  gel_dropper:
+    classname: func_clip_vphysics
+    entity_index: 194
+
+geometry:
+  plane_opposite_beam:
+    type: plane
+    corner: [381.428, 0.0312805, 511.958]
+    u_corner: [382.067, 0.0312805, 386.534]
+    v_corner: [255.546, 0.0312195, 510.616]
+  plane_opposite_gel:
+    type: plane
+    corner: [127.949, 0.03125, 253.962]
+    u_corner: [127.256, 0.03125, 127.871]
+    v_corner: [0.398376, 0.0312805, 252.936]
+  plane_lower_opposite_exit:
+    type: plane
+    corner: [1023.97, 1023.95, 127.166]
+    u_corner: [1023.97, 1022.11, 1.04004]
+    v_corner: [1023.97, 896.095, 127.526]
+  plane_upper_opposite_exit:
+    type: plane
+    corner: [1023.97, 1021.06, 506.813]
+    u_corner: [1023.97, 1022.56, 385.51]
+    v_corner: [1023.97, 897.741, 509.673]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - button
+  - beam_emitter
+  - gel_dropper
+  - plane_opposite_beam
+  - plane_opposite_gel
+  - plane_lower_opposite_exit
+  - plane_upper_opposite_exit
+
+triggers:
+  - target: button
+    output: OnPressed
+  - target: plane_opposite_beam
+    output: OnStartTouchPortal
+  - target: plane_opposite_gel
+    output: OnStartTouchPortal
+  - target: plane_lower_opposite_exit
+    output: OnStartTouchPortal
+  - target: plane_upper_opposite_exit
+    output: OnStartTouchPortal
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (button, IsPressed) & (plane_opposite_beam, HasPortalOn) & (plane_opposite_gel, HasPortalOn)
+  - index: 3
+    predicate: (progress, IsDone, 2) & (plane_opposite_beam, HasPortalOn) & !(button, IsPressed) & ((plane_lower_opposite_exit, HasPortalOn) | (plane_upper_opposite_exit, HasPortalOn))
+  - index: 4
+    predicate: (progress, IsDone, 3) & (plane_lower_opposite_exit, HasPortalOn) & (plane_upper_opposite_exit, HasPortalOn)
+  - index: 5
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本图比较困难,核心是利用tractor beam能运输speed gel、且portal中可透传beam和gel的特性,把speed
+  gel铺到目标路段获取动量,再靠portal保持动量的特性到达想去的地方。穿过{entrance_door}进入地图后,思路是:让speed
+  gel覆盖{plane_lower_opposite_exit}前的地面,并加速冲进其上的portal,从{plane_upper_opposite_exit}飞出,落到{exit_door}所在平台。为此需用{beam_emitter}发出的tractor
+  beam,把{gel_dropper}落下的speed
+  gel推到{plane_lower_opposite_exit}前。但beam只能进入{plane_opposite_beam}、从{plane_opposite_gel}出来,那样只会把gel推到墙面上,行不通。好在{button}可以反转beam方向——整个过程可类比为用针头吸取液体再推出去,{button}就是这个针头方向的开关。
+  具体操作:踩住{button},{beam_emitter}发出的beam由蓝变橙;保持踩住,在{plane_opposite_beam}和{plane_opposite_gel}上分别shoot
+  blue和orange portal,滴落的speed
+  gel便被吸入与{beam_emitter}直连的这段"针管"里。吸得差不多后,转向{plane_lower_opposite_exit}shoot orange
+  portal,并快速离开{button}:beam随即反转,针管里的speed
+  gel被推进{plane_opposite_beam}上的portal,从{plane_lower_opposite_exit}上的portal涌出。稍等片刻,待gel基本覆盖{plane_lower_opposite_exit}前的地面,再快速瞄准{plane_upper_opposite_exit}shoot
+  orange
+  portal,beam中残余的gel失去牵引,落下覆盖地面。最后在{plane_lower_opposite_exit}和{plane_upper_opposite_exit}上shoot
+  portal形成通路,站到speed
+  gel上远离portal的一端,助跑冲进portal——速度在从{plane_upper_opposite_exit}冲出时保留,助你落到{exit_door}所在平台。穿过{exit_door}即可通关。
+
+plan_english: >-
+  Use the Excursion Funnel to transport Propulsion Gel, creating a runway in front of
+  {plane_lower_opposite_exit}. Then accelerate into a portal there and fly out of
+  {plane_upper_opposite_exit} onto the platform holding {exit_door}. Enter through {entrance_door}.
+  Simply routing the funnel from {beam_emitter} into {plane_opposite_beam} and out of
+  {plane_opposite_gel} would push gel from {gel_dropper} into a wall. Instead use {button} to reverse
+  it, like drawing liquid into a syringe and then expelling it. Stand on {button}, turning the funnel
+  orange. Keep holding it down and place blue and orange portals on {plane_opposite_beam} and
+  {plane_opposite_gel}, respectively. Gel is drawn into the section directly connected to
+  {beam_emitter}. Once enough has accumulated, move the orange portal to {plane_lower_opposite_exit}
+  and quickly step off {button}. The funnel reverses and pushes the stored gel through
+  {plane_opposite_beam} and out of {plane_lower_opposite_exit}. Wait until the runway is mostly
+  coated, then quickly move the orange portal to {plane_upper_opposite_exit}; residual gel in the old
+  funnel loses support and falls to the floor. Finally link {plane_lower_opposite_exit} with
+  {plane_upper_opposite_exit}, start at the far end of the gel runway, and accelerate into the lower
+  portal. Retain your speed through the upper portal, land on the exit platform, and pass through
+  {exit_door}.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - momentum_transport
+  - property_transport
+  - surface_state
+  - launch_or_force
+  constraints:
+  - state_maintenance_or_release
+  - resource_reconfiguration
+  dependency_chains:
+  - chain:
+    - property_transport
+    - launch_or_force
+    - surface_state
+    - momentum_transport
+    evidence: 踩住 {button} 反转 funnel,经 {plane_opposite_beam} 与 {plane_opposite_gel} 路由后牵引并储存 Propulsion
+      Gel；改出口至 {plane_lower_opposite_exit} 并离开按钮,反向牵引把 gel 送至跑道,移走旧 funnel 让余胶落地；加速表面随后为从低处 portal 向 {plane_upper_opposite_exit}
+      的飞行提供速度。

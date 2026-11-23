@@ -1,0 +1,128 @@
+schema_version: 1
+
+map_id: 10982692854055660222/1767756956
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 30
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 352
+  turret1:
+    targetname: turret28-turret
+    classname: npc_portal_turret_floor
+    entity_index: 632
+  turret2:
+    targetname: turret29-turret
+    classname: npc_portal_turret_floor
+    entity_index: 635
+  turret3:
+    targetname: turret23-turret
+    classname: npc_portal_turret_floor
+    entity_index: 270
+  ped_button:
+    targetname: button30-button
+    classname: prop_button
+    entity_index: 231
+  turret4:
+    targetname: turret12-turret
+    classname: npc_portal_turret_floor
+    entity_index: 195
+  turret5:
+    targetname: turret11-turret
+    classname: npc_portal_turret_floor
+    entity_index: 34
+  turret6:
+    targetname: turret31-turret
+    classname: npc_portal_turret_floor
+    entity_index: 638
+
+geometry:
+  plane_near_entrance:
+    type: plane
+    corner: [0.0312653, 385.496, 125.903]
+    u_corner: [0.0312653, 385.701, 1.87493]
+    v_corner: [0.03125, 510.691, 127.361]
+  plane_behind_turret:
+    type: plane
+    corner: [639.146, 0.03125, 380.869]
+    u_corner: [638.153, 0.03125, 258.125]
+    v_corner: [514.848, 0.0312805, 379.387]
+  plane_under_turret:
+    type: plane
+    corner: [898.052, 384.369, 0.03125]
+    u_corner: [1023.78, 384.46, 0.03125]
+    v_corner: [898.22, 765.427, 0.03125]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - turret1
+  - turret2
+  - turret3
+  - ped_button
+  - turret4
+  - turret5
+  - turret6
+  - plane_near_entrance
+  - plane_behind_turret
+  - plane_under_turret
+
+triggers:
+  - target: ped_button
+    output: OnPressed
+  - target: plane_near_entrance
+    output: OnStartTouchPortal
+  - target: plane_behind_turret
+    output: OnStartTouchPortal
+  - target: plane_under_turret
+    output: OnStartTouchPortal
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (ped_button, HasBeenPressed)
+  - index: 3
+    predicate: (turret4, IsDestroyed) & (turret5, IsDestroyed) & (turret6, IsDestroyed) & (ped_button, HasBeenPressed)
+  - index: 4
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本图主要利用portal改变场景连通性来杀死turrets。穿过{entrance_door}进入地图后,发现另一侧的{exit_door}由{ped_button}控制,但有三个turrets看守,无法直接接近。观察到{plane_behind_turret},可在{plane_behind_turret}和{plane_near_entrance}上放置portal,再进入{plane_near_entrance}上的portal,绕到{turret1}、{turret2}和{turret3}后方。依次摔死它们后,按下{ped_button}打开{exit_door}。随后发现通往{exit_door}的路上,grid
+  barrier内还有{turret4}、{turret5}和{turret6}看守,且无法从背后接近它们。假设{plane_behind_turret}上是blue
+  portal,可依次在turrets脚下放置orange
+  portal,使其掉入portal,从{plane_behind_turret}的高处摔下死亡。最后进入{exit_door}即可通关。
+
+plan_english: >-
+  Use portals to get behind turrets and drop them from a height. Enter through {entrance_door}. The
+  {ped_button} controlling {exit_door} is on the other side, guarded by three turrets. Link
+  {plane_behind_turret} with {plane_near_entrance}, then enter the portal on {plane_near_entrance} to
+  get behind {turret1}, {turret2}, and {turret3}. Pick up and throw each one to disable it, then press
+  {ped_button} to open {exit_door}. Farther along the exit route, {turret4}, {turret5}, and {turret6}
+  stand behind grating and cannot be approached from behind. Assuming the blue portal is on
+  {plane_behind_turret}, place the orange portal beneath each remaining turret in turn. Each falls
+  through and drops from the elevated portal on {plane_behind_turret}. Once they are disabled, pass
+  through {exit_door}.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - portal_connectivity
+  - launch_or_force
+  constraints:
+  - resource_reconfiguration
+  - lifecycle_or_hazard
+  dependency_chains:
+  - chain:
+    - portal_connectivity
+    - launch_or_force
+    evidence: 为 {turret4}、{turret5}、{turret6} 依次在脚下放 portal,连至高处 {plane_behind_turret}；刚体通路使 turret 从高处出口释放,随后跌落并被禁用。

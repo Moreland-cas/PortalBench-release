@@ -1,0 +1,108 @@
+schema_version: 1
+
+map_id: 9393001471631434852/1769564512
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 42
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 363
+  ped_button:
+    targetname: button10-button
+    classname: prop_button
+    entity_index: 233
+  laser_emitter:
+    targetname: laseremit8-laser
+    classname: env_portal_laser
+    entity_index: 227
+  left_laser_catcher:
+    targetname: lasercatch9-laser_catcher
+    classname: prop_laser_catcher
+    entity_index: 231
+  right_laser_catcher:
+    targetname: lasercatch16-laser_catcher
+    classname: prop_laser_catcher
+    entity_index: 252
+
+geometry:
+  plane_opposite_laser:
+    type: plane
+    corner: [511.969, 766.9, 509.677]
+    u_corner: [510.223, 767.969, 385.215]
+    v_corner: [511.969, 641.9, 511.165]
+  exit_platform:
+    type: volume
+    corner: [510.445, 769.285, 128.031]
+    u_corner: [505.663, 1141.72, 128.031]
+    v_corner: [511.467, 769.051, 383.969]
+    w_corner: [0.0312805, 768.967, 128.52]
+  plane_angle_start:
+    type: plane
+    corner: [0.0312653, 383.424, 255.839]
+    u_corner: [0.0312653, 383.365, 384.619]
+    v_corner: [0.286896, 256.031, 256.713]
+    active_when: '!((ped_button, IsPressed) recent 10)'
+  plane_angle_end:
+    type: plane
+    corner: [0.0312653, 384.309, 255.621]
+    u_corner: [0.0308533, 382.902, 382.087]
+    v_corner: [63.7884, 273.575, 256.996]
+    active_when: ((ped_button, IsPressed) recent 10)
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - ped_button
+  - laser_emitter
+  - left_laser_catcher
+  - right_laser_catcher
+  - plane_opposite_laser
+  - plane_angle_start
+  - plane_angle_end
+
+triggers:
+  - target: ped_button
+    output: OnPressed
+  - target: plane_opposite_laser
+    output: OnStartTouchPortal
+  - target: plane_angle_start
+    output: OnStartTouchPortal
+  - target: plane_angle_end
+    output: OnStartTouchPortal
+  - target: left_laser_catcher
+    output: OnPowered
+  - target: right_laser_catcher
+    output: OnPowered
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (plane_opposite_laser, HasPortalOn) & ((ped_button, IsPressed) recent 10)
+  - index: 3
+    predicate: (exit_platform, PlayerInside)
+  - index: 4
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: 本图主要利用laser可以穿过portal激活不同位置的laser catcher,并考验实时控制。首先穿过{entrance_door}进入地图。观察到一个{laser_emitter}光源和两个catcher,分别控制楼梯和{exit_door}。因此需先激活楼梯,登上{exit_door}所在平台,再开门通关。先在{plane_opposite_laser}上shoot blue portal,再按下{ped_button},使上方的plane立起并停在{plane_angle_end}。在其上shoot orange portal,让laser穿过portal激活{left_laser_catcher},升起楼梯。由于每次按下{ped_button}后,{plane_angle_end}仅维持10秒,因此需在楼梯升起后迅速登上高台。随后在高台上朝{plane_angle_start}shoot orange portal,让laser穿过portal激活{right_laser_catcher},打开{exit_door}。进入{exit_door}即可通关。
+
+plan_english: Redirect the laser through portals to activate two different catchers, with careful timing. Enter through {entrance_door}. The single {laser_emitter} can power catchers controlling the stairs and {exit_door}; raise the stairs first, reach the exit platform, then open the door. Place a blue portal on {plane_opposite_laser}. Press {ped_button} to raise the upper panel into {plane_angle_end}, and place an orange portal there. The redirected laser powers {left_laser_catcher}, raising the stairs. The panel remains at {plane_angle_end} for only 10 seconds after each press, so climb quickly. Once on the platform, shoot the orange portal onto {plane_angle_start} to route the laser into {right_laser_catcher}. Pass through the opened {exit_door}.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - property_transport
+  constraints:
+  - time_window
+  - state_maintenance_or_release
+  - resource_reconfiguration
+  dependency_chains: []

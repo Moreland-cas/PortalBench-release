@@ -1,0 +1,134 @@
+schema_version: 1
+
+map_id: 17038759919391389259/1783751967
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 36
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 345
+  pedestal_button:
+    targetname: button184452-button
+    classname: prop_button
+    entity_index: 215
+  laser_catcher:
+    targetname: lasercatch209233-laser_catcher
+    classname: prop_laser_catcher
+    entity_index: 219
+  laser_emitter:
+    targetname: laseremit268587-laser
+    classname: env_portal_laser
+    entity_index: 222
+
+geometry:
+  plane_face_laser:
+    type: plane
+    corner: [639.969, 2.51227, 126.669]
+    u_corner: [511.384, 0.03125, 127.797]
+    v_corner: [639.969, 3.18573, 0.446644]
+  plane_accept_beam:
+    type: plane
+    corner: [127.566, 0.03125, 128.418]
+    u_corner: [0.0312805, 1.32965, 127.4]
+    v_corner: [127.406, 2.85959, 0.0312538]
+  plane_high:
+    type: plane
+    corner: [0.03125, 515.448, 508.381]
+    u_corner: [0.0312347, 641.954, 511.074]
+    v_corner: [0.03125, 511.614, 385.942]
+  plane_inside:
+    type: plane
+    corner: [895.614, 759.823, 511.969]
+    u_corner: [1023.97, 761.37, 511.073]
+    v_corner: [898.529, 767.969, 383.758]
+  volume_window:
+    type: volume
+    corner: [385.51, 639.969, 384.132]
+    u_corner: [388.058, 639.969, 511.23]
+    v_corner: [511.252, 639.969, 385.064]
+    w_corner: [387.445, 512.542, 384.031]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - pedestal_button
+  - laser_catcher
+  - laser_emitter
+  - plane_face_laser
+  - plane_accept_beam
+  - plane_high
+  - plane_inside
+
+triggers:
+  - target: pedestal_button
+    output: OnPressed
+  - target: plane_face_laser
+    output: OnStartTouchPortal
+  - target: plane_accept_beam
+    output: OnStartTouchPortal
+  - target: plane_high
+    output: OnStartTouchPortal
+  - target: plane_inside
+    output: OnStartTouchPortal
+  - target: laser_catcher
+    output: OnPowered
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (volume_window, PlayerInside)
+  - index: 3
+    predicate: (pedestal_button, HasBeenPressed)
+  - index: 4
+    predicate: (laser_catcher, IsPowered)
+  - index: 5
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本图主要靠 portal 转移 tractor beam,把自己牵引到不同位置。 穿过 {entrance_door} 进入地图后,发现 {exit_door} 在另一房间内,只有通过
+  {volume_window} 才能进入。于是先在 {plane_accept_beam} 上 shoot blue portal、在 {plane_high} 上 shoot orange
+  portal,并进入地面上的 beam;beam 会带我们穿过 portal、飞过 {volume_window}。等被 beam 牵引你到里侧房间的黑色墙面尽头时,再在
+  {plane_inside} 上 shoot orange portal,便会被进一步牵引到 {pedestal_button} 所在平台。按下
+  {pedestal_button},{laser_emitter} 开始发射激光;随后走到 grid 靠近 {laser_emitter} 一角的缺口处(注意别掉下去),在
+  {plane_face_laser} 上 shoot blue portal,随后在 {plane_inside} 上 shoot orange portal,引导 laser 穿过
+  portal 激活 {laser_catcher}、打开 {exit_door},进入即通关。
+
+plan_english: >-
+  Use portals to redirect an Excursion Funnel for transport. Enter through {entrance_door}. The exit
+  {exit_door} is in another room accessible only via {volume_window}. Place a blue portal on
+  {plane_accept_beam} and an orange portal on {plane_high}, then enter the floor-level funnel. It
+  carries you through the portals and across {volume_window}. Near the black wall at the far end of
+  the inner room, move the orange portal to {plane_inside}; the redirected funnel carries you to the
+  platform holding {pedestal_button}. Press it to activate {laser_emitter}. Go to the gap in the
+  grating near the laser emitter, taking care not to fall, and place a blue portal on
+  {plane_face_laser}. Place an orange portal on {plane_inside}, routing the laser into
+  {laser_catcher}. Pass through the opened {exit_door}.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - portal_connectivity
+  - property_transport
+  - launch_or_force
+  constraints:
+  - state_maintenance_or_release
+  - resource_reconfiguration
+  - in_motion_operation
+  dependency_chains:
+  - chain:
+    - property_transport
+    - launch_or_force
+    - portal_connectivity
+    evidence: 作者确认玩家到达并穿过高处 portal、同时避免掉落,需要经 portal 转移后的 funnel 提供牵引与支撑。将 funnel 经 {plane_accept_beam}
+      与 {plane_high} 路由,建立作用于玩家通行路径的牵引场；玩家进入 funnel 后被持续托住并运送,得以穿过高处 portal、越过 {volume_window} 进入内室。路由产生所需位置的牵引场,牵引与支撑再使能玩家的
+      portal 通行,构成跨规则物理依赖。

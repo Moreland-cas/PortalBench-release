@@ -1,0 +1,10 @@
+# Sign into Steam and launch Portal 2 first, on the same X11 desktop.
+runtime:
+  launch_game: false
+  display_backend: x11
+  display_id: 0
+  portal_netconport: 2000
+  console_connect_timeout: 180.0
+  console_retry_interval: 0.5
+  dbg: false
+  use_speedhack: false

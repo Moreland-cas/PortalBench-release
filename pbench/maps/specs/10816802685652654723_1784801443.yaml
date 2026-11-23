@@ -1,0 +1,142 @@
+schema_version: 1
+
+map_id: 10816802685652654723/1784801443
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 44
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+  gel_dropper:
+    classname: func_clip_vphysics
+    entity_index: 217
+  button_to_gel:
+    targetname: button686976-button
+    classname: prop_floor_button
+    entity_index: 258
+  cube_dropper:
+    targetname: cubedropper611139-cube_dropper_model
+    classname: prop_dynamic
+    entity_index: 247
+  button_to_exit:
+    targetname: button355377-button
+    classname: prop_floor_button
+    entity_index: 226
+  pedestal_button:
+    targetname: button595925-button
+    classname: prop_button
+    entity_index: 240
+  cube:
+    targetname: cubedropper611139-cube_dropper_box
+    classname: prop_weighted_cube
+    entity_index: 673
+
+geometry:
+  plane_under_gel:
+    type: plane
+    corner: [0.0312653, 515.904, 1.44551]
+    u_corner: [2.15773, 639.969, 3.5865]
+    v_corner: [124.792, 514.929, 0.03125]
+  plane_above_cliff:
+    type: plane
+    corner: [382.299, 512.128, 511.969]
+    u_corner: [511.969, 511.673, 506.442]
+    v_corner: [384.814, 638.823, 511.969]
+  plane_upper_inside:
+    type: plane
+    corner: [896.043, 511.594, 639.969]
+    u_corner: [896.688, 382.859, 639.969]
+    v_corner: [1023.57, 511.914, 639.969]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - gel_dropper
+  - button_to_gel
+  - cube_dropper
+  - button_to_exit
+  - pedestal_button
+  - cube
+  - plane_under_gel
+  - plane_above_cliff
+  - plane_upper_inside
+
+triggers:
+  - target: button_to_gel
+    output: OnPressed
+  - target: button_to_exit
+    output: OnPressed
+  - target: pedestal_button
+    output: OnPressed
+  - target: cube
+    output: OnPlayerPickup
+  - target: plane_under_gel
+    output: OnStartTouchPortal
+  - target: plane_above_cliff
+    output: OnStartTouchPortal
+  - target: plane_upper_inside
+    output: OnStartTouchPortal
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (button_to_gel, IsPressed) & (plane_under_gel, HasPortalOn) & (plane_above_cliff, HasPortalOn)
+  - index: 3
+    predicate: (button_to_gel, IsPressed) & (plane_under_gel, HasPortalOn) & (plane_upper_inside, HasPortalOn)
+  - index: 4
+    predicate: (pedestal_button, HasBeenPressed)
+  - index: 5
+    predicate: (cube, IsOnButton, button_to_exit)
+  - index: 6
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本图思路:通过portal将bounce
+  gel转移到合适位置,借弹跳到达有高度差的地方。首先穿过{entrance_door}进入地图。到达第一个高台:在{plane_under_gel}上放blue
+  portal、在{plane_above_cliff}上放orange portal构造通路,然后踩上{button_to_gel},等待bounce
+  gel滴落并穿过portal落到{plane_above_cliff}下方的地面上,即可借bounce
+  gel弹上第一个高台。穿过小隧道进入第二个房间:第一个任务是按下{pedestal_button}使{cube}掉落。先在{plane_upper_inside}上放orange
+  portal,再回到{button_to_gel}处踩下它(需确保{plane_under_gel}上的blue
+  portal还在),{plane_upper_inside}下方的地面便会被bounce gel覆盖。随后借地面上的bounce
+  gel跳到{pedestal_button}所在平台并按下它,等待{cube}掉落;捡起{cube}后再次借{plane_upper_inside}下方的gel跳到{button_to_exit}所在平台,将{cube}放上去,{exit_door}便会打开;最后再借gel跳到{exit_door}所在平面,穿门即可通关。
+
+plan_english: >-
+  Transport Repulsion Gel through portals and use it to reach higher platforms. Enter through
+  {entrance_door}. To reach the first platform, place a blue portal on {plane_under_gel} and an orange
+  portal on {plane_above_cliff}. Stand on {button_to_gel} and wait for gel to pass through and coat
+  the floor below {plane_above_cliff}. Bounce from that patch onto the first platform, then pass
+  through the small tunnel into the second room. First obtain {cube} by reaching {pedestal_button}.
+  Place the orange portal on {plane_upper_inside}, then return to and stand on {button_to_gel},
+  keeping the blue portal on {plane_under_gel}. This coats the floor below {plane_upper_inside}.
+  Bounce up to the platform holding {pedestal_button}, press it, and wait for {cube} to drop. Pick up
+  {cube}, bounce from the same gel patch onto the platform holding {button_to_exit}, and place the
+  cube on the button. Once {exit_door} opens, bounce to its level and pass through.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - property_transport
+  - surface_state
+  constraints:
+  - state_maintenance_or_release
+  - resource_reconfiguration
+  dependency_chains:
+  - chain:
+    - property_transport
+    - surface_state
+    evidence: 踩住 {button_to_gel},将 gel 从 {plane_under_gel} 路由至 {plane_above_cliff} 下方；形成的 Repulsion Gel
+      地面用于弹上首个平台。
+  - chain:
+    - property_transport
+    - surface_state
+    evidence: 保留 {plane_under_gel} 的 portal,改将另一端置于 {plane_upper_inside},再次踩住 {button_to_gel} 涂覆第二房间；该弹跳地面用于到达
+      pedestal、带 cube 上按钮平台以及到达出口。

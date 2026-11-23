@@ -1,0 +1,95 @@
+schema_version: 1
+
+map_id: 17426905092786160944/1768183851
+
+tick_interval: 0.1
+
+entities:
+  entrance_door:
+    targetname: '@entrance_door'
+    classname: prop_testchamber_door
+    entity_index: 27
+  exit_door:
+    targetname: '@exit_door'
+    classname: prop_testchamber_door
+    entity_index: 343
+  piston_platform:
+    targetname: pistonlift17-lift_platform
+    classname: func_movelinear
+    entity_index: 238
+  laser_field:
+    targetname: barrierhazard14_brush
+    classname: trigger_hurt
+
+geometry:
+  plane_upper_piston:
+    type: plane
+    corner: [126.554, 0.0312653, 512.328]
+    u_corner: [126.713, 0.03125, 387.362]
+    v_corner: [0.60836, 0.03125, 507.113]
+  plane_upper_exit:
+    type: plane
+    corner: [1023.97, 765.844, 509.548]
+    u_corner: [1023.97, 764.86, 385.962]
+    v_corner: [1023.97, 639.092, 509.654]
+  plane_opposite_exit:
+    type: plane
+    corner: [512.031, 1.01769, 254.237]
+    u_corner: [512.031, 2.29447, 133.551]
+    v_corner: [512.031, 127.22, 252.647]
+
+seen_gate:
+  door: entrance_door
+  predicate: IsFullyOpen
+
+seen:
+  - exit_door
+  - piston_platform
+  - laser_field
+  - plane_upper_piston
+  - plane_upper_exit
+  - plane_opposite_exit
+
+triggers:
+  - target: plane_upper_piston
+    output: OnStartTouchPortal
+  - target: plane_upper_exit
+    output: OnStartTouchPortal
+  - target: plane_opposite_exit
+    output: OnStartTouchPortal
+
+progress:
+  - index: 1
+    predicate: (entrance_door, HasPlayerPassed)
+  - index: 2
+    predicate: (plane_upper_piston, HasPortalOn) & (plane_upper_exit, HasPortalOn)
+  - index: 3
+    predicate: (exit_door, HasPlayerPassed)
+
+plan: >-
+  本关靠portal改变场景拓扑。穿{entrance_door}进图后,先在{plane_upper_exit}上shoot blue
+  portal,再踩上{piston_platform}等它升高。升上去后走向{plane_upper_piston},在其上shoot orange
+  portal并进入。随后在{plane_opposite_exit}上shoot orange
+  portal,再进入{plane_upper_exit}的portal,即可避开{laser_field}到达{exit_door}前,进门通关。
+
+plan_english: >-
+  Use portals to bypass the laser field. Enter through {entrance_door} and place a blue portal on
+  {plane_upper_exit}. Board {piston_platform} and wait for it to rise. Go to {plane_upper_piston},
+  place an orange portal there, and enter it. Move the orange portal to {plane_opposite_exit}, then
+  enter the portal on {plane_upper_exit} to bypass {laser_field} and reach the exit. Pass through
+  {exit_door}.
+
+analysis:
+  annotation_status: unreviewed
+  mechanisms:
+  - portal_connectivity
+  - launch_or_force
+  constraints:
+  - resource_reconfiguration
+  - lifecycle_or_hazard
+  dependency_chains:
+  - chain:
+    - launch_or_force
+    - portal_connectivity
+    evidence: 预放 {plane_upper_exit} 的 blue portal 后,乘 {piston_platform} 升高,才能走向位于高处的 {plane_upper_piston},放
+      orange portal 并进入。平台承载建立进入该 portal 所需的高度；随后从 {plane_upper_exit} 改连 {plane_opposite_exit} 以绕过 {laser_field}。
