@@ -16,10 +16,10 @@ only** under the [license](LICENSE). Valve and third-party terms apply separatel
 
 Use **Python 3.11**. The console transport currently requires `telnetlib`.
 
-Download the [anonymous source ZIP](https://anonymous.4open.science/api/repo/PortalBench/zip)
-and extract it. Open a terminal in the extracted directory containing
-`pyproject.toml`. The commands below run from that directory; no access to an
-author-owned GitHub account or repository is required.
+Extract the supplied **`PortalBench-source.zip`** attachment. Open a terminal in
+the extracted `PortalBench` directory containing `pyproject.toml`. Run the commands
+below from that directory. No Git clone, repository access, or code-hosting
+account is required.
 
 Windows PowerShell:
 
@@ -45,13 +45,11 @@ The Linux desktop workflow requires an X11/Xorg session. These system packages
 are listed separately from pip dependencies. See [installation](docs/installation.md)
 for native 32-bit game libraries, display selection, and troubleshooting.
 
-## 2. Download and deploy the 128 maps
+## 2. Deploy the 128 maps
 
-The **`PortalBench-maps.zip`** archive is distributed separately from the source
-code. It is not included in the anonymous source ZIP. An anonymous map-download
-link has not yet been added to this code snapshot; live testing requires that
-archive to be supplied through the accompanying anonymous materials. Do not
-follow an author-owned repository or private Release link to obtain it.
+The **`PortalBench-maps.zip`** attachment is distributed separately from the source
+code. It is not included in `PortalBench-source.zip`. Live testing requires both
+attachments; offline tests and configuration dry runs need only the source ZIP.
 
 Verify the [archive checksum](assets/maps/archive.json), then extract into
 `assets/maps/`. The expected result is

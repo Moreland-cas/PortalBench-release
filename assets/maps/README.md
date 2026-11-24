@@ -1,15 +1,13 @@
 # Custom chamber assets
 
-Git contains the [manifest](manifest.json) and the 128 YAML specifications.
-The 128 large BSP files are **not tracked by Git or Git LFS**. They are kept
-separate from the Portal 2 game installation.
+The source attachment contains the [manifest](manifest.json) and the 128 YAML
+specifications. The 128 large BSP files are supplied in a separate map attachment,
+independently of the Portal 2 game installation.
 
-`PortalBench-maps.zip` must be supplied as a separate anonymous artifact; it is
-not included in the anonymous source ZIP. This code snapshot does not yet contain
-an anonymous map-download URL. Until that link is supplied alongside the review
-materials, reviewers can run offline tests and dry runs but cannot obtain the
-BSPs through this code snapshot alone. Live testing needs the map archive.
-No author-owned repository or account link is required by these instructions.
+Use the separate `PortalBench-maps.zip` attachment. It is not included in
+`PortalBench-source.zip`. Live testing requires both attachments; offline tests
+and configuration dry runs need only the source ZIP. If the map attachment is
+missing from the supplied materials, live chamber testing cannot proceed.
 Do not substitute other BSPs with
 similar names: entity indices and geometry must match the released annotations.
 
@@ -19,7 +17,7 @@ The [archive metadata](archive.json) records the prepared bundle:
 - SHA-256: `43337b79e6c2563b31b6ec3bf2bb323c0003ddfa42e2ef90962604dac7c22e82`.
 - Contents: 128 BSPs, manifest, asset instructions, and license; no game binaries.
 
-Verify and extract after downloading to your checkout root:
+Verify and extract after placing the map attachment in the extracted source root:
 
 ```powershell
 Get-FileHash .\PortalBench-maps.zip -Algorithm SHA256

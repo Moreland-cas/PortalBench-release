@@ -21,10 +21,11 @@ def test_public_documentation_github_links_are_only_attributed_third_party_sourc
             assert (owner.lower(), repository.lower()) in allowed, path.relative_to(ROOT)
 
 
-def test_source_download_uses_anonymous_archive_and_does_not_require_git_identity():
+def test_source_setup_uses_the_attachment_without_requiring_a_hosted_repository():
     text = (ROOT / "README.md").read_text(encoding="utf-8")
-    assert "https://anonymous.4open.science/api/repo/PortalBench/zip" in text
-    assert "git clone" not in text.lower()
+    assert "PortalBench-source.zip" in text
+    assert "anonymous.4open.science" not in text
+    assert not re.search(r"git\s+clone\s+https?://", text, re.I)
 
 
 def test_generic_client_uses_a_public_provider_instead_of_a_private_relay():

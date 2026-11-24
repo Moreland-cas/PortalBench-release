@@ -17,10 +17,10 @@ dry-runs. It does not include BSPs, game binaries, or model credentials.
 
 ## Deploy custom maps and VScript
 
-Obtain the separate `PortalBench-maps.zip` through the anonymous materials supplied
-with the submission, verify the [checksum](../assets/maps/archive.json), and
-extract into `assets/maps/`. An anonymous download URL has not yet been added to
-this code snapshot; the source ZIP alone does not supply the BSPs.
+Use the separate `PortalBench-maps.zip` attachment, verify the
+[checksum](../assets/maps/archive.json), and extract into `assets/maps/` in the
+extracted source directory. The code ZIP alone does not supply BSPs; live testing
+requires both source and map attachments.
 
 Close the game, then preview and apply the deployment using your real game path:
 
